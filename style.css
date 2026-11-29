@@ -366,6 +366,7 @@ body.not-today .welcome{background:var(--primary-soft)}
 .hito-m2 img{width:70px}
 .hito-m3 img{width:76px}
 .hito-m4 img{width:82px}
+.hito-m5 img{width:74px}
 /* 過去の日は専用の帯に「今日へもどる」があるので、ヘッダー側は隠してタイトルを戻す */
 body.not-today .today-btn{display:none}
 body.not-today .appbar h1{font-size:.92rem;gap:4px}

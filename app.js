@@ -1651,8 +1651,23 @@ function render() {
 
 // めだかの筋肉段階：〜50%=1／〜85%=2／〜100%=3／達成=4
 function stageOf(r) { return r < 0.5 ? 1 : r < 0.85 ? 2 : r < 1 ? 3 : 4; }
+/* 達成（4）で、さらに美容ビタミンが全部そろった日は、きらきらのめだか（5）
+   美容ビタミン：C・A・B2・B6・E（推奨量・目安量以上）。「ほかの栄養素」をオンにしている人だけ */
+const BEAUTY_VIT = ['vc', 'va', 'b2', 'b6', 've'];
+function beautyFull(list) {
+  if (!showNutri() || !nutriByCode || !foodsReady || !list.length) return false;
+  const s = sumNutri(list);
+  return BEAUTY_VIT.every(k => {
+    const i = NUTRI.findIndex(x => x[0] === k), ref = nutriRef(k, state.profile);
+    return ref && s.total[i] >= ref.v;
+  });
+}
+function medakaStage(ratio) {
+  const st = ratio <= 0 ? 1 : stageOf(ratio);
+  return st === 4 && beautyFull(dayEntries(viewDate)) ? 5 : st;
+}
 
-function ringSvg(ratio) {
+function ringSvg(ratio, st) {
   // 水位で見せる：丸い水槽にたんぱく質の量だけ水がたまる。届くと満水（金の縁）
   const v = Math.max(0, Math.min(1, ratio));
   const y = v >= 1 ? -8 : 124 - 116 * v;
@@ -1660,7 +1675,7 @@ function ringSvg(ratio) {
   // たんぱく質がたまるほど、水の中のめだかが増える（届くと4匹）
   const spots = [[0.3, 74, 93, 30], [0.45, 22, 99, 26], [0.6, 48, 106, 22], [1, 86, 104, 20]];
   const fish = spots.filter(s => v >= s[0]).map((s, i) =>
-    `<image class="fishy" style="animation-delay:-${i * 0.9}s" href="characters/medaka-m${stageOf(ratio)}.png" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${(s[3] * 0.8).toFixed(1)}"/>`).join('');
+    `<image class="fishy" style="animation-delay:-${i * 0.9}s" href="characters/medaka-m${st || stageOf(ratio)}.png" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${(s[3] * (st === 5 ? 1.16 : 0.8)).toFixed(1)}"/>`).join('');
   return `<svg viewBox="0 0 132 132" aria-hidden="true">
     <defs><clipPath id="pnClip"><circle cx="66" cy="66" r="59"/></clipPath></defs>
     <circle cx="66" cy="66" r="59" fill="var(--track)" opacity=".45"/>
@@ -1685,24 +1700,27 @@ function hitokoto(ratio) {
   const md = viewDate.split('-');
   const day = `${Number(md[1])}月${Number(md[2])}日`;
   let m;
-  const st = ratio <= 0 ? 1 : stageOf(ratio);
+  const st = medakaStage(ratio);
   if (past) {
     if (ratio <= 0) m = `${day}の記録だよ。`;
     else if (ratio < 0.5) m = `${day}の記録だよ。もう一歩だったね。`;
     else if (ratio < 0.85) m = `${day}の記録だよ。いい調子だったね！`;
     else if (ratio < 1) m = `${day}の記録だよ。もう少しだったね！`;
+    else if (st === 5) m = `${day}は美容ビタミンも満タンだったよ！`;
     else m = `${day}は達成していたよ！おつかれさま！`;
   }
   else if (ratio <= 0) m = '今日もよろしくね。';
   else if (ratio < 0.5) m = 'まずは一歩。いいね！';
   else if (ratio < 0.85) m = 'いい調子！！';
   else if (ratio < 1) m = 'もう少し！';
+  else if (st === 5) m = '美容ビタミンも満タン！！';
   else m = '達成！！おつかれさま！';
   // 段階が上がった（めだかがマッチョになった）ら、一度だけ跳ねて見せる
   // 達成したあとは、さらに記録してたんぱく質が増えるたびに跳ねて見せる
-  if (!past) {
+  // 栄養素のデータを読み込み中は記録しない（読み込み後にきらきらになっても、開いただけで跳ねないように）
+  if (!past && !(showNutri() && !nutriByCode)) {
     const seen = hitokoto.seen[viewDate];
-    if (seen && (st > seen.st || (st === 4 && ratio > seen.r + 1e-9))) hitokoto.pending = true;
+    if (seen && (st > seen.st || (st >= 4 && ratio > seen.r + 1e-9))) hitokoto.pending = true;
     hitokoto.seen[viewDate] = { st, r: ratio };
   }
   return `<div class="hito hito-m${st}"><button class="hop" data-hop="1" aria-label="めだか"><img src="characters/medaka-m${st}.png" alt=""></button><span>${m}</span></div>`;
@@ -1764,7 +1782,7 @@ function renderToday() {
 
     html += `<div class="card">
       <div class="summary">
-        <div class="ring">${ringSvg(total / target)}
+        <div class="ring">${ringSvg(total / target, medakaStage(total / target))}
           <div class="center"><div class="big">${fmt(total)}</div><div class="unit">g / ${target}g</div></div>
         </div>
         <div class="targets">${rows}</div>
@@ -1993,7 +2011,7 @@ function renderSettings() {
     <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="showPFC" ${state.showPFC ? 'checked' : ''} style="width:22px;height:22px">カロリー・PFC（脂質・炭水化物）も表示する</label>
     <div class="hint" style="margin-top:6px">オンにすると、今日の画面に1日の合計kcalとPFCの割合、記録ごとのkcalを小さく表示します。料理（目安）のカロリーは油の量などでぶれる、おおまかな値です。</div>
     <label style="display:flex;gap:10px;align-items:center;font-weight:700;margin-top:14px"><input type="checkbox" id="showNutri" ${state.showNutri ? 'checked' : ''} style="width:22px;height:22px">ほかの栄養素（食塩・食物繊維・カルシウム・鉄・ビタミン）も表示する</label>
-    <div class="hint" style="margin-top:6px">オンにすると、今日の画面に食塩・食物繊維・カルシウム・鉄を、「詳細」でビタミンも表示します。食品成分表から計算した大まかな目安です。</div>
+    <div class="hint" style="margin-top:6px">オンにすると、今日の画面に食塩・食物繊維・カルシウム・鉄を、「詳細」でビタミンも表示します。食品成分表から計算した大まかな目安です。たんぱく質を達成して、美容ビタミン（C・A・B2・B6・E）も全部そろった日は、めだかがきらきらになります。</div>
   </div>
 
   <div class="card">
@@ -2052,7 +2070,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.55</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.56</p>
   </div>`;
 }
 
