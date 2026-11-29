@@ -436,6 +436,16 @@ details.fold[open] summary{margin-bottom:6px}
 
 /* v1.4.40 ほかの栄養素 */
 .ngrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.dn-box{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.dn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px}
+.dn-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.84rem;min-height:30px}
+.dn-row b{white-space:nowrap}
+.dn-in{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:.78rem}
+.dn-in input{width:62px;padding:4px 6px;font-size:16px;text-align:right}
+.dn-grid.one{grid-template-columns:1fr;max-width:260px}
+.dn-grid.one .dn-u{display:inline-block;min-width:2.6em}
+.dn-vit{margin-top:6px}
+.dn-vit summary{cursor:pointer;color:var(--primary);font-weight:700}
 .nrow{min-width:0}
 .nrow-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:.88rem}
 .nrow-top b{white-space:nowrap}

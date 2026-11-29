@@ -2070,7 +2070,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.57</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.58</p>
   </div>`;
 }
 
@@ -3221,6 +3221,7 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
     ${!reg && !mlSave && !entry && (DISHES.find(x => x.id === item.id) || {}).retail ? `<div class="mhelp"><span class="tiny muted">市販のスープの素・カップスープなら：</span><button class="linkbtn" data-web="${esc((DISHES.find(x => x.id === item.id) || {}).name || '')}">Webで調べて登録</button></div>` : ''}
     ${item.kind === 'gen' ? `<div class="note">${esc((GENERIC_ITEMS.find(g => g.id === item.id) || {}).note || '')}</div>` : ''}
     ${item.kind === 'dish' ? `<div class="note" id="dishNote">${esc(dishNote(item.id, item))}</div>` : ''}
+    ${item.kind === 'dish' ? dishNutBoxHtml(item.id) : ''}
     <div class="result"><span>たんぱく質</span><b id="calc">0g</b></div>
     <button class="btn block" id="${reg ? 'regItem' : mlSave ? 'saveMlItem' : 'saveMy'}">${mainLabel}</button>
     ${star ? '<div class="meal-actions"><button class="btn ghost small block" id="starItem">☆ この内容でマイリストへ</button></div>' : ''}
@@ -3241,6 +3242,17 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
     sheetCtx.upd = upd;
     upd();
     bindGuBox();
+    // 市販品の不明な栄養素を入れたら、その商品の値として保存（空にすると消す）
+    sh.querySelectorAll('[data-dnut]').forEach(inp => inp.addEventListener('change', () => {
+      const id = sheetCtx && sheetCtx.item.id, k = inp.dataset.dnut, v = inp.value.trim() === '' ? null : Number(inp.value);
+      if (!id || (v != null && !(v >= 0))) return;
+      state.dishNut = state.dishNut || {};
+      const u = state.dishNut[id] || (state.dishNut[id] = {});
+      if (v == null) delete u[k]; else u[k] = v;
+      if (!Object.keys(u).length) delete state.dishNut[id];
+      saveState(); render();
+      const sv = $('#dnSaved', sh); if (sv) sv.textContent = '（保存しました）';
+    }));
   }, { editing: !!entry });
 }
 /* 具のボタン。guGroups があれば「肉」「魚介」などの見出しごとに分けて並べる */
@@ -3457,6 +3469,32 @@ function nutriOfItems(items, factor = 1) {
   }
   return out;
 }
+/* 市販品の栄養素：公式の値 → なければ利用者がパッケージを見て入れた値（state.dishNut[商品id][栄養素]） */
+function dishNutVal(d, k) {
+  if (d.nut && d.nut[k] != null) return d.nut[k];
+  const u = state.dishNut && state.dishNut[d.id];
+  return u && u[k] != null ? u[k] : null;
+}
+/* 記録画面：市販品の栄養成分。公式の値は表示だけ、不明なところは入力欄（ほかの栄養素がオンのときだけ。サプリは除く） */
+function dishNutBoxHtml(id) {
+  const d = DISHES.find(x => x.id === id);
+  if (!d || d.fixed == null || d.src === 'supp' || !showNutri()) return '';
+  const u = (state.dishNut && state.dishNut[id]) || {};
+  const cell = ([k, name, unit, dg]) => {
+    const off = d.nut && d.nut[k] != null;
+    return `<div class="dn-row"><span>${name}</span>${off
+      ? `<b>${nfmt(d.nut[k], dg)}${unit}</b>`
+      : `<span class="dn-in"><input data-dnut="${k}" type="number" inputmode="decimal" min="0" step="any" placeholder="不明" value="${u[k] != null ? u[k] : ''}"><span class="dn-u">${unit}</span></span>`}</div>`;
+  };
+  const main = NUTRI.filter(x => x[4] === 'main'), vit = NUTRI.filter(x => x[4] === 'vit');
+  const vitKnown = vit.filter(x => d.nut && d.nut[x[0]] != null).length;
+  return `<div class="dn-box">
+    <div class="small" style="font-weight:700">栄養成分（${esc(d.unit)}あたり）</div>
+    <div class="dn-grid">${main.map(cell).join('')}</div>
+    <details class="dn-vit"><summary class="small">ビタミン${vitKnown ? `（${vitKnown}項目わかっています）` : ''}</summary><div class="dn-grid one">${vit.map(cell).join('')}</div></details>
+    <div class="tiny muted" style="margin-top:4px">数字は公式の値です。「不明」の欄は、パッケージに表示があれば入れられます。入れた値はこの商品のほかの記録にも使います<span id="dnSaved"></span></div>
+  </div>`;
+}
 /* 1件の記録の栄養素（わからないものは null） */
 function entryNutri(e) {
   const none = NUTRI.map(() => null);
@@ -3467,7 +3505,7 @@ function entryNutri(e) {
     if (!d) return none;
     if (d.fixed != null) { // 公式値：表に載っている栄養素だけ（KFCなど）
       const q = Number(e.qty) || 0;
-      return NUTRI.map(([k]) => d.nut && d.nut[k] != null ? d.nut[k] * q : (d.src === 'supp' ? 0 : null)); // サプリ・ビタミン剤は、表示のない栄養素はほぼ0
+      return NUTRI.map(([k]) => { const v = dishNutVal(d, k); return v != null ? v * q : (d.src === 'supp' ? 0 : null); }); // サプリ・ビタミン剤は、表示のない栄養素はほぼ0
     }
     const items = d.gu ? (guDishItem(d, e.gu || d.guDef, guOpt(e)) || {}).guItems : d.items;
     return items ? nutriOfItems(items, Number(e.qty) || 0) : none;
