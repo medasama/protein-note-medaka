@@ -2070,7 +2070,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.58</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.59</p>
   </div>`;
 }
 
@@ -2694,6 +2694,7 @@ function openAmount(code, opts = {}) {
     </div>
     <div id="amodeBody"></div>
     <div class="result"><span>たんぱく質 <span class="tiny muted" id="gramsLabel"></span></span><b id="calc">0g</b></div>
+    <div class="calc-more tiny muted" id="calcMore"></div>
     <button class="btn block" id="saveAmt">${reg ? 'マイリストに登録' : editing ? '修正する' : '記録する'}</button>
     <div class="meal-actions" ${reg ? 'hidden' : ''}><button class="btn ghost small block" id="starBtn">☆ この量でマイリストへ</button></div>
     ${editing ? '<div class="meal-actions"><button class="btn danger small block" id="delEntry">この記録を削除</button></div>' : ''}
@@ -2737,6 +2738,7 @@ function updAmount() {
   const g = currentGrams();
   $('#calc').textContent = `${fmt(proteinFor(f, g))}g`;
   if (showNut() && f.kcal != null) $('#calc').insertAdjacentHTML('beforeend', `<span class="tiny muted" style="font-weight:400">　${foodNut(f, g).kcal}kcal</span>`);
+  $('#calcMore').textContent = calcMoreText(f.kcal != null ? foodNut(f, g) : null, showNutri() && nutriByCode ? nutriOfItems([[f.code || sheetCtx.code, g]]) : null);
   $('#gramsLabel').textContent = g > 0 && sheetCtx.amode !== 'g' ? `（${fmt(g)}g）` : '';
   $('#saveAmt').disabled = !(g > 0);
   $('#starBtn').disabled = !(g > 0);
@@ -2776,6 +2778,16 @@ function foodEntryData(c, meal, remember = true) {
   return data;
 }
 /* 料理・目安・市販品の記録データ */
+/* 記録画面の「たんぱく質」の下に出す一行：脂質・炭水化物（カロリー・PFCがオン）、食塩・食物繊維（ほかの栄養素がオン） */
+function calcMoreText(nut, nutri) {
+  const parts = [];
+  if (showNut() && nut && nut.kcal != null) parts.push(`脂質 ${nut.fat == null ? '不明' : fmt(nut.fat) + 'g'}・炭水化物 ${nut.carb == null ? '不明' : fmt(nut.carb) + 'g'}`);
+  if (showNutri() && nutri) {
+    const one = (k, label) => { const i = NUTRI.findIndex(x => x[0] === k), v = nutri[i]; return `${label} ${v == null ? '不明' : (nutri.est && nutri.est[i] ? '推計' : '') + nfmt(v, 1) + 'g'}`; };
+    parts.push(`${one('salt', '食塩')}・${one('fib', '食物繊維')}`);
+  }
+  return parts.join('　');
+}
 function itemEntryData(it, v, meal, mlId) {
   const is100 = it.basis === '100g';
   return {
@@ -3223,6 +3235,7 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
     ${item.kind === 'dish' ? `<div class="note" id="dishNote">${esc(dishNote(item.id, item))}</div>` : ''}
     ${item.kind === 'dish' ? dishNutBoxHtml(item.id) : ''}
     <div class="result"><span>たんぱく質</span><b id="calc">0g</b></div>
+    <div class="calc-more tiny muted" id="calcMore"></div>
     <button class="btn block" id="${reg ? 'regItem' : mlSave ? 'saveMlItem' : 'saveMy'}">${mainLabel}</button>
     ${star ? '<div class="meal-actions"><button class="btn ghost small block" id="starItem">☆ この内容でマイリストへ</button></div>' : ''}
     ${entry ? '<div class="meal-actions"><button class="btn danger small block" id="delEntry">この記録を削除</button></div>' : ''}
@@ -3232,6 +3245,8 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
       const item = sheetCtx.item; // 具を変えると item が作り直されるので、毎回 sheetCtx から
       $('#calc', sh).textContent = `${fmt(itemProtein(item, sheetCtx.val))}g`;
       if (showNut() && item.kcal != null) $('#calc', sh).insertAdjacentHTML('beforeend', `<span class="tiny muted" style="font-weight:400">　${itemNut(item, sheetCtx.val).kcal}kcal</span>`);
+      const nutri = showNutri() && nutriByCode && item.kind !== 'gen' ? entryNutri(itemEntryData(item, sheetCtx.val, sheetCtx.meal, sheetCtx.mlId)) : null;
+      $('#calcMore', sh).textContent = calcMoreText(item.kcal != null ? itemNut(item, sheetCtx.val) : null, nutri);
       const ok = Number(sheetCtx.val) > 0;
       sh.querySelectorAll('#saveMy, #regItem, #saveMlItem, #starItem').forEach(x => { x.disabled = !ok; });
     };
@@ -3469,6 +3484,28 @@ function nutriOfItems(items, factor = 1) {
   }
   return out;
 }
+/* 公表されていない栄養素の推計：似た料理（食品成分表から計算）の値を、カロリーの比で換算する */
+const NUT_LIKE = {
+  ramen: ['kinrei-yokozuna', 'kinrei-tenichi', 'kinrei-iekei', 'kinrei-champon', 'kinrei-sapporo', 'kinrei-shiogensui', 'kinrei-kitakata', 'kinrei-kumamoto', 'kinrei-onomichi', 'kinrei-taiwan', 'kinrei-buta', 'kinrei-stamina',
+    'nichirei-kobashimiso', 'nichirei-chige', 'nichirei-gyokai', 'nichirei-tantan', 'umios-yokohama', 'umios-ebi', 'umios-tantan', 'nissin-shirunashi', 'nissin-lajiao', 'nissin-gold'],
+  hiyashichuka: ['nichirei-hiyashichuka', 'nichirei-morioka'],
+  nikuudon: ['nichirei-butashabu-udon', 'nichirei-curry-udon'],
+  yakisoba: ['nichirei-ankake-yakisoba', 'nissin-shanghai', 'nissin-jajamen', 'nissin-biangbiang'],
+};
+const nutLikeOf = id => Object.keys(NUT_LIKE).find(k => NUT_LIKE[k].includes(id)) || null;
+const nutLikeCache = {};
+function dishNutEst(d, k) {
+  const likeId = nutLikeOf(d.id);
+  // 食物繊維は推計しない：成分表（八訂）の値は測り方の違いでパッケージ表示より大幅に多く出る（キンレイ公式2〜7gに対し推計7〜11g）
+  if (k === 'fib' || !likeId || d.kcal == null || !nutriByCode || !foodsReady) return null;
+  let c = nutLikeCache[likeId];
+  if (!c) {
+    const L = DISHES.find(x => x.id === likeId);
+    c = nutLikeCache[likeId] = { nut: nutriOfItems(L.items), kcal: itemNut(dishItem(L), 1).kcal };
+  }
+  const v = c.nut[NUTRI.findIndex(x => x[0] === k)];
+  return v == null || !c.kcal ? null : v * d.kcal / c.kcal;
+}
 /* 市販品の栄養素：公式の値 → なければ利用者がパッケージを見て入れた値（state.dishNut[商品id][栄養素]） */
 function dishNutVal(d, k) {
   if (d.nut && d.nut[k] != null) return d.nut[k];
@@ -3480,11 +3517,13 @@ function dishNutBoxHtml(id) {
   const d = DISHES.find(x => x.id === id);
   if (!d || d.fixed == null || d.src === 'supp' || !showNutri()) return '';
   const u = (state.dishNut && state.dishNut[id]) || {};
+  const like = nutLikeOf(id), likeD = like && DISHES.find(x => x.id === like);
   const cell = ([k, name, unit, dg]) => {
     const off = d.nut && d.nut[k] != null;
+    const est = off ? null : dishNutEst(d, k);
     return `<div class="dn-row"><span>${name}</span>${off
       ? `<b>${nfmt(d.nut[k], dg)}${unit}</b>`
-      : `<span class="dn-in"><input data-dnut="${k}" type="number" inputmode="decimal" min="0" step="any" placeholder="不明" value="${u[k] != null ? u[k] : ''}"><span class="dn-u">${unit}</span></span>`}</div>`;
+      : `<span class="dn-in"><input data-dnut="${k}" type="number" inputmode="decimal" min="0" step="any" placeholder="${est != null ? '≈' + nfmt(est, dg) : '不明'}" value="${u[k] != null ? u[k] : ''}"><span class="dn-u">${unit}</span></span>`}</div>`;
   };
   const main = NUTRI.filter(x => x[4] === 'main'), vit = NUTRI.filter(x => x[4] === 'vit');
   const vitKnown = vit.filter(x => d.nut && d.nut[x[0]] != null).length;
@@ -3492,7 +3531,7 @@ function dishNutBoxHtml(id) {
     <div class="small" style="font-weight:700">栄養成分（${esc(d.unit)}あたり）</div>
     <div class="dn-grid">${main.map(cell).join('')}</div>
     <details class="dn-vit"><summary class="small">ビタミン${vitKnown ? `（${vitKnown}項目わかっています）` : ''}</summary><div class="dn-grid one">${vit.map(cell).join('')}</div></details>
-    <div class="tiny muted" style="margin-top:4px">数字は公式の値です。「不明」の欄は、パッケージに表示があれば入れられます。入れた値はこの商品のほかの記録にも使います<span id="dnSaved"></span></div>
+    <div class="tiny muted" style="margin-top:4px">数字は公式の値です。${likeD ? `「≈」は推計で、似た料理（${esc(likeD.name)}・食品成分表から計算）の値をカロリーの比で換算した目安です。` : ''}空いている欄は、パッケージに表示があれば入れられます（推計より優先）。入れた値はこの商品のほかの記録にも使います<span id="dnSaved"></span></div>
   </div>`;
 }
 /* 1件の記録の栄養素（わからないものは null） */
@@ -3505,7 +3544,18 @@ function entryNutri(e) {
     if (!d) return none;
     if (d.fixed != null) { // 公式値：表に載っている栄養素だけ（KFCなど）
       const q = Number(e.qty) || 0;
-      return NUTRI.map(([k]) => { const v = dishNutVal(d, k); return v != null ? v * q : (d.src === 'supp' ? 0 : null); }); // サプリ・ビタミン剤は、表示のない栄養素はほぼ0
+      // 公式・自分で入れた値 → サプリは0（表示のない栄養素はほぼ0）→ 似た料理からの推計（est に印）→ 不明
+      const est = NUTRI.map(() => false);
+      const out = NUTRI.map(([k], i) => {
+        const v = dishNutVal(d, k);
+        if (v != null) return v * q;
+        if (d.src === 'supp') return 0;
+        const e = dishNutEst(d, k);
+        if (e != null) { est[i] = true; return e * q; }
+        return null;
+      });
+      out.est = est;
+      return out;
     }
     const items = d.gu ? (guDishItem(d, e.gu || d.guDef, guOpt(e)) || {}).guItems : d.items;
     return items ? nutriOfItems(items, Number(e.qty) || 0) : none;
@@ -3520,12 +3570,13 @@ function entryNutri(e) {
 }
 /* 記録の並びの合計。unknown[i]：その栄養素がわからない記録の数 */
 function sumNutri(list) {
-  const total = NUTRI.map(() => 0), unknown = NUTRI.map(() => 0), supp = NUTRI.map(() => 0);
+  const total = NUTRI.map(() => 0), unknown = NUTRI.map(() => 0), supp = NUTRI.map(() => 0), est = NUTRI.map(() => 0);
   for (const e of list) {
     const isSupp = e.kind === 'dish' && (DISHES.find(x => x.id === e.refId) || {}).src === 'supp';
-    entryNutri(e).forEach((x, i) => { if (x == null) unknown[i]++; else { total[i] += x; if (isSupp) supp[i] += x; } });
+    const a = entryNutri(e);
+    a.forEach((x, i) => { if (x == null) unknown[i]++; else { total[i] += x; if (isSupp) supp[i] += x; if (a.est && a.est[i]) est[i]++; } });
   }
-  return { total, unknown, supp, n: list.length };
+  return { total, unknown, supp, est, n: list.length };
 }
 /* 基準の値（その人の年齢・性別・妊娠授乳） */
 function nutriRef(k, p) {
@@ -3552,7 +3603,7 @@ function nutriRefText(ref, unit, d) {
   return ref.t === 'dgMax' ? `${lab} ${v}未満` : ref.t === 'dgMin' ? `${lab} ${v}以上` : `${lab} ${v}${ref.mens ? `（月経ありは${nfmt(ref.mens, d)}${unit}）` : ''}`;
 }
 /* 1行：名前・量・基準・棒（基準に対する割合。食塩は目標量に対して） */
-function nutriRow(i, val, unk, p, mode, suppVal) {
+function nutriRow(i, val, unk, p, mode, suppVal, estN) {
   const [k, name, unit, d] = NUTRI[i];
   const ref = nutriRef(k, p);
   const pct = ref && val != null ? Math.min(100, (val / ref.v) * 100) : 0;
@@ -3562,7 +3613,7 @@ function nutriRow(i, val, unk, p, mode, suppVal) {
   return `<button class="nrow" data-nbd="${i}" data-nbm="${mode || 'day'}">
     <div class="nrow-top"><span>${name} <span class="nrow-go">›</span></span><b${overUL ? ' style="color:var(--accent)"' : ''}>${nfmt(val, d)}${unit}</b></div>
     ${ref ? `<div class="nbar"><span style="width:${pct}%;${over ? 'background:var(--accent)' : ''}"></span></div>` : ''}
-    <div class="tiny muted">${esc(nutriRefText(ref, unit, d))}${unk ? `${ref ? '・' : ''}不明${unk}件を除く` : ''}</div>
+    <div class="tiny muted">${esc(nutriRefText(ref, unit, d))}${unk ? `${ref ? '・' : ''}不明${unk}件を除く` : ''}${estN ? `${ref || unk ? '・' : ''}推計${estN}件を含む` : ''}</div>
   </button>`;
 }
 /* 今日の画面：主な4つ＋「詳細」 */
@@ -3572,7 +3623,7 @@ function nutriTodayHtml(list) {
   const s = sumNutri(list);
   return `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
     <div class="small" style="font-weight:700;margin-bottom:4px">ほかの栄養素（目安）</div>
-    <div class="ngrid">${NUTRI.map((x, i) => x[4] === 'main' ? nutriRow(i, s.total[i], s.unknown[i], state.profile, 'day', s.supp[i]) : '').join('')}</div>
+    <div class="ngrid">${NUTRI.map((x, i) => x[4] === 'main' ? nutriRow(i, s.total[i], s.unknown[i], state.profile, 'day', s.supp[i], s.est[i]) : '').join('')}</div>
     <button class="btn ghost small block" data-nutri="day" style="margin-top:6px">詳細（ビタミンも見る）</button>
   </div>`;
 }
@@ -3589,8 +3640,8 @@ function openNutriBreakdown(i, mode) {
   const days = nutriDays(mode);
   const rows = new Map(), unknown = new Map();
   for (const day of days) for (const e of dayEntries(day)) {
-    const v = entryNutri(e)[i];
-    const nm = dispName(e.name).name;
+    const a = entryNutri(e), v = a[i];
+    const nm = dispName(e.name).name + (a.est && a.est[i] ? '（推計）' : '');
     if (v == null) { unknown.set(nm, (unknown.get(nm) || 0) + 1); continue; }
     const key = mode === 'week' ? nm : e.id;
     const r = rows.get(key) || { name: nm, amt: mode === 'week' ? '' : entryAmountLabel(e), meal: mode === 'week' ? '' : (MEALS.find(m => m[0] === e.meal) || [])[1], v: 0, n: 0 };
@@ -3629,7 +3680,7 @@ function openNutriSheet(mode) {
     title = `${dateLabel(viewDate)}の栄養素`; sub = '1日の合計です';
   }
   nutriCtx = { mode };
-  const rows = kind => NUTRI.map((x, i) => x[4] === kind ? nutriRow(i, s.total[i], s.unknown[i], p, mode === 'week' ? 'week' : 'day', s.supp[i]) : '').join('');
+  const rows = kind => NUTRI.map((x, i) => x[4] === kind ? nutriRow(i, s.total[i], s.unknown[i], p, mode === 'week' ? 'week' : 'day', s.supp[i], s.est[i]) : '').join('');
   openSheet(esc(title), `
     <div class="small muted">${esc(sub)}。食事摂取基準（2025年版）の値と並べています</div>
     <div class="gu-head">ミネラル・食物繊維</div><div class="ngrid">${rows('main')}</div>
