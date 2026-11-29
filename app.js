@@ -2052,7 +2052,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.54</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.55</p>
   </div>`;
 }
 
@@ -3355,7 +3355,7 @@ function pfcHtml(list, t) {
   return `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
       <span><b style="font-size:1.15rem">${n.kcal.toLocaleString()}</b><span class="small muted"> kcal${t && t.eer ? `　／ 目安 約${t.eer.toLocaleString()}kcal` : ''}</span></span>
-      <span class="small">P ${fmt(n.p)}g　F ${fmt(n.fat)}g　C ${fmt(n.carb)}g</span>
+      <span style="font-size:.88rem">P <b>${fmt(n.p)}g</b>　F <b>${fmt(n.fat)}g</b>　C <b>${fmt(n.carb)}g</b></span>
     </div>
     ${eT > 0 ? `<div style="display:flex;height:22px;border-radius:11px;overflow:hidden;margin:6px 0 4px;background:var(--track)">${bar}</div>` : ''}
     <div class="tiny muted">目安 P${pLo}〜${pHi}%・F20〜30%・C50〜65%${off.length ? `　<b style="color:var(--accent)">${off.join('・')}</b>` : ''}${pOver ? `<br>Pが目標の上限（${pHi}%）を超えています。ごはんや油などの記録が抜けていても高めに出ます` : ''}${n.unknown ? `<br>カロリー不明の記録${n.unknown}件は除いています（マイリストで未入力など）` : ''}</div>
