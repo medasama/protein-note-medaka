@@ -807,44 +807,44 @@ const DISHES = [
   { id: 'ohagi', name: 'おはぎ', unit: '1個', keys: 'おはぎ ぼたもち', items: [['01154', 50, 'もち米'], ['04101', 50, 'あん']] },
   { id: 'crepe', name: 'クレープ（バナナ・クリーム）', unit: '1個', keys: 'くれーぷ', items: [['01015', 20, '小麦粉'], ['12004', 15, '卵'], ['13003', 30, '牛乳'], ['13017', 20, 'ホイップ'], ['03003', 5, '砂糖'], ['07107', 30, 'バナナ']] },
   // 市販品（公式発表値）：明治 ザバス アクア ホエイプロテイン100（1食分28g、公式サイトの栄養成分表示）
-  { id: 'savas-aqua-gf', name: 'ザバス アクア ホエイプロテイン100 グレープフルーツ風味', unit: '1食（28g）', keys: 'ざばす ザバス アクア あくあ ホエイ ほえい アクアホエイ プロテイン ぷろていん 明治', fixed: 20.0, kcal: 102, fat: 0.2, carb: 5.8, g: 28, src: 'meiji' },
-  { id: 'savas-aqua-lemon', name: 'ザバス アクア ホエイプロテイン100 レモン風味', unit: '1食（28g）', keys: 'ざばす ザバス アクア あくあ ホエイ ほえい アクアホエイ プロテイン ぷろていん 明治 れもん', fixed: 20.0, kcal: 99, fat: 0.2, carb: 5.3, g: 28, src: 'meiji' },
+  { id: 'savas-aqua-gf', name: 'ザバス アクア ホエイプロテイン100 グレープフルーツ風味', unit: '1食（28g）', keys: 'ざばす ザバス アクア あくあ ホエイ ほえい アクアホエイ プロテイン ぷろていん 明治', fixed: 20.0, kcal: 102, fat: 0.2, carb: 5.8, g: 28, src: 'meiji', nut: { salt: 0.28, fib: 0.5, ne: 7.7, b1: 0.67, b2: 0.76, b6: 0.56, vc: 43, vd: 12.1 } },
+  { id: 'savas-aqua-lemon', name: 'ザバス アクア ホエイプロテイン100 レモン風味', unit: '1食（28g）', keys: 'ざばす ザバス アクア あくあ ホエイ ほえい アクアホエイ プロテイン ぷろていん 明治 れもん', fixed: 20.0, kcal: 99, fat: 0.2, carb: 5.3, g: 28, src: 'meiji', nut: { salt: 0.7, fib: 0.5, ne: 7.65, b1: 0.67, b2: 0.76, b6: 0.56, vc: 43, vd: 12.1 } },
   // 冷凍食品（公式サイトの栄養成分表示。スープ・具・麺すべて食べた場合の1食分）
   // キンレイ お水がいらない（1食あたり・推定値）
-  { id: 'kinrei-yokozuna', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない ラーメン横綱', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 横綱 よこづな 豚骨醤油 とんこつしょうゆ', fixed: 21.2, kcal: 461, fat: 16.4, carb: 58.7, src: 'kinrei', content: '481g（めん170g）' },
-  { id: 'kinrei-tenichi', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 天下一品', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 天下一品 てんかいっぴん 天一 こってり', fixed: 21.4, kcal: 441, fat: 16.0, carb: 54.4, src: 'kinrei', content: '486g（めん150g）' },
-  { id: 'kinrei-iekei', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 横浜家系ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 横浜家系 いえけい 家系 豚骨醤油 とんこつしょうゆ', fixed: 21.6, kcal: 473, fat: 14.6, carb: 65.8, src: 'kinrei', content: '470g（めん180g）' },
-  { id: 'kinrei-champon', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 四海樓ちゃんぽん', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン ちゃんぽん チャンポン キンレイ きんれい お水がいらない 四海樓 しかいろう 長崎', fixed: 16.1, kcal: 417, fat: 14.0, carb: 58.6, src: 'kinrei', content: '518g（めん160g）' },
-  { id: 'kinrei-sapporo', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 札幌味噌ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 札幌 さっぽろ 味噌ラーメン みそらーめん 味噌', fixed: 20.0, kcal: 527, fat: 21.6, carb: 65.9, src: 'kinrei', content: '527g（めん150g）' },
-  { id: 'kinrei-shiogensui', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 塩元帥ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 塩元帥 しおげんすい 塩ラーメン しおらーめん', fixed: 15.7, kcal: 450, fat: 15.2, carb: 63.8, src: 'kinrei', content: '491g（めん160g）' },
-  { id: 'kinrei-kitakata', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 喜多方ラーメン坂内', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 喜多方 きたかた 坂内 ばんない 醤油ラーメン しょうゆらーめん', fixed: 17.9, kcal: 338, fat: 6.0, carb: 54.2, src: 'kinrei', content: '497g（めん170g）' },
-  { id: 'kinrei-kumamoto', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 熊本ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 熊本 くまもと 豚骨ラーメン とんこつ', fixed: 18.9, kcal: 463, fat: 18.4, carb: 57.7, src: 'kinrei', content: '473g（めん150g）' },
-  { id: 'kinrei-onomichi', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 尾道ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 尾道 おのみち 醤油ラーメン しょうゆらーめん', fixed: 19.2, kcal: 487, fat: 20.2, carb: 58.7, src: 'kinrei', content: '506g（めん160g）' },
-  { id: 'kinrei-taiwan', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 台湾ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 台湾ラーメン たいわん', fixed: 23.7, kcal: 414, fat: 8.9, carb: 61.6, src: 'kinrei', content: '493g（めん160g）' },
-  { id: 'kinrei-buta', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 大盛り 豚ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 大盛り おおもり 豚ラーメン ぶたらーめん 二郎系', fixed: 26.4, kcal: 742, fat: 34.4, carb: 83.8, src: 'kinrei', content: '574g（めん230g）' },
-  { id: 'kinrei-stamina', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 大盛り スタミナラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 大盛り おおもり スタミナラーメン すたみな', fixed: 23.9, kcal: 654, fat: 24.5, carb: 88.0, src: 'kinrei', content: '583g（めん230g）' },
+  { id: 'kinrei-yokozuna', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない ラーメン横綱', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 横綱 よこづな 豚骨醤油 とんこつしょうゆ', fixed: 21.2, kcal: 461, fat: 16.4, carb: 58.7, src: 'kinrei', content: '481g（めん170g）', nut: { salt: 5.5, fib: 2.9 } },
+  { id: 'kinrei-tenichi', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 天下一品', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 天下一品 てんかいっぴん 天一 こってり', fixed: 21.4, kcal: 441, fat: 16.0, carb: 54.4, src: 'kinrei', content: '486g（めん150g）', nut: { salt: 6.1, fib: 2.9 } },
+  { id: 'kinrei-iekei', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 横浜家系ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 横浜家系 いえけい 家系 豚骨醤油 とんこつしょうゆ', fixed: 21.6, kcal: 473, fat: 14.6, carb: 65.8, src: 'kinrei', content: '470g（めん180g）', nut: { salt: 6.3, fib: 4.2 } },
+  { id: 'kinrei-champon', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 四海樓ちゃんぽん', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン ちゃんぽん チャンポン キンレイ きんれい お水がいらない 四海樓 しかいろう 長崎', fixed: 16.1, kcal: 417, fat: 14.0, carb: 58.6, src: 'kinrei', content: '518g（めん160g）', nut: { salt: 4.9, fib: 4.1 } },
+  { id: 'kinrei-sapporo', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 札幌味噌ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 札幌 さっぽろ 味噌ラーメン みそらーめん 味噌', fixed: 20.0, kcal: 527, fat: 21.6, carb: 65.9, src: 'kinrei', content: '527g（めん150g）', nut: { salt: 6.7, fib: 5.3 } },
+  { id: 'kinrei-shiogensui', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 塩元帥ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 塩元帥 しおげんすい 塩ラーメン しおらーめん', fixed: 15.7, kcal: 450, fat: 15.2, carb: 63.8, src: 'kinrei', content: '491g（めん160g）', nut: { salt: 6.5, fib: 2.5 } },
+  { id: 'kinrei-kitakata', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 喜多方ラーメン坂内', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 喜多方 きたかた 坂内 ばんない 醤油ラーメン しょうゆらーめん', fixed: 17.9, kcal: 338, fat: 6.0, carb: 54.2, src: 'kinrei', content: '497g（めん170g）', nut: { salt: 5.9, fib: 2.0 } },
+  { id: 'kinrei-kumamoto', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 熊本ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 熊本 くまもと 豚骨ラーメン とんこつ', fixed: 18.9, kcal: 463, fat: 18.4, carb: 57.7, src: 'kinrei', content: '473g（めん150g）', nut: { salt: 5.4, fib: 4.3 } },
+  { id: 'kinrei-onomichi', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 尾道ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 尾道 おのみち 醤油ラーメン しょうゆらーめん', fixed: 19.2, kcal: 487, fat: 20.2, carb: 58.7, src: 'kinrei', content: '506g（めん160g）', nut: { salt: 6.0, fib: 3.0 } },
+  { id: 'kinrei-taiwan', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 台湾ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 台湾ラーメン たいわん', fixed: 23.7, kcal: 414, fat: 8.9, carb: 61.6, src: 'kinrei', content: '493g（めん160g）', nut: { salt: 5.6, fib: 3.9 } },
+  { id: 'kinrei-buta', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 大盛り 豚ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 大盛り おおもり 豚ラーメン ぶたらーめん 二郎系', fixed: 26.4, kcal: 742, fat: 34.4, carb: 83.8, src: 'kinrei', content: '574g（めん230g）', nut: { salt: 9.1, fib: 4.0 } },
+  { id: 'kinrei-stamina', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 大盛り スタミナラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 大盛り おおもり スタミナラーメン すたみな', fixed: 23.9, kcal: 654, fat: 24.5, carb: 88.0, src: 'kinrei', content: '583g（めん230g）', nut: { salt: 9.2, fib: 7.0 } },
   // ニチレイフーズ（1人前あたり）
-  { id: 'nichirei-kobashimiso', cat: '冷凍食品（市販品）', name: 'ニチレイ これぞ濃厚 香ばし味噌ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい これぞ濃厚 香ばし 味噌ラーメン みそらーめん 味噌', fixed: 17.4, kcal: 523, fat: 22.8, carb: 62.1, src: 'nichirei', content: '300g' },
-  { id: 'nichirei-chige', cat: '冷凍食品（市販品）', name: 'ニチレイ これぞ濃厚 辛旨チゲ味噌ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい これぞ濃厚 辛旨 チゲ ちげ 味噌ラーメン みそらーめん キムチ', fixed: 17.4, kcal: 481, fat: 16.2, carb: 66.3, src: 'nichirei', content: '300g' },
-  { id: 'nichirei-gyokai', cat: '冷凍食品（市販品）', name: 'ニチレイ コクと旨味の魚介豚骨ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい 魚介豚骨 ぎょかいとんこつ 豚骨 まぜそば', fixed: 19.8, kcal: 485, fat: 16.8, carb: 63.6, src: 'nichirei', content: '300g' },
-  { id: 'nichirei-tantan', cat: '冷凍食品（市販品）', name: 'ニチレイ 本当に旨い担々麺', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 担々麺 坦々麺 タンタンメン ニチレイ にちれい', fixed: 20.7, kcal: 620, fat: 33.3, carb: 59.4, src: 'nichirei', content: '300g' },
-  { id: 'nichirei-hiyashichuka', cat: '冷凍食品（市販品）', name: 'ニチレイ レンジで冷たい 冷し中華', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン ひやしちゅうか 冷やし中華 冷し中華 ニチレイ にちれい', fixed: 12.0, kcal: 333, fat: 3.3, carb: 63.9, src: 'nichirei', content: '300g' },
-  { id: 'nichirei-morioka', cat: '冷凍食品（市販品）', name: 'ニチレイ レンジで冷たい 盛岡風冷麺', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン れいめん 冷麺 盛岡冷麺 もりおか ニチレイ にちれい', fixed: 9.3, kcal: 295, fat: 0.9, carb: 62.3, src: 'nichirei', content: '310g' },
-  { id: 'nichirei-butashabu-udon', cat: '冷凍食品（市販品）', name: 'ニチレイ レンジで冷たい 冷やし豚しゃぶうどん', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン うどん 冷やしうどん 豚しゃぶ ぶたしゃぶ ニチレイ にちれい', fixed: 12.8, kcal: 372, fat: 6.4, carb: 65.9, src: 'nichirei', content: '320g' },
-  { id: 'nichirei-curry-udon', cat: '冷凍食品（市販品）', name: 'ニチレイ 和風だし香るカレーうどん', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン カレーうどん かれーうどん うどん ニチレイ にちれい', fixed: 13.8, kcal: 476, fat: 11.8, carb: 78.7, src: 'nichirei', content: '320g' },
-  { id: 'nichirei-ankake-yakisoba', cat: '冷凍食品（市販品）', name: 'ニチレイ 香ばし麺の五目あんかけ焼そば', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン やきそば 焼きそば 焼そば あんかけ焼きそば 五目 ニチレイ にちれい', fixed: 13.1, kcal: 443, fat: 13.8, carb: 66.7, src: 'nichirei', content: '355g' },
+  { id: 'nichirei-kobashimiso', cat: '冷凍食品（市販品）', name: 'ニチレイ これぞ濃厚 香ばし味噌ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい これぞ濃厚 香ばし 味噌ラーメン みそらーめん 味噌', fixed: 17.4, kcal: 523, fat: 22.8, carb: 62.1, src: 'nichirei', content: '300g', nut: { salt: 6.0 } },
+  { id: 'nichirei-chige', cat: '冷凍食品（市販品）', name: 'ニチレイ これぞ濃厚 辛旨チゲ味噌ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい これぞ濃厚 辛旨 チゲ ちげ 味噌ラーメン みそらーめん キムチ', fixed: 17.4, kcal: 481, fat: 16.2, carb: 66.3, src: 'nichirei', content: '300g', nut: { salt: 7.3 } },
+  { id: 'nichirei-gyokai', cat: '冷凍食品（市販品）', name: 'ニチレイ コクと旨味の魚介豚骨ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい 魚介豚骨 ぎょかいとんこつ 豚骨 まぜそば', fixed: 19.8, kcal: 485, fat: 16.8, carb: 63.6, src: 'nichirei', content: '300g', nut: { salt: 5.7 } },
+  { id: 'nichirei-tantan', cat: '冷凍食品（市販品）', name: 'ニチレイ 本当に旨い担々麺', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 担々麺 坦々麺 タンタンメン ニチレイ にちれい', fixed: 20.7, kcal: 620, fat: 33.3, carb: 59.4, src: 'nichirei', content: '300g', nut: { salt: 4.9 } },
+  { id: 'nichirei-hiyashichuka', cat: '冷凍食品（市販品）', name: 'ニチレイ レンジで冷たい 冷し中華', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン ひやしちゅうか 冷やし中華 冷し中華 ニチレイ にちれい', fixed: 12.0, kcal: 333, fat: 3.3, carb: 63.9, src: 'nichirei', content: '300g', nut: { salt: 4.6 } },
+  { id: 'nichirei-morioka', cat: '冷凍食品（市販品）', name: 'ニチレイ レンジで冷たい 盛岡風冷麺', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン れいめん 冷麺 盛岡冷麺 もりおか ニチレイ にちれい', fixed: 9.3, kcal: 295, fat: 0.9, carb: 62.3, src: 'nichirei', content: '310g', nut: { salt: 7.2 } },
+  { id: 'nichirei-butashabu-udon', cat: '冷凍食品（市販品）', name: 'ニチレイ レンジで冷たい 冷やし豚しゃぶうどん', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン うどん 冷やしうどん 豚しゃぶ ぶたしゃぶ ニチレイ にちれい', fixed: 12.8, kcal: 372, fat: 6.4, carb: 65.9, src: 'nichirei', content: '320g', nut: { salt: 5.2 } },
+  { id: 'nichirei-curry-udon', cat: '冷凍食品（市販品）', name: 'ニチレイ 和風だし香るカレーうどん', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン カレーうどん かれーうどん うどん ニチレイ にちれい', fixed: 13.8, kcal: 476, fat: 11.8, carb: 78.7, src: 'nichirei', content: '320g', nut: { salt: 5.5 } },
+  { id: 'nichirei-ankake-yakisoba', cat: '冷凍食品（市販品）', name: 'ニチレイ 香ばし麺の五目あんかけ焼そば', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン やきそば 焼きそば 焼そば あんかけ焼きそば 五目 ニチレイ にちれい', fixed: 13.1, kcal: 443, fat: 13.8, carb: 66.7, src: 'nichirei', content: '355g', nut: { salt: 3.2 } },
   // Umios（旧マルハニチロ）（1人前あたり）
-  { id: 'umios-yokohama', cat: '冷凍食品（市販品）', name: 'Umios 横浜あんかけラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン Umios うみおす ウミオス マルハニチロ まるはにちろ 新中華街 横浜あんかけ あんかけラーメン サンマー麺 生碼麺', fixed: 15.8, kcal: 423, fat: 9.0, carb: 69.7, src: 'umios', content: '452g（具入りスープ282g、めん170g）' },
-  { id: 'umios-ebi', cat: '冷凍食品（市販品）', name: 'Umios えびと野菜のあんかけラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン Umios うみおす ウミオス マルハニチロ まるはにちろ 新中華街 えび 海老 あんかけラーメン', fixed: 13.1, kcal: 385, fat: 10.1, carb: 60.3, src: 'umios', content: '437g（具入りスープ277g、めん160g）' },
-  { id: 'umios-tantan', cat: '冷凍食品（市販品）', name: 'Umios 新中華街 濃厚担々麺', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 担々麺 坦々麺 タンタンメン Umios うみおす ウミオス マルハニチロ まるはにちろ 新中華街', fixed: 21.7, kcal: 630, fat: 34.0, carb: 59.4, src: 'umios', content: '362g' },
+  { id: 'umios-yokohama', cat: '冷凍食品（市販品）', name: 'Umios 横浜あんかけラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン Umios うみおす ウミオス マルハニチロ まるはにちろ 新中華街 横浜あんかけ あんかけラーメン サンマー麺 生碼麺', fixed: 15.8, kcal: 423, fat: 9.0, carb: 69.7, src: 'umios', content: '452g（具入りスープ282g、めん170g）', nut: { salt: 6.6 } },
+  { id: 'umios-ebi', cat: '冷凍食品（市販品）', name: 'Umios えびと野菜のあんかけラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン Umios うみおす ウミオス マルハニチロ まるはにちろ 新中華街 えび 海老 あんかけラーメン', fixed: 13.1, kcal: 385, fat: 10.1, carb: 60.3, src: 'umios', content: '437g（具入りスープ277g、めん160g）', nut: { salt: 6.3 } },
+  { id: 'umios-tantan', cat: '冷凍食品（市販品）', name: 'Umios 新中華街 濃厚担々麺', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 担々麺 坦々麺 タンタンメン Umios うみおす ウミオス マルハニチロ まるはにちろ 新中華街', fixed: 21.7, kcal: 630, fat: 34.0, carb: 59.4, src: 'umios', content: '362g', nut: { salt: 7.0 } },
   // 日清食品冷凍（1食あたり）
-  { id: 'nissin-shirunashi', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 汁なし担々麺 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 汁なし担々麺 しるなし 担々麺 坦々麺 日清 にっしん 日清中華 大盛り', fixed: 17.0, kcal: 604, fat: 20.6, carb: 87.7, src: 'nissin' },
-  { id: 'nissin-kanzen-tantan', cat: '冷凍食品（市販品）', name: '冷凍 完全メシ 日清中華 汁なし担々麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 汁なし担々麺 しるなし 担々麺 坦々麺 日清 にっしん 日清中華 完全メシ かんぜんめし', fixed: 18.7, kcal: 469, fat: 13.3, carb: 72.5, src: 'nissin', content: '300g' },
-  { id: 'nissin-lajiao', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 辣椒担々麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 担々麺 坦々麺 辣椒 ラージャオ 日清 にっしん 日清中華', fixed: 26.8, kcal: 614, fat: 28.2, carb: 63.3, src: 'nissin', content: '344g' },
-  { id: 'nissin-gold', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 THE GOLD 汁なし担々麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 汁なし担々麺 しるなし 担々麺 坦々麺 日清 にっしん 日清中華 ゴールド', fixed: 15.8, kcal: 638, fat: 29.5, carb: 77.2, src: 'nissin' },
-  { id: 'nissin-jajamen', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 ジャージャー麺 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン じゃーじゃーめん ジャージャー麺 炸醤麺 日清 にっしん 日清中華 大盛り', fixed: 17.7, kcal: 560, fat: 16.2, carb: 85.8, src: 'nissin' },
-  { id: 'nissin-biangbiang', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 ビャンビャン麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン びゃんびゃんめん ビャンビャン麺 日清 にっしん 日清中華', fixed: 15.5, kcal: 494, fat: 18.3, carb: 66.7, src: 'nissin' },
-  { id: 'nissin-shanghai', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 上海焼そば 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン やきそば 焼きそば 焼そば 上海焼そば しゃんはい 日清 にっしん 日清中華 大盛り', fixed: 13.6, kcal: 460, fat: 13.9, carb: 70.1, src: 'nissin' },
+  { id: 'nissin-shirunashi', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 汁なし担々麺 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 汁なし担々麺 しるなし 担々麺 坦々麺 日清 にっしん 日清中華 大盛り', fixed: 17.0, kcal: 604, fat: 20.6, carb: 87.7, src: 'nissin', nut: { salt: 4.2 } },
+  { id: 'nissin-kanzen-tantan', cat: '冷凍食品（市販品）', name: '冷凍 完全メシ 日清中華 汁なし担々麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 汁なし担々麺 しるなし 担々麺 坦々麺 日清 にっしん 日清中華 完全メシ かんぜんめし', fixed: 18.7, kcal: 469, fat: 13.3, carb: 72.5, src: 'nissin', content: '300g', nut: { salt: 2.9, fib: 6.0, va: 404, vd: 5.9, ve: 2.8, vk: 58, b1: 0.6, b2: 0.6, ne: 8, b6: 1.0, b12: 1.9, fol: 106, pant: 1.9, vc: 80, ca: 230, fe: 3.3 } },
+  { id: 'nissin-lajiao', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 辣椒担々麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 担々麺 坦々麺 辣椒 ラージャオ 日清 にっしん 日清中華', fixed: 26.8, kcal: 614, fat: 28.2, carb: 63.3, src: 'nissin', content: '344g', nut: { salt: 7.7 } },
+  { id: 'nissin-gold', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 THE GOLD 汁なし担々麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン たんたんめん 汁なし担々麺 しるなし 担々麺 坦々麺 日清 にっしん 日清中華 ゴールド', fixed: 15.8, kcal: 638, fat: 29.5, carb: 77.2, src: 'nissin', nut: { salt: 4.0 } },
+  { id: 'nissin-jajamen', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 ジャージャー麺 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン じゃーじゃーめん ジャージャー麺 炸醤麺 日清 にっしん 日清中華 大盛り', fixed: 17.7, kcal: 560, fat: 16.2, carb: 85.8, src: 'nissin', nut: { salt: 4.4 } },
+  { id: 'nissin-biangbiang', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 ビャンビャン麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン びゃんびゃんめん ビャンビャン麺 日清 にっしん 日清中華', fixed: 15.5, kcal: 494, fat: 18.3, carb: 66.7, src: 'nissin', nut: { salt: 3.5 } },
+  { id: 'nissin-shanghai', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 上海焼そば 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン やきそば 焼きそば 焼そば 上海焼そば しゃんはい 日清 にっしん 日清中華 大盛り', fixed: 13.6, kcal: 460, fat: 13.9, carb: 70.1, src: 'nissin', nut: { salt: 4.2 } },
   // 外食（公式発表値）：ケンタッキーフライドチキン「栄養成分表」2026/11/25現在（配合に基づく標準値）。fixed＝1単位あたりのたんぱく質g、g＝可食部重量
   // nut：ほかの栄養素（表の値。ビタミンAはレチノール活性当量。ナイアシンは当量でないため入れない）。表にない栄養素は不明
   // ヨーグルト（市販品）v1.4.49：メーカー公式サイト・パッケージの栄養成分表示（2026/11/28確認）
@@ -938,8 +938,8 @@ const BEERS = [
 for (const [id, name, keys, p, k, c] of BEERS) {
   for (const ml of [350, 500]) {
     const f = ml / 100;
-    DISHES.push({ id: `beer-${id}-${ml}`, name: `${name} ${ml}ml缶`, unit: '1缶', keys: `${keys} ビール びーる 缶ビール 酒`, fixed: Math.round(p * f * 10) / 10, kcal: Math.round(k * f), fat: 0, carb: Math.round(c * f * 10) / 10, g: ml, ml, src: 'beer',
-      srcNote: `100mlあたり たんぱく質${p}g・${k}kcal・炭水化物${c}g（幅がある値は中間）` });
+    DISHES.push({ id: `beer-${id}-${ml}`, name: `${name} ${ml}ml缶`, unit: '1缶', keys: `${keys} ビール びーる 缶ビール 酒`, fixed: Math.round(p * f * 10) / 10, kcal: Math.round(k * f), fat: 0, carb: Math.round(c * f * 10) / 10, g: ml, ml, src: 'beer', nut: { salt: 0, fib: 0 },
+      srcNote: `100mlあたり たんぱく質${p}g・${k}kcal・炭水化物${c}g（幅がある値は中間）。食塩・食物繊維は食品成分表（ビール・発泡酒）でどちらも0gのため0としています` });
   }
 }
 /* ---------- 焼き魚・煮魚（「さば」で探すと、さば → 塩焼き → 煮付け… の順に出る） ----------
@@ -1007,7 +1007,7 @@ for (const [fish, keys, , code] of SASHIMI) {
 }
 const DISH_SRC = { kfc: 'ケンタッキーフライドチキン公式「栄養成分表」（2026/11/25現在）の値です',
   beer: 'メーカーが公表している栄養成分表示から計算した値です',
-  meiji: '明治 ザバス公式サイトの栄養成分表示（1食分28gあたり）の値です。水などで溶かした分は入っていません',
+  meiji: '明治 ザバス公式サイトの栄養成分表示（1食分28gあたり。幅がある値は中間）の値です。水などで溶かした分は入っていません',
   kinrei: 'キンレイ公式サイトの栄養成分表示（1食あたり・推定値）の値です',
   nichirei: 'ニチレイフーズ公式サイトの栄養成分表示（1人前あたり）の値です',
   umios: 'Umios（旧マルハニチロ）公式サイトの栄養成分表示（1人前あたり）の値です',
@@ -2070,7 +2070,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.56</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.57</p>
   </div>`;
 }
 
