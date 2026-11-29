@@ -477,7 +477,8 @@ button.nrow{display:block;width:100%;background:none;border:0;padding:4px 6px;ma
 button.nrow:active{background:var(--chip-bg)}
 .nrow-go{color:var(--muted);font-size:.8rem}
 .nbd-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.nbd-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.nbd-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.nbd-row:active{background:var(--chip-bg)}
 .nbd-name{flex:1;min-width:0;font-weight:700;font-size:.92rem}
 .nbd-v{width:42%;text-align:right}
 .nbd-v b{white-space:nowrap}

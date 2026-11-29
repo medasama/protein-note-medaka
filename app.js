@@ -2120,7 +2120,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.61</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.62</p>
   </div>`;
 }
 
@@ -2378,6 +2378,7 @@ function multiPick(key) {
 }
 /* ✕・背景・Esc：まとめて入力の途中で量の画面を開いていたら候補へ戻る */
 function closeOrBack() {
+  if (nutriCtx && nutriCtx.foodBack) { const { i, mode } = nutriCtx.foodBack; nutriCtx.foodBack = null; if (!nutriCtx.back && nutriCtx.mode == null) nutriCtx = null; openNutriBreakdown(i, mode); return; } // 食べ物 → 内訳へ戻る
   if (nutriCtx && nutriCtx.back) { const m = nutriCtx.mode; nutriCtx = null; openNutriSheet(m); return; } // 内訳 → 栄養素の詳細へ戻る
   if (nutriCtx) nutriCtx = null;
   if (regCtx && sheetCtx && sheetCtx.reg && sheetCtx.reg !== 'search') { openMlSearch(); return; } // 登録の量の画面 → 探す画面へ
@@ -3694,25 +3695,50 @@ function openNutriBreakdown(i, mode) {
     const nm = dispName(e.name).name + (a.est && a.est[i] ? '（推計）' : '');
     if (v == null) { unknown.set(nm, (unknown.get(nm) || 0) + 1); continue; }
     const key = mode === 'week' ? nm : e.id;
-    const r = rows.get(key) || { name: nm, amt: mode === 'week' ? '' : entryAmountLabel(e), meal: mode === 'week' ? '' : (MEALS.find(m => m[0] === e.meal) || [])[1], v: 0, n: 0 };
-    r.v += v; r.n++;
+    const r = rows.get(key) || { key, name: nm, amt: mode === 'week' ? '' : entryAmountLabel(e), meal: mode === 'week' ? '' : (MEALS.find(m => m[0] === e.meal) || [])[1], v: 0, n: 0, es: [] };
+    r.v += v; r.n++; r.es.push(e);
     rows.set(key, r);
   }
   const list = [...rows.values()].filter(r => r.v > 0).sort((a, b) => b.v - a.v);
-  const zero = [...rows.values()].filter(r => !(r.v > 0));
+  nbdCtx = { i, mode, rows };
   const total = list.reduce((a, r) => a + r.v, 0);
   const sub = mode === 'week' ? `直近7日（記録のある${days.length}日）の合計です。多い順` : `${dateLabel(viewDate)}の記録です。多い順`;
   openSheet(esc(`${name}の内訳`), `
     <div class="small muted">${esc(sub)}</div>
-    ${list.length ? `<div class="nbd-list">${list.map(r => `<div class="nbd-row">
+    ${list.length ? `<div class="nbd-list">${list.map(r => `<button class="nbd-row" data-nfood="${esc(String(r.key))}">
         <div class="nbd-name"><div>${esc(r.name)}</div><div class="tiny muted">${esc([r.meal, r.amt, mode === 'week' && r.n > 1 ? r.n + '回' : ''].filter(Boolean).join('・'))}</div></div>
         <div class="nbd-v"><b>${nfmt(r.v, dg)}${unit}</b><div class="nbd-bar"><span style="width:${Math.max(3, (r.v / list[0].v) * 100)}%"></span></div><div class="tiny muted">${total > 0 ? Math.round(r.v / total * 100) : 0}%</div></div>
-      </div>`).join('')}</div>` : `<div class="empty small">${esc(name)}をとった記録はありません</div>`}
-    ${zero.length ? `<div class="tiny muted" style="margin-top:8px">ほぼ含まない：${esc(zero.map(r => r.name).join('、'))}</div>` : ''}
+      </button>`).join('')}</div><div class="tiny muted" style="margin-top:6px">食べ物をタップすると、その食べ物の栄養素がすべて見られます</div>` : `<div class="empty small">${esc(name)}をとった記録はありません</div>`}
     ${unknown.size ? `<div class="tiny muted" style="margin-top:6px">値がわからない（合計に入っていない）：${esc([...unknown.entries()].map(([n, c]) => c > 1 ? `${n}（${c}回）` : n).join('、'))}</div>` : ''}
   `, null, { tall: true });
 }
 
+/* 内訳の食べ物をタップ：その食べ物（週は同じ食べ物の7日分の合計）の栄養素をすべて。閉じると内訳へ戻る */
+let nbdCtx = null;
+function openNutriFood(key) {
+  const r = nbdCtx && nbdCtx.rows.get(key) || nbdCtx && [...nbdCtx.rows.values()].find(x => String(x.key) === key);
+  if (!r) return;
+  const sum = NUTRI.map(() => 0), unk = NUTRI.map(() => false), est = NUTRI.map(() => false);
+  let prot = 0, kcal = 0, kcalOk = true;
+  for (const e of r.es) {
+    const a = entryNutri(e);
+    a.forEach((x, i) => { if (x == null) unk[i] = true; else { sum[i] += x; if (a.est && a.est[i]) est[i] = true; } });
+    prot += Number(e.protein) || 0;
+    const n = entryNut(e); if (n.kcal == null) kcalOk = false; else kcal += n.kcal;
+  }
+  const cell = ([k, name, unit, dg], i) => `<div class="dn-row"><span>${name}</span><b>${unk[i] && !sum[i] ? '<span class="muted" style="font-weight:400">不明</span>' : (est[i] ? '≈' : '') + nfmt(sum[i], dg) + unit + (unk[i] ? '<span class="tiny muted" style="font-weight:400">＋不明</span>' : '')}</b></div>`;
+  const sub = nbdCtx.mode === 'week' ? `直近7日の合計${r.n > 1 ? `（${r.n}回）` : ''}` : [r.meal, r.amt].filter(Boolean).join('・');
+  const grid = kind => `<div class="dn-grid">${NUTRI.map((x, i) => x[4] === kind ? cell(x, i) : '').join('')}</div>`;
+  nutriCtx = nutriCtx || { mode: null };
+  nutriCtx.foodBack = { i: nbdCtx.i, mode: nbdCtx.mode };
+  openSheet(esc(r.name.replace(/（推計）$/, '')), `
+    <div class="small muted">${esc(sub)}</div>
+    <div class="dn-row" style="margin-top:6px"><span>たんぱく質</span><b>${fmt(prot)}g${showNut() && kcalOk ? `<span class="tiny muted" style="font-weight:400">　${Math.round(kcal)}kcal</span>` : ''}</b></div>
+    <div class="gu-head">ミネラル・食物繊維</div>${grid('main')}
+    <div class="gu-head">ビタミン</div>${grid('vit')}
+    <div class="tiny muted" style="margin-top:8px">食品成分表などから計算した目安です。≈ は似た料理からの推計です。</div>
+  `, null, { tall: true });
+}
 /* 詳細シート：その日 or 直近7日の平均 */
 function openNutriSheet(mode) {
   const p = state.profile;
@@ -3908,6 +3934,7 @@ document.addEventListener('click', ev => {
   if (ds.dishpick) { const d = DISHES.find(x => x.id === ds.dishpick); const it = d && dishItem(d); if (it) openItemAmount(it, null, dishDefVal(d)); return; }
   if (ds.genpick) { const g = GENERIC_ITEMS.find(x => x.id === ds.genpick); if (g) openItemAmount(g, null, (state.recent['gen:' + g.id] || {}).v || g.defVal); return; }
   if (ds.nutri) { openNutriSheet(ds.nutri); return; }
+  if (ds.nfood != null) { openNutriFood(ds.nfood); return; }
   if (ds.nbd != null) { const fromSheet = !!b.closest('#sheet'); if (!fromSheet) nutriCtx = null; openNutriBreakdown(Number(ds.nbd), ds.nbm); if (fromSheet) nutriCtx.back = true; return; }
   if (ds.web) { // 先に市販品の登録画面（名前＝探した言葉）を開いてから Google を開く。戻るとすぐ「貼り付け」できる
     const fromAdd = sheetCtx && sheetCtx.meal && !sheetCtx.code && !sheetCtx.editing && !sheetCtx.reg && !sheetCtx.mlSave ? sheetCtx.meal : null;
