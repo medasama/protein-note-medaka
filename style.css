@@ -377,6 +377,12 @@ details.fold{border-top:1px solid var(--line);padding:10px 0 2px}
 details.fold summary{font-weight:700;cursor:pointer;color:var(--primary);list-style:revert}
 details.fold[open] summary{margin-bottom:6px}
 .mgroup{margin:6px 0 14px}
+.mdone{margin:4px 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.mdone-head{display:flex;align-items:center;gap:8px}
+.mdone-head b{flex:1}
+.mdone-ok{color:var(--primary);font-weight:700}
+.mdone-item{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.86rem;padding:4px 0 0 22px}
+.mhead .linkbtn{margin-left:10px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;background:var(--seg-bg);border-radius:10px;padding:8px 12px;margin-bottom:2px}
 .mhead b{font-size:1.02rem}
 .mrow{display:flex;align-items:center;gap:6px}

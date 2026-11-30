@@ -1555,9 +1555,12 @@ function dayEntries(d) { return state.days[d] || []; }
 function dayTotal(d) { return r1(dayEntries(d).reduce((a, e) => a + (Number(e.protein) || 0), 0)); }
 function mealTotal(d, meal) { return r1(dayEntries(d).filter(e => e.meal === meal).reduce((a, e) => a + e.protein, 0)); }
 
+let lastAddedId = null; // まとめて入力の「取り消し」用：直前に記録した1件
 function addEntry(d, entry) {
   if (!state.days[d]) state.days[d] = [];
-  state.days[d].push(Object.assign({ id: uid() }, entry));
+  const rec = Object.assign({ id: uid() }, entry);
+  lastAddedId = rec.id;
+  state.days[d].push(rec);
   if (entry.code) {
     const r = state.recent[entry.code] || { n: 0 };
     state.recent[entry.code] = Object.assign({}, r, { n: r.n + 1, g: entry.grams, t: Date.now() });
@@ -2130,7 +2133,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.66</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.67</p>
   </div>`;
 }
 
@@ -2189,7 +2192,7 @@ function closeSheet() {
 let multiCtx = null;
 const MULTI_PH = ['ごはん', '納豆', 'みそ汁', 'ゆで卵', '牛乳', 'バナナ', 'ヨーグルト', 'サラダ'];
 function openMulti(meal) {
-  multiCtx = { meal, terms: ['', '', ''], open: {}, done: {}, added: [], cache: {}, mode: 'search' };
+  multiCtx = { meal, terms: ['', '', ''], open: {}, done: {}, added: [], skip: {}, more: {}, cache: {}, mode: 'search' };
   openMultiInput();
 }
 function openMultiInput() {
@@ -2235,6 +2238,7 @@ function runMulti() {
   if (multiCtx.list && multiCtx.list.join('\n') !== terms.join('\n')) multiCtx.done = {}; // 言葉が変わったら ✓ の位置がずれるので消す（記録はそのまま）
   multiCtx.list = terms;
   multiCtx.open = {};
+  multiCtx.more = {};
   multiCtx.scroll = 0;
   openMultiResults();
 }
@@ -2309,11 +2313,34 @@ function multiCandSub(cand) {
   if (cand.k === 'gen') return '一般的な目安';
   return 'マイリスト';
 }
+/* まとめて入力の結果：選んだ言葉（記録した・記録しない）は1行に畳んで下へ。まだの言葉が上に並ぶ */
+const multiAddedOf = term => multiCtx.added.filter(a => a.term === term);
+const multiRemain = () => multiCtx.list.filter(t => !multiAddedOf(t).length && !multiCtx.skip[t]);
+function multiUndo(idx) {
+  const a = multiCtx.added[idx];
+  if (!a) return;
+  if (a.id) removeEntry(viewDate, a.id);
+  multiCtx.added.splice(idx, 1);
+  if (a.key && !multiCtx.added.some(x => x.key === a.key)) delete multiCtx.done[a.key];
+  multiSaveScroll();
+  render(); openMultiResults();
+  toast(`「${dispName(a.name).name}」を取り消しました`);
+}
+function multiDoneHtml(term, i) {
+  const c = multiCtx, adds = multiAddedOf(term);
+  if (!adds.length) return `<div class="mgroup mdone"><div class="mdone-head"><span class="muted">－</span><b>${esc(term)}</b><span class="tiny muted">記録しない</span>
+      <button class="linkbtn" data-mskip="${i}">やっぱり選ぶ</button></div></div>`;
+  return `<div class="mgroup mdone"><div class="mdone-head"><span class="mdone-ok">✓</span><b>${esc(term)}</b><button class="linkbtn" data-mmore1="${i}">＋もう1品</button></div>
+    ${adds.map(a => `<div class="mdone-item"><span>${esc(dispName(a.name).name)}<span class="muted">　${fmt(a.protein)}g</span></span><button class="linkbtn" data-mundo="${c.added.indexOf(a)}">取り消し</button></div>`).join('')}</div>`;
+}
 function openMultiResults() {
   const c = multiCtx;
   sheetCtx = { meal: c.meal, multi: 'results' };
   const total = r1(c.added.reduce((a, x) => a + (Number(x.protein) || 0), 0));
-  const groups = c.list.map((term, i) => {
+  const multi = c.list.length > 1;
+  const isFolded = term => !c.more[term] && (multiAddedOf(term).length || c.skip[term]);
+  const groupHtml = c.list.map((term, i) => {
+    if (isFolded(term)) return multiDoneHtml(term, i);
     const { list, widened } = multiCands(term);
     const one = c.list.length === 1;
     const n = c.open[i] ? 40 : one ? 12 : 4;
@@ -2331,20 +2358,26 @@ function openMultiResults() {
         <button class="madd ${done ? 'done' : ''}" data-madd="${key}" aria-label="${esc(e.name)}を記録">${done ? '✓' : '＋'}</button>
       </div>`;
     }).join('');
+    const adds = multiAddedOf(term);
     return `<div class="mgroup">
-      <div class="mhead"><b>${esc(term)}</b><span class="tiny muted">${list.length ? list.length + '件' : ''}</span></div>
+      <div class="mhead"><b>${esc(term)}</b><span class="tiny muted">${list.length ? list.length + '件' : ''}${adds.length ? `<button class="linkbtn" data-mfold="${i}">閉じる</button>` : multi ? `<button class="linkbtn" data-mskip="${i}">記録しない</button>` : ''}</span></div>
       ${widened ? `<div class="tiny muted" style="padding:2px 4px 4px">「${esc(term)}」では見つからなかったので、${widened.map(t => '「' + esc(t) + '」').join('と')}で探しました</div>` : ''}
       ${rows || `<div class="empty small">見つかりませんでした。別の言い方で試すか、市販品ならWebで調べてマイリストに登録できます</div>`}
       ${list.length > n ? `<button class="btn ghost small block" data-mmore="${i}">もっと見る</button>` : ''}
       <div class="mhelp"><span class="tiny muted">市販品が見つからないとき：</span><button class="linkbtn" data-web="${esc(term)}">Webで調べて登録</button><button class="linkbtn" data-mlnew="${esc(term)}">マイリストに登録</button></div>
     </div>`;
-  }).join('');
+  });
+  // まだの言葉を上に、畳んだ言葉を下に（それぞれは入力した順）
+  const order = c.list.map((t, i) => i);
+  const groups = order.filter(i => !isFolded(c.list[i])).concat(order.filter(i => isFolded(c.list[i]))).map(i => groupHtml[i]).join('');
+  const remain = multiRemain();
+  const progressed = multi && (c.added.length > 0 || Object.keys(c.skip).length > 0); // 1つでも選んだら「次：〇〇」で残りを案内
   openSheet(`${mealLabel(c.meal)}に追加`, `
     <div class="small muted" style="margin-bottom:4px">＋を押すと、表示の量で記録します。量を変えたいときは名前をタップ</div>
     <div class="meal-actions" style="margin:0 0 6px"><button class="btn ghost small" data-medit="1">← 言葉を直す・足す</button></div>
     ${groups}
-    <div class="mfoot"><span class="small">${c.added.length ? `記録した：<b>${c.added.length}品</b>・たんぱく質 <b>${fmt(total)}g</b>` : 'まだ記録していません'}</span>
-      <button class="btn" data-mfinish="1">完了</button></div>
+    <div class="mfoot"><span class="small">${c.added.length ? `記録した：<b>${c.added.length}品</b>・たんぱく質 <b>${fmt(total)}g</b>` : 'まだ記録していません'}${progressed && remain.length ? `<br><span class="tiny">残り：<b>${esc(remain.join('、'))}</b></span>` : ''}</span>
+      ${progressed && remain.length ? `<button class="btn" data-mnext="1">次：${esc(remain[0])} ›</button>` : `<button class="btn" data-mfinish="1">完了</button>`}</div>
   `, sh => { const b = $('.sheet-body', sh); if (b && c.scroll) b.scrollTop = c.scroll; }, { tall: true });
 }
 /* 具を選べる料理（みそ汁）の候補行：名前をタップすると具を選べることがわかるように */
@@ -2373,8 +2406,10 @@ function multiAdd(key) {
   if (!e) return;
   addEntry(viewDate, e);
   multiCtx.done[key] = true;
-  multiCtx.added.push({ name: e.name, protein: e.protein });
-  multiSaveScroll();
+  const term = multiCtx.list[Number(key.split(':')[0])];
+  multiCtx.added.push({ name: e.name, protein: e.protein, id: lastAddedId, term, key });
+  delete multiCtx.more[term]; delete multiCtx.skip[term];
+  multiCtx.scroll = 0; // 選んだ言葉は畳まれて下へ。残りの言葉が上に来るので一番上から
   render();
   openMultiResults();
 }
@@ -2866,7 +2901,11 @@ function itemEntryData(it, v, meal, mlId) {
 /* 記録したあと：まとめて入力の途中なら候補の画面へ戻る */
 function afterSave(data) {
   if (multiCtx && multiCtx.returnTo && !(sheetCtx && sheetCtx.editing)) {
-    if (data) { multiCtx.added.push({ name: data.name, protein: data.protein }); }
+    if (data) {
+      const key = multiCtx.pending, term = key ? multiCtx.list[Number(key.split(':')[0])] : null;
+      multiCtx.added.push({ name: data.name, protein: data.protein, id: lastAddedId, term, key });
+      if (term) { delete multiCtx.more[term]; delete multiCtx.skip[term]; multiCtx.scroll = 0; }
+    }
     multiCtx.pending = null;
     multiCtx.returnTo = false;
     render(); openMultiResults(); return;
@@ -3907,6 +3946,11 @@ document.addEventListener('click', ev => {
   if (ds.multi) { openMulti(sheetCtx && sheetCtx.meal || guessMeal()); return; }
   if (ds.mrow) { readMultiInputs(); multiCtx.terms.push(''); const box = $('#mInputs'); if (box.lastElementChild) box.lastElementChild.setAttribute('enterkeyhint', 'next'); box.insertAdjacentHTML('beforeend', multiInputRow('', multiCtx.terms.length - 1, true)); box.lastElementChild.focus(); return; }
   if (ds.madd) { if (!multiCtx.done[ds.madd]) multiAdd(ds.madd); return; }
+  if (ds.mundo != null) { multiUndo(Number(ds.mundo)); return; }
+  if (ds.mskip != null) { const t = multiCtx.list[Number(ds.mskip)]; if (multiCtx.skip[t]) delete multiCtx.skip[t]; else multiCtx.skip[t] = true; multiCtx.scroll = 0; openMultiResults(); return; }
+  if (ds.mmore1 != null) { multiCtx.more[multiCtx.list[Number(ds.mmore1)]] = true; multiCtx.scroll = 0; openMultiResults(); return; }
+  if (ds.mfold != null) { delete multiCtx.more[multiCtx.list[Number(ds.mfold)]]; multiSaveScroll(); openMultiResults(); return; }
+  if (ds.mnext) { const b = $('#sheet .sheet-body'); if (b) b.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (ds.mpick) { multiPick(ds.mpick); return; }
   if (ds.mmore) { multiSaveScroll(); multiCtx.open[ds.mmore] = true; openMultiResults(); return; }
   if (ds.medit) { multiCtx.returnTo = false; openMultiInput(); return; }
