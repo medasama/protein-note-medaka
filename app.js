@@ -2149,7 +2149,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.68</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.69</p>
   </div>`;
 }
 
@@ -2332,6 +2332,14 @@ function multiCandSub(cand) {
 /* まとめて入力の結果：選んだ言葉（記録した・記録しない）は1行に畳んで下へ。まだの言葉が上に並ぶ */
 const multiAddedOf = term => multiCtx.added.filter(a => a.term === term);
 const multiRemain = () => multiCtx.list.filter(t => !multiAddedOf(t).length && !multiCtx.skip[t]);
+/* 言葉が1つだけのときは、選んだらそのまま閉じる（畳んだ1行と完了だけの画面を出さない） */
+function multiFinishIfSingle() {
+  if (!multiCtx || !multiCtx.list || multiCtx.list.length !== 1) return false;
+  multiCtx.pending = null;
+  sheetCtx = { multi: 'results' };
+  closeOrBack();
+  return true;
+}
 function multiUndo(idx) {
   const a = multiCtx.added[idx];
   if (!a) return;
@@ -2427,6 +2435,7 @@ function multiAdd(key) {
   delete multiCtx.more[term]; delete multiCtx.skip[term];
   multiCtx.scroll = 0; // 選んだ言葉は畳まれて下へ。残りの言葉が上に来るので一番上から
   render();
+  if (multiFinishIfSingle()) return;
   openMultiResults();
 }
 function multiPick(key) {
@@ -2457,9 +2466,10 @@ function closeOrBack() {
   const had = multiCtx && multiCtx.added.length;
   const n = had ? multiCtx.added.length : 0;
   const total = had ? r1(multiCtx.added.reduce((a, x) => a + (Number(x.protein) || 0), 0)) : 0;
+  const added0 = had ? multiCtx.added[0] : null;
   multiCtx = null;
   closeSheet();
-  if (had) toast(`${n}品・たんぱく質 ${fmt(total)}g を記録しました`);
+  if (had) toast(n === 1 ? `${dispName(added0.name).name}（たんぱく質 ${fmt(total)}g）を記録しました` : `${n}品・たんぱく質 ${fmt(total)}g を記録しました`);
 }
 
 /* めだかをタップ：ぴょんと跳ねて画面の真ん中で大きく見せ、元の場所へ戻る */
@@ -2924,7 +2934,9 @@ function afterSave(data) {
     }
     multiCtx.pending = null;
     multiCtx.returnTo = false;
-    render(); openMultiResults(); return;
+    render();
+    if (data && multiFinishIfSingle()) return;
+    openMultiResults(); return;
   }
   closeSheet(); render();
 }
