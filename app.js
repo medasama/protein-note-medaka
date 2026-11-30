@@ -2130,7 +2130,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.65</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.66</p>
   </div>`;
 }
 
@@ -2198,7 +2198,7 @@ function openMultiInput() {
   while (c.terms.length < 3) c.terms.push('');
   const segs = [['ml', 'マイリスト'], ['hist', '履歴'], ['search', 'よく使う']];
   openSheet(`${mealLabel(c.meal)}に追加`, `
-    <div id="mInputs">${c.terms.map((t, i) => multiInputRow(t, i)).join('')}</div>
+    <div id="mInputs">${c.terms.map((t, i) => multiInputRow(t, i, i === c.terms.length - 1)).join('')}</div>
     <div class="m-actions">
       <button class="btn ghost small" data-mrow="1">＋ 行を増やす</button>
       <button class="btn" id="mGo">探す</button>
@@ -2208,16 +2208,21 @@ function openMultiInput() {
     <div class="seg" id="seg">${segs.map(([k, l]) => `<button data-mode="${k}" class="${k === sheetCtx.mode ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div id="results"></div>
   `, sh => {
-    sh.querySelectorAll('.mterm').forEach(inp => inp.addEventListener('keydown', ev => {
-      if (ev.key !== 'Enter') return;
-      ev.preventDefault(); inp.blur(); runMulti();
-    }));
+    // キーボードの青いキー：最後の行以外は「次へ」で次の行へ、最後の行は「検索」でまとめて探す（＋行を増やすで足した行にも効くように #mInputs でまとめて受ける）
+    $('#mInputs', sh).addEventListener('keydown', ev => {
+      const inp = ev.target;
+      if (ev.key !== 'Enter' || !inp.classList.contains('mterm') || ev.isComposing) return;
+      ev.preventDefault();
+      const next = inp.nextElementSibling;
+      if (next && next.classList.contains('mterm')) { next.focus(); return; }
+      inp.blur(); runMulti();
+    });
     renderResults();
   }, { tall: true });
 }
-function multiInputRow(t, i) {
+function multiInputRow(t, i, last) {
   const ph = i === 0 ? `食べたものを入力（例：${MULTI_PH[0]}）` : `（例）${MULTI_PH[i % MULTI_PH.length]}`;
-  return `<input class="search mterm" data-i="${i}" type="search" enterkeyhint="search" autocomplete="off" value="${esc(t)}" placeholder="${esc(ph)}" style="margin-bottom:8px">`;
+  return `<input class="search mterm" data-i="${i}" type="search" enterkeyhint="${last ? 'search' : 'next'}" autocomplete="off" value="${esc(t)}" placeholder="${esc(ph)}" style="margin-bottom:8px">`;
 }
 function readMultiInputs() {
   multiCtx.terms = Array.from(document.querySelectorAll('.mterm')).map(x => x.value);
@@ -3900,7 +3905,7 @@ document.addEventListener('click', ev => {
   if (ds.go) { switchTab(ds.go); return; }
   if (ds.close) { closeOrBack(); return; }
   if (ds.multi) { openMulti(sheetCtx && sheetCtx.meal || guessMeal()); return; }
-  if (ds.mrow) { readMultiInputs(); multiCtx.terms.push(''); const box = $('#mInputs'); box.insertAdjacentHTML('beforeend', multiInputRow('', multiCtx.terms.length - 1)); box.lastElementChild.focus(); return; }
+  if (ds.mrow) { readMultiInputs(); multiCtx.terms.push(''); const box = $('#mInputs'); if (box.lastElementChild) box.lastElementChild.setAttribute('enterkeyhint', 'next'); box.insertAdjacentHTML('beforeend', multiInputRow('', multiCtx.terms.length - 1, true)); box.lastElementChild.focus(); return; }
   if (ds.madd) { if (!multiCtx.done[ds.madd]) multiAdd(ds.madd); return; }
   if (ds.mpick) { multiPick(ds.mpick); return; }
   if (ds.mmore) { multiSaveScroll(); multiCtx.open[ds.mmore] = true; openMultiResults(); return; }
