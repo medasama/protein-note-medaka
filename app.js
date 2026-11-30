@@ -872,6 +872,9 @@ const DISHES = [
   { id: 'nissin-jajamen', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 ジャージャー麺 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン じゃーじゃーめん ジャージャー麺 炸醤麺 日清 にっしん 日清中華 大盛り', fixed: 17.7, kcal: 560, fat: 16.2, carb: 85.8, src: 'nissin', nut: { salt: 4.4 } },
   { id: 'nissin-biangbiang', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 ビャンビャン麺', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン びゃんびゃんめん ビャンビャン麺 日清 にっしん 日清中華', fixed: 15.5, kcal: 494, fat: 18.3, carb: 66.7, src: 'nissin', nut: { salt: 3.5 } },
   { id: 'nissin-shanghai', cat: '冷凍食品（市販品）', name: '冷凍 日清中華 上海焼そば 大盛り', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン やきそば 焼きそば 焼そば 上海焼そば しゃんはい 日清 にっしん 日清中華 大盛り', fixed: 13.6, kcal: 460, fat: 13.9, carb: 70.1, src: 'nissin', nut: { salt: 4.2 } },
+  { id: 'nissui-ookina-yakionigiri', cat: '冷凍食品（市販品）', name: 'ニッスイ 大きな大きな焼きおにぎり', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産 大きな大きな おおきなおおきな', fixed: 2.4, kcal: 122, fat: 0.7, carb: 26.7, src: 'nissui', g: 75, content: '6個（450g）', nut: { salt: 0.8 } },
+  { id: 'nissui-yakionigiri', cat: '冷凍食品（市販品）', name: 'ニッスイ 焼きおにぎり', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産', fixed: 1.5, kcal: 75, fat: 0.4, carb: 16.4, src: 'nissui', g: 45, content: '10個（450g）', nut: { salt: 0.5 } },
+  { id: 'nissui-yakionigiri-tori', cat: '冷凍食品（市販品）', name: 'ニッスイ 焼きおにぎり 鶏だし味', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産 鶏だし とりだし', fixed: 1.8, kcal: 73, fat: 0.4, carb: 15.6, src: 'nissui', g: 45, content: '8個（360g）', nut: { salt: 0.6 } },
   // 外食（公式発表値）：ケンタッキーフライドチキン「栄養成分表」2026/11/25現在（配合に基づく標準値）。fixed＝1単位あたりのたんぱく質g、g＝可食部重量
   // nut：ほかの栄養素（表の値。ビタミンAはレチノール活性当量。ナイアシンは当量でないため入れない）。表にない栄養素は不明
   // ヨーグルト（市販品）v1.4.49：メーカー公式サイト・パッケージの栄養成分表示（2026/11/28確認）
@@ -1058,6 +1061,7 @@ const DISH_SRC = { kfc: 'ケンタッキーフライドチキン公式「栄養�
   nichirei: 'ニチレイフーズ公式サイトの栄養成分表示（1人前あたり）の値です',
   umios: 'Umios（旧マルハニチロ）公式サイトの栄養成分表示（1人前あたり）の値です',
   nissin: '日清食品公式サイトの栄養成分表示（1食あたり）の値です',
+  nissui: 'ニッスイ公式サイトの栄養成分表示の値です（2026/11/30確認）',
   yogurt: 'メーカー公式サイト・パッケージの栄養成分表示の値です（2026/11/28確認）',
   supp: 'メーカーの表示（サプリメントは栄養成分表示、医薬品は成分・分量）から計算した値です（2026/11/28確認）' };
 const FROZEN_SRC = ['kinrei', 'nichirei', 'umios', 'nissin']; // 冷凍食品：スープまで全部食べた場合の値
@@ -1140,6 +1144,7 @@ function dishNote(id, item) {
   }
   const d = d0;
   if (d.fixed != null && FROZEN_SRC.includes(d.src)) return `${DISH_SRC[d.src]}（${d.unit}${d.content ? '・内容量' + d.content : ''}）。スープまで全部食べた場合の値です。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
+  if (d.fixed != null && d.src === 'nissui') return `${DISH_SRC.nissui}（${d.unit}${d.g}gあたり・内容量${d.content}）。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'supp') return `${DISH_SRC.supp}（${d.unit}あたり。1日の目安は${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}商品の改良で変わることがあるので、お手元の箱の表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'yogurt') return `${DISH_SRC.yogurt}（${d.unit === '100g' ? '100gあたり・1パック' : d.unit + '・'}${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.hidden && d.src === 'kfc') return `販売終了した商品です。ケンタッキーフライドチキン公式「栄養成分表」（2026/3/25現在）の値です（${d.unit}・可食部${d.g}g）。`;
@@ -2120,7 +2125,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.62</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.63</p>
   </div>`;
 }
 
@@ -3542,6 +3547,7 @@ const NUT_LIKE = {
   hiyashichuka: ['nichirei-hiyashichuka', 'nichirei-morioka'],
   nikuudon: ['nichirei-butashabu-udon', 'nichirei-curry-udon'],
   yakisoba: ['nichirei-ankake-yakisoba', 'nissin-shanghai', 'nissin-jajamen', 'nissin-biangbiang'],
+  'food:01112': ['nissui-ookina-yakionigiri', 'nissui-yakionigiri', 'nissui-yakionigiri-tori'], // 成分表の「焼きおにぎり」
 };
 const nutLikeOf = id => Object.keys(NUT_LIKE).find(k => NUT_LIKE[k].includes(id)) || null;
 const nutLikeCache = {};
@@ -3551,8 +3557,14 @@ function dishNutEst(d, k) {
   if (k === 'fib' || !likeId || d.kcal == null || !nutriByCode || !foodsReady) return null;
   let c = nutLikeCache[likeId];
   if (!c) {
-    const L = DISHES.find(x => x.id === likeId);
-    c = nutLikeCache[likeId] = { nut: nutriOfItems(L.items), kcal: itemNut(dishItem(L), 1).kcal };
+    if (likeId.startsWith('food:')) { // 料理ではなく成分表の食品1つ（100gあたり）
+      const code = likeId.slice(5), f = foodByCode.get(code);
+      if (!f) return null;
+      c = nutLikeCache[likeId] = { nut: nutriOfItems([[code, 100]]), kcal: foodNut(f, 100).kcal };
+    } else {
+      const L = DISHES.find(x => x.id === likeId);
+      c = nutLikeCache[likeId] = { nut: nutriOfItems(L.items), kcal: itemNut(dishItem(L), 1).kcal };
+    }
   }
   const v = c.nut[NUTRI.findIndex(x => x[0] === k)];
   return v == null || !c.kcal ? null : v * d.kcal / c.kcal;
@@ -3568,7 +3580,7 @@ function dishNutBoxHtml(id) {
   const d = DISHES.find(x => x.id === id);
   if (!d || d.fixed == null || d.src === 'supp' || !showNutri()) return '';
   const u = (state.dishNut && state.dishNut[id]) || {};
-  const like = nutLikeOf(id), likeD = like && DISHES.find(x => x.id === like);
+  const like = nutLikeOf(id), likeD = like && (like.startsWith('food:') ? { name: dispName((foodByCode.get(like.slice(5)) || {}).name || '').name } : DISHES.find(x => x.id === like));
   const cell = ([k, name, unit, dg]) => {
     const off = d.nut && d.nut[k] != null;
     const est = off ? null : dishNutEst(d, k);
