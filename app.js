@@ -2149,7 +2149,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.69</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.70</p>
   </div>`;
 }
 
@@ -3626,12 +3626,28 @@ const NUT_LIKE = {
   yakisoba: ['nichirei-ankake-yakisoba', 'nissin-shanghai', 'nissin-jajamen', 'nissin-biangbiang'],
   'food:01112': ['nissui-ookina-yakionigiri', 'nissui-yakionigiri', 'nissui-yakionigiri-tori'], // 成分表の「焼きおにぎり」
 };
-const nutLikeOf = id => Object.keys(NUT_LIKE).find(k => NUT_LIKE[k].includes(id)) || null;
+// まとめて決める推計の元：ビールは成分表の「ビール 淡色」、ヨーグルトは種類で成分表のヨーグルト3種から
+const NUT_LIKE_RULES = [
+  d => d.src === 'beer' ? 'food:16006' : null,
+  d => d.src !== 'yogurt' ? null
+    : /ドリンク|飲む|のむ/.test(d.name) || d.unit === '1本' ? 'food:13027' // ドリンクタイプ 加糖
+    : /加糖/.test(d.name) ? 'food:13026' // 脱脂加糖
+    : /プレーン|砂糖不使用|無糖|砂糖0|ナチュレ/.test(d.name) ? 'food:13025' // 全脂無糖
+    : 'food:13026',
+];
+const nutLikeIdCache = {};
+function nutLikeOf(id) {
+  if (id in nutLikeIdCache) return nutLikeIdCache[id];
+  let v = Object.keys(NUT_LIKE).find(k => NUT_LIKE[k].includes(id)) || null;
+  if (!v) { const d = DISHES.find(x => x.id === id); if (d) for (const r of NUT_LIKE_RULES) { v = r(d); if (v) break; } }
+  return (nutLikeIdCache[id] = v || null);
+}
 const nutLikeCache = {};
 function dishNutEst(d, k) {
   const likeId = nutLikeOf(d.id);
-  // 食物繊維は推計しない：成分表（八訂）の値は測り方の違いでパッケージ表示より大幅に多く出る（キンレイ公式2〜7gに対し推計7〜11g）
-  if (k === 'fib' || !likeId || d.kcal == null || !nutriByCode || !foodsReady) return null;
+  // 料理からの食物繊維は推計しない：成分表（八訂）の値は測り方の違いでパッケージ表示より大幅に多く出る（キンレイ公式2〜7gに対し推計7〜11g）
+  // 成分表の食品1つから（ヨーグルト・ビール・焼きおにぎり）は、もともと食物繊維がほぼ0か少ないので推計する
+  if (!likeId || (k === 'fib' && !likeId.startsWith('food:')) || d.kcal == null || !nutriByCode || !foodsReady) return null;
   let c = nutLikeCache[likeId];
   if (!c) {
     if (likeId.startsWith('food:')) { // 料理ではなく成分表の食品1つ（100gあたり）
@@ -3753,7 +3769,7 @@ function nutriRow(i, val, unk, p, mode, suppVal, estN) {
   return `<button class="nrow" data-nbd="${i}" data-nbm="${mode || 'day'}">
     <div class="nrow-top"><span>${name} <span class="nrow-go">›</span></span><b${overUL ? ' style="color:var(--accent)"' : ''}>${nfmt(val, d)}${unit}</b></div>
     ${ref ? `<div class="nbar"><span style="width:${pct}%;${over ? 'background:var(--accent)' : ''}"></span></div>` : ''}
-    <div class="tiny muted">${esc(nutriRefText(ref, unit, d))}${unk ? `${ref ? '・' : ''}不明${unk}件を除く` : ''}${estN ? `${ref || unk ? '・' : ''}推計${estN}件を含む` : ''}</div>
+    <div class="tiny muted">${esc(nutriRefText(ref, unit, d))}</div>
   </button>`;
 }
 /* 今日の画面：主な4つ＋「詳細」 */
@@ -3798,6 +3814,7 @@ function openNutriBreakdown(i, mode) {
         <div class="nbd-name"><div>${esc(r.name)}</div><div class="tiny muted">${esc([r.meal, r.amt, mode === 'week' && r.n > 1 ? r.n + '回' : ''].filter(Boolean).join('・'))}</div></div>
         <div class="nbd-v"><b>${nfmt(r.v, dg)}${unit}</b><div class="nbd-bar"><span style="width:${Math.max(3, (r.v / list[0].v) * 100)}%"></span></div><div class="tiny muted">${total > 0 ? Math.round(r.v / total * 100) : 0}%</div></div>
       </button>`).join('')}</div><div class="tiny muted" style="margin-top:6px">食べ物をタップすると、その食べ物の栄養素がすべて見られます</div>` : `<div class="empty small">${esc(name)}をとった記録はありません</div>`}
+    ${nutriRichHtml(i)}
     ${unknown.size ? `<div class="tiny muted" style="margin-top:6px">値がわからない（合計に入っていない）：${esc([...unknown.entries()].map(([n, c]) => c > 1 ? `${n}（${c}回）` : n).join('、'))}</div>` : ''}
   `, null, { tall: true });
 }
@@ -3828,6 +3845,34 @@ function openNutriFood(key) {
     <div class="tiny muted" style="margin-top:8px">食品成分表などから計算した目安です。≈ は似た料理からの推計です。</div>
   `, null, { tall: true });
 }
+/* 内訳の下：その栄養素が多い身近な食品（1回量あたり。量は食品成分表から計算）。自動で選ぶと干しえびなど普段食べない物が並ぶので、身近な食品を選んでおく */
+const NUTRI_RICH = {
+  fib: [['06084', 50, 'ごぼう 1/4本'], ['04046', 40, '納豆 1パック'], ['01004', 30, 'オートミール 30g'], ['06263', 50, 'ブロッコリー 3房'], ['02006', 100, 'さつまいも 1/2本'], ['07006', 70, 'アボカド 1/2個'], ['06136', 10, '切り干し大根 10g']],
+  ca: [['13003', 200, '牛乳 コップ1杯'], ['13025', 100, 'ヨーグルト 100g'], ['13040', 20, 'プロセスチーズ 1切れ'], ['06086', 80, '小松菜 1/3束'], ['04032', 150, '木綿豆腐 1/2丁'], ['10055', 10, 'しらす干し 大さじ2']],
+  fe: [['10283', 30, 'あさり水煮缶 30g'], ['11232', 50, '鶏レバー 50g'], ['06086', 80, '小松菜 1/3束'], ['04046', 40, '納豆 1パック'], ['06267', 80, 'ほうれん草 1/3束'], ['12004', 50, '卵 1個']],
+  va: [['11232', 50, '鶏レバー 50g'], ['10070', 80, 'うなぎ蒲焼 1/2尾'], ['06214', 50, 'にんじん 1/3本'], ['06267', 80, 'ほうれん草 1/3束'], ['06048', 80, 'かぼちゃ 2切れ'], ['12004', 50, '卵 1個']],
+  vd: [['10134', 80, '鮭 1切れ'], ['10173', 100, 'さんま 1尾'], ['10070', 80, 'うなぎ蒲焼 1/2尾'], ['10055', 10, 'しらす干し 大さじ2'], ['12004', 50, '卵 1個'], ['08028', 50, 'まいたけ 1/2パック']],
+  ve: [['05001', 20, 'アーモンド 15粒'], ['10070', 80, 'うなぎ蒲焼 1/2尾'], ['06048', 80, 'かぼちゃ 2切れ'], ['07006', 70, 'アボカド 1/2個'], ['06247', 50, '赤ピーマン 1/3個'], ['06293', 50, 'モロヘイヤ 1/2束']],
+  vk: [['04046', 40, '納豆 1パック'], ['06267', 80, 'ほうれん草 1/3束'], ['06086', 80, '小松菜 1/3束'], ['06263', 50, 'ブロッコリー 3房'], ['06099', 50, '春菊 1/4束'], ['09045', 20, 'わかめ 20g']],
+  b1: [['11140', 100, '豚ヒレ 100g'], ['11123', 100, '豚ロース 1枚'], ['10070', 80, 'うなぎ蒲焼 1/2尾'], ['01085', 150, '玄米ごはん 1杯'], ['06015', 50, '枝豆 1皿'], ['04024', 50, 'ゆで大豆 50g']],
+  b2: [['11232', 50, '鶏レバー 50g'], ['13003', 200, '牛乳 コップ1杯'], ['10154', 80, 'さば 1切れ'], ['04046', 40, '納豆 1パック'], ['12004', 50, '卵 1個'], ['13025', 100, 'ヨーグルト 100g'], ['05001', 20, 'アーモンド 15粒']],
+  ne: [['10086', 80, 'かつお 刺身5切れ'], ['10253', 80, 'まぐろ赤身 刺身5切れ'], ['11220', 100, '鶏むね 100g'], ['10202', 30, 'たらこ 1/2腹'], ['10154', 80, 'さば 1切れ']],
+  b6: [['10086', 80, 'かつお 刺身5切れ'], ['10253', 80, 'まぐろ赤身 刺身5切れ'], ['11220', 100, '鶏むね 100g'], ['10134', 80, '鮭 1切れ'], ['07107', 100, 'バナナ 1本'], ['02006', 100, 'さつまいも 1/2本']],
+  b12: [['10297', 30, 'しじみ（みそ汁1杯分）'], ['10281', 30, 'あさり（みそ汁1杯分）'], ['10292', 60, 'かき 3個'], ['10173', 100, 'さんま 1尾'], ['11232', 50, '鶏レバー 50g'], ['13003', 200, '牛乳 コップ1杯']],
+  fol: [['11232', 50, '鶏レバー 50g'], ['06015', 50, '枝豆 1皿'], ['06263', 50, 'ブロッコリー 3房'], ['06267', 80, 'ほうれん草 1/3束'], ['06007', 50, 'アスパラ 2本'], ['04046', 40, '納豆 1パック']],
+  pant: [['11232', 50, '鶏レバー 50g'], ['04046', 40, '納豆 1パック'], ['12004', 50, '卵 1個'], ['11220', 100, '鶏むね 100g'], ['07006', 70, 'アボカド 1/2個'], ['13003', 200, '牛乳 コップ1杯']],
+  vc: [['06247', 50, '赤ピーマン 1/3個'], ['07054', 100, 'キウイ 1個'], ['06263', 50, 'ブロッコリー 3房'], ['07012', 100, 'いちご 6粒'], ['07027', 100, 'みかん 1個'], ['02017', 100, 'じゃがいも 1個']],
+};
+function nutriRichHtml(i) {
+  const [k, name, unit, dg] = NUTRI[i];
+  const list = NUTRI_RICH[k];
+  if (!list || !nutriByCode) return '';
+  const rows = list.map(([code, g, label]) => { const a = nutriByCode.get(code), x = a ? a[nutriKeys.indexOf(k)] : null; const v = x != null ? x * g / 100 : null; return { label, v }; })
+    .filter(r => r.v != null && r.v > 0).sort((a, b) => b.v - a.v).slice(0, 6);
+  if (!rows.length) return '';
+  return `<div class="gu-head" style="margin-top:14px">${esc(name)}が多い食品（1回量あたり）</div>
+    <div class="rich-list">${rows.map(r => `<div class="dn-row"><span>${esc(r.label)}</span><b>${nfmt(r.v, dg)}${unit}</b></div>`).join('')}</div>`;
+}
 /* 詳細シート：その日 or 直近7日の平均 */
 function openNutriSheet(mode) {
   const p = state.profile;
@@ -3845,9 +3890,13 @@ function openNutriSheet(mode) {
     title = `${dateLabel(viewDate)}の栄養素`; sub = '1日の合計です';
   }
   nutriCtx = { mode };
+  // 値がわからない栄養素がある食べ物（市販品など）は、各行ではなく上に1行だけ
+  const unkNames = [...new Set((mode === 'week' ? nutriDays('week').flatMap(d => dayEntries(d)) : dayEntries(viewDate))
+    .filter(e => entryNutri(e).some(v => v == null)).map(e => dispName(e.name).name))];
+  const unkLine = unkNames.length ? `<div class="tiny muted" style="margin-top:4px">値がわからない栄養素がある食べ物：${esc(unkNames.slice(0, 3).join('、'))}${unkNames.length > 3 ? `ほか${unkNames.length - 3}品` : ''}（その栄養素の合計には入っていません）</div>` : '';
   const rows = kind => NUTRI.map((x, i) => x[4] === kind ? nutriRow(i, s.total[i], s.unknown[i], p, mode === 'week' ? 'week' : 'day', s.supp[i], s.est[i]) : '').join('');
   openSheet(esc(title), `
-    <div class="small muted">${esc(sub)}。食事摂取基準（2025年版）の値と並べています</div>
+    <div class="small muted">${esc(sub)}。食事摂取基準（2025年版）の値と並べています</div>${unkLine}
     <div class="gu-head">ミネラル・食物繊維</div><div class="ngrid">${rows('main')}</div>
     <div class="gu-head">ビタミン</div><div class="ngrid">${rows('vit')}</div>
     <div class="note">食品成分表の値から計算した目安です。ゆでる・煮るなどで減る分（水に溶けるビタミンなど）は計算に入っていないので、実際より多めに出ます。数字と棒の色が変わっているのは、とりすぎの目安（耐容上限量）を超えているものです。栄養素をタップすると、どの食べ物から何をとったかが見られます。</div>

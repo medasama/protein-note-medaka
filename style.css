@@ -444,6 +444,7 @@ details.fold[open] summary{margin-bottom:6px}
 .ngrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
 .calc-more{text-align:right;margin:-4px 0 8px}
 .calc-more:empty{display:none}
+.rich-list{display:grid;grid-template-columns:1fr;gap:2px;max-width:360px}
 .dn-box{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .dn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px}
 .dn-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.84rem;min-height:30px}
