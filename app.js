@@ -715,8 +715,8 @@ const DISHES = [
       ['tomato', 'トマト', [['06184', 100, 'トマト缶'], ['17027', 2, '固形ブイヨン']]],
       ['shio', '塩', [['17024', 200, '鶏がらだし'], ['17012', 1, '塩']]]],
     guDef: ['torimomo', 'tofu', 'hakusai', 'negi', 'shiitake'],
-    guGroups: [['肉', ['torimomo', 'torimune', 'dango', 'butabara', 'butarosu', 'gyu', 'motsu', 'sausage']],
-      ['魚介', ['tara', 'sake', 'buri', 'ebi', 'kaki', 'hotate', 'asari', 'tsumire']],
+    guGroups: [['肉', ['torimomo', 'torimune', 'dango', 'butabara', 'butarosu', 'gyu', 'kamo', 'motsu', 'sausage']],
+      ['魚介', ['tara', 'shirako', 'anko', 'ankimo', 'sake', 'buri', 'tai', 'fugu', 'kani', 'ebi', 'kaki', 'hotate', 'hamaguri', 'asari', 'tsumire']],
       ['豆腐・卵', ['tofu', 'yakidofu', 'atsuage', 'age', 'tamago']],
       ['野菜', ['hakusai', 'negi', 'shungiku', 'mizuna', 'kyabetsu', 'nira', 'moyashi', 'ninjin', 'daikon']],
       ['きのこ・その他', ['shiitake', 'enoki', 'shimeji', 'maitake', 'eringi', 'shirataki']],
@@ -724,6 +724,8 @@ const DISHES = [
     gu: [['torimomo', '鶏もも', '11221', 60], ['torimune', '鶏むね', '11220', 60], ['dango', '鶏団子', '11230', 60], ['butabara', '豚ばら', '11129', 60],
       ['butarosu', '豚ロース', '11123', 60], ['gyu', '牛肉', '11034', 60], ['motsu', 'もつ', '11098', 60], ['sausage', 'ウインナー', '11186', 40],
       ['tara', 'たら', '10205', 100], ['sake', '鮭', '10134', 80], ['buri', 'ぶり', '10241', 80], ['ebi', 'えび', '10415', 40],
+      ['kamo', '鴨（合鴨）', '11205', 80], ['shirako', 'たらの白子', '10207', 40], ['anko', 'あんこう', '10031', 80], ['ankimo', 'あん肝', '10032', 20],
+      ['tai', '鯛', '10193', 80], ['fugu', 'ふぐ', '10236', 80], ['kani', 'かに（ずわいがに）', '10336', 60], ['hamaguri', 'はまぐり', '10306', 30],
       ['kaki', 'かき', '10292', 60], ['hotate', 'ほたて', '10313', 50], ['asari', 'あさり', '10281', 20], ['tsumire', 'つみれ', '10383', 40],
       ['tofu', '豆腐', '04032', 75], ['yakidofu', '焼き豆腐', '04038', 50], ['atsuage', '厚揚げ', '04039', 50], ['age', '油揚げ', '04040', 10],
       ['tamago', '卵', '12004', 50], ['hakusai', '白菜', '06233', 100], ['negi', 'ねぎ', '06226', 30], ['shungiku', '春菊', '06099', 30],
@@ -984,6 +986,20 @@ const BEERS = [
   ['kurolabel', 'サッポロ生ビール黒ラベル', '黒ラベル くろらべる サッポロ さっぽろ', 0.3, 40, 3.0],
   ['yebisu', 'ヱビスビール', 'ヱビス エビス えびす サッポロ', 0.5, 42, 3.1],
 ];
+/* 名前のある鍋：「鍋（具を選ぶ）」と同じ具のリストで、味と具を最初から選んだ状態にしたもの（あとから自由に変えられる） */
+const NABE_PRESETS = [
+  { id: 'ankonabe', name: 'あんこう鍋', keys: 'あんこうなべ あんこう 鮟鱇 あんきも あん肝 どぶ汁 どぶじる 鍋 具を選ぶ', dashiDef: 'miso', guDef: ['anko', 'ankimo', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
+  { id: 'kaninabe', name: 'かに鍋', keys: 'かになべ かにすき 蟹 かに 鍋 具を選ぶ', dashiDef: 'yose', guDef: ['kani', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake', 'enoki'] },
+  { id: 'fuguchiri', name: 'ふぐちり（てっちり）', keys: 'ふぐちり てっちり ふぐなべ ふぐ鍋 河豚 ふぐ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['fugu', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
+  { id: 'taichiri', name: '鯛ちり', keys: 'たいちり たいなべ 鯛鍋 たい 鯛 ちりなべ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['tai', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
+  { id: 'burishabu', name: 'ぶりしゃぶ', keys: 'ぶりしゃぶ ぶりなべ ぶり鍋 鰤 ぶり しゃぶしゃぶ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['buri', 'mizuna', 'negi', 'tofu', 'enoki'] },
+  { id: 'kamonabe', name: '鴨鍋', keys: 'かもなべ 鴨 かも 合鴨 あいがも 鍋 具を選ぶ', dashiDef: 'yose', guDef: ['kamo', 'negi', 'hakusai', 'tofu', 'shiitake', 'mizuna'] },
+  { id: 'shirakonabe', name: 'たら白子鍋', keys: 'しらこなべ 白子 しらこ たち たら 鱈 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['tara', 'shirako', 'tofu', 'hakusai', 'negi', 'shungiku'] },
+];
+{
+  const NABE = DISHES.find(d => d.id === 'nabe');
+  for (const p of NABE_PRESETS) DISHES.push(Object.assign({}, NABE, { unit: '1人前' }, p));
+}
 for (const [id, name, keys, p, k, c] of BEERS) {
   for (const ml of [350, 500]) {
     const f = ml / 100;
@@ -2133,7 +2149,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.67</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.68</p>
   </div>`;
 }
 
