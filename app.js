@@ -2149,7 +2149,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.70</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.71</p>
   </div>`;
 }
 
@@ -3170,7 +3170,10 @@ function openMlForm(id, opts = {}) {
         <div style="display:flex;gap:6px">
           <input id="mlSalt" type="number" inputmode="decimal" step="any" min="0" value="${it && it.salt != null ? esc(it.salt) : ''}" placeholder="食塩相当量g">
           <input id="mlFib" type="number" inputmode="decimal" step="any" min="0" value="${it && it.fib != null ? esc(it.fib) : ''}" placeholder="食物繊維g">
-        </div><div class="hint">食塩相当量はパッケージの表示に必ず書いてあります。食物繊維は書いてあれば入れてください</div></div>` : ''}
+        </div><div class="hint">食塩相当量はパッケージの表示に必ず書いてあります。食物繊維は書いてあれば入れてください</div></div>
+      <div class="field"><label for="mlLike">似ている食べ物（任意）</label>
+        <select id="mlLike"><option value="">選ばない（ビタミンなどは不明のまま）</option>${LIKE_CHOICES.map(([g, opts]) => `<optgroup label="${esc(g)}">${opts.map(([v, l]) => `<option value="${esc(v)}"${it && it.like === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>
+        <div class="hint">選ぶと、パッケージに書いていないビタミン・ミネラルを、似ている食べ物（食品成分表）の値からカロリーの比で推計します</div></div>` : ''}
       <div class="form-err" id="mlErr" hidden></div>
 
       ${meal ? `<button class="btn block" type="submit" data-and="rec">登録して${mealLabel(meal)}に記録</button>
@@ -3275,7 +3278,7 @@ function openMlForm(id, opts = {}) {
       }
       if ($('#mlSalt', sh)) {
         const nv = id => { const x = $(id, sh).value.trim(); return x === '' ? null : Number(x); };
-        Object.assign(data, { salt: nv('#mlSalt'), fib: nv('#mlFib') });
+        Object.assign(data, { salt: nv('#mlSalt'), fib: nv('#mlFib'), like: $('#mlLike', sh).value || undefined });
       }
       for (const [k, v] of Object.entries(extra)) if (data[k] === undefined) data[k] = v; // 表示していない欄で読み取った値
       if (data.kcal == null && (data.fat != null || data.carb != null)) { data.fat = null; data.carb = null; }
@@ -3629,6 +3632,15 @@ const NUT_LIKE = {
 // まとめて決める推計の元：ビールは成分表の「ビール 淡色」、ヨーグルトは種類で成分表のヨーグルト3種から
 const NUT_LIKE_RULES = [
   d => d.src === 'beer' ? 'food:16006' : null,
+  // 冷凍食品など市販品：名前から種類を決める（新しい商品は公式の値を入れるだけで、ビタミンなどは自動で推計される）
+  d => d.fixed == null || ['supp', 'yogurt', 'beer', 'kfc', 'meiji'].includes(d.src) ? null
+    : /焼きおにぎり|焼おにぎり/.test(d.name) ? 'food:01112'
+    : /冷やし中華|冷麺/.test(d.name) ? 'hiyashichuka'
+    : /焼そば|焼きそば|ジャージャー|ビャンビャン|あんかけ焼/.test(d.name) ? 'yakisoba'
+    : /うどん/.test(d.name) ? 'nikuudon'
+    : /そば|蕎麦/.test(d.name) && !/中華そば/.test(d.name) ? 'kakesoba'
+    : /ラーメン|らーめん|拉麺|中華そば|担々|坦々|タンタン|ちゃんぽん|タンメン|味噌麺/.test(d.name) ? 'ramen'
+    : null,
   d => d.src !== 'yogurt' ? null
     : /ドリンク|飲む|のむ/.test(d.name) || d.unit === '1本' ? 'food:13027' // ドリンクタイプ 加糖
     : /加糖/.test(d.name) ? 'food:13026' // 脱脂加糖
@@ -3643,25 +3655,36 @@ function nutLikeOf(id) {
   return (nutLikeIdCache[id] = v || null);
 }
 const nutLikeCache = {};
-function dishNutEst(d, k) {
-  const likeId = nutLikeOf(d.id);
+/* 推計の元（料理id か food:食品番号）の値を、カロリーの比（カロリーがなければたんぱく質の比）で換算 */
+function nutEstFrom(likeId, base, k) {
   // 料理からの食物繊維は推計しない：成分表（八訂）の値は測り方の違いでパッケージ表示より大幅に多く出る（キンレイ公式2〜7gに対し推計7〜11g）
-  // 成分表の食品1つから（ヨーグルト・ビール・焼きおにぎり）は、もともと食物繊維がほぼ0か少ないので推計する
-  if (!likeId || (k === 'fib' && !likeId.startsWith('food:')) || d.kcal == null || !nutriByCode || !foodsReady) return null;
+  // 成分表の食品1つから（ヨーグルト・ビール・焼きおにぎりなど）は、もともと食物繊維がほぼ0か少ないので推計する
+  if (!likeId || (k === 'fib' && !likeId.startsWith('food:')) || !nutriByCode || !foodsReady) return null;
   let c = nutLikeCache[likeId];
   if (!c) {
     if (likeId.startsWith('food:')) { // 料理ではなく成分表の食品1つ（100gあたり）
       const code = likeId.slice(5), f = foodByCode.get(code);
       if (!f) return null;
-      c = nutLikeCache[likeId] = { nut: nutriOfItems([[code, 100]]), kcal: foodNut(f, 100).kcal };
+      c = nutLikeCache[likeId] = { nut: nutriOfItems([[code, 100]]), kcal: foodNut(f, 100).kcal, protein: f.p };
     } else {
       const L = DISHES.find(x => x.id === likeId);
-      c = nutLikeCache[likeId] = { nut: nutriOfItems(L.items), kcal: itemNut(dishItem(L), 1).kcal };
+      if (!L) return null;
+      const it = dishItem(L);
+      c = nutLikeCache[likeId] = { nut: nutriOfItems(L.items), kcal: itemNut(it, 1).kcal, protein: it.protein };
     }
   }
+  const ratio = base.kcal != null && c.kcal ? base.kcal / c.kcal : base.protein != null && c.protein ? base.protein / c.protein : null;
   const v = c.nut[NUTRI.findIndex(x => x[0] === k)];
-  return v == null || !c.kcal ? null : v * d.kcal / c.kcal;
+  return v == null || ratio == null ? null : v * ratio;
 }
+function dishNutEst(d, k) { return nutEstFrom(nutLikeOf(d.id), { kcal: d.kcal, protein: d.fixed }, k); }
+/* マイリスト登録の「似ている食べ物」（ビタミンなどの推計に使う） */
+const LIKE_CHOICES = [
+  ['麺', [['ramen', 'ラーメン・担々麺'], ['kakesoba', 'そば'], ['nikuudon', 'うどん'], ['yakisoba', '焼きそば'], ['hiyashichuka', '冷やし中華・冷麺'], ['food:01200', 'カップめん（汁まで全部）'], ['food:01064', 'パスタ（麺だけ）']]],
+  ['ごはん・パン', [['food:01111', 'おにぎり'], ['food:01112', '焼きおにぎり'], ['curryrice', 'カレー'], ['food:01026', '食パン'], ['food:15069', '菓子パン'], ['food:15127', 'カレーパン'], ['food:15035', '肉まん']]],
+  ['乳製品・飲み物', [['food:13025', 'ヨーグルト（無糖）'], ['food:13026', 'ヨーグルト（加糖）'], ['food:13027', '飲むヨーグルト'], ['food:13003', '牛乳'], ['food:04053', '豆乳'], ['food:13040', 'チーズ']]],
+  ['肉の加工品・おかず', [['food:11176', 'ハム'], ['food:11186', 'ウインナー'], ['food:11289', 'から揚げ']]],
+];
 /* 市販品の栄養素：公式の値 → なければ利用者がパッケージを見て入れた値（state.dishNut[商品id][栄養素]） */
 function dishNutVal(d, k) {
   if (d.nut && d.nut[k] != null) return d.nut[k];
@@ -3720,7 +3743,16 @@ function entryNutri(e) {
     const m = state.myList.find(x => x.id === e.mlId);
     if (!m || (m.kind !== 'prod' && m.kind !== 'menu')) return none;
     const f = m.basis === '100g' ? (Number(e.grams) || 0) / 100 : (Number(e.qty) || 0);
-    return NUTRI.map(([k]) => (k === 'salt' || k === 'fib') && m[k] != null ? m[k] * f : null);
+    // 入れた食塩・食物繊維 → 「似ている食べ物」からの推計（est に印）→ 不明
+    const est = NUTRI.map(() => false);
+    const out = NUTRI.map(([k], i) => {
+      if ((k === 'salt' || k === 'fib') && m[k] != null) return m[k] * f;
+      const v = m.like ? nutEstFrom(m.like, { kcal: m.kcal, protein: m.protein }, k) : null;
+      if (v != null) { est[i] = true; return v * f; }
+      return null;
+    });
+    out.est = est;
+    return out;
   }
   return none;
 }
