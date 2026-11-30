@@ -1474,18 +1474,20 @@ const DISP_KEEP_LEAF = new Set(['だいこん', 'かぶ', 'セロリ', 'さつ�
 // ふだんの呼び方（種類の名前 → ふつうの名前。元の名前は2行目に）
 const DISP_COMMON = { 'まさば': 'さば', 'まあじ': 'あじ', 'まいわし': 'いわし', 'しろさけ': 'さけ', 'くろまぐろ': 'まぐろ', 'するめいか': 'いか', 'まだこ': 'たこ',
   '青ピーマン': 'ピーマン', '赤色トマト': 'トマト', '赤色ミニトマト': 'ミニトマト', '西洋かぼちゃ': 'かぼちゃ', 'うんしゅうみかん': 'みかん', 'りょくとうもやし': 'もやし',
-  '根深ねぎ': '長ねぎ', 'ぶなしめじ': 'しめじ', 'キウイフルーツ': 'キウイ', '日本なし': 'なし', 'スイートコーン': 'とうもろこし', 'まがれい': 'かれい', 'まだら': 'たら' };
+  '根深ねぎ': '長ねぎ', 'こねぎ': '小ねぎ', '葉ねぎ': '青ねぎ', 'ぶなしめじ': 'しめじ', 'キウイフルーツ': 'キウイ', '日本なし': 'なし', 'スイートコーン': 'とうもろこし', 'まがれい': 'かれい', 'まだら': 'たら' };
 const DISP_PHRASE = [['ぶどう酒 赤', '赤ワイン'], ['ぶどう酒 白', '白ワイン'], ['ぶどう酒 ロゼ', 'ロゼワイン'], ['清酒 ', '日本酒 '],
   ['しょうちゅう 連続式蒸留しょうちゅう', '焼酎（甲類）'], ['しょうちゅう 単式蒸留しょうちゅう', '焼酎（本格焼酎）'], ['まんじゅう 中華まんじゅう ', ''], ['いんげんまめ さやいんげん', 'さやいんげん'], ['しいたけ 生しいたけ', 'しいたけ'], ['かき 甘がき', 'かき']];
 function dispName(name) {
   const notes = [];
   let n = String(name || '').replace(/［([^］]*)］|＜([^＞]*)＞/g, (_, a, b) => { notes.push(a || b); return ' '; });
   let words = n.split(/[\s　]+/).filter(Boolean).filter((w, i, arr) => w !== arr[i - 1]);
-  const base = words[0];
+  // 先頭の「（ねぎ類）」のような分類名は飛ばして、その次を食品名として扱う
+  const bi = /^（[^）]*）$/.test(words[0] || '') && words.length > 1 ? 1 : 0;
+  const base = words[bi];
   // 「根」「果実」などの部位、「通年平均」などの説明、最後の「生」は表示しない（ゆで・焼きなどは残す）
-  words = words.filter((w, i) => i === 0 || !((DISP_DROP.has(w) && !(w === '根' && base === 'すぐきな')) || (w === '葉' && !DISP_KEEP_LEAF.has(base))));
+  words = words.filter((w, i) => i <= bi || !((DISP_DROP.has(w) && !(w === '根' && base === 'すぐきな')) || (w === '葉' && !DISP_KEEP_LEAF.has(base))));
   if (words.length > 1 && words[words.length - 1] === '生') words.pop();
-  if (DISP_COMMON[words[0]]) { notes.unshift(words[0]); words[0] = DISP_COMMON[words[0]]; }
+  if (DISP_COMMON[words[bi]]) { notes.unshift(words[bi]); words[bi] = DISP_COMMON[words[bi]]; }
   n = words.join(' ');
   for (const [a, b] of DISP_PHRASE) if (n.startsWith(a)) n = b + n.slice(a.length);
   return { name: n || String(name || ''), note: notes.join('・') };
@@ -2128,7 +2130,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.64</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.65</p>
   </div>`;
 }
 
