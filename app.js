@@ -2292,7 +2292,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.86</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.87</p>
   </div>`;
 }
 
@@ -4104,12 +4104,16 @@ function openNutriBreakdown(i, mode) {
   const list = [...rows.values()].filter(r => r.v > 0).sort((a, b) => b.v - a.v);
   nbdCtx = { i, mode, rows };
   const total = list.reduce((a, r) => a + r.v, 0);
+  // サプリの行は、詳細画面と同じしま模様の棒に
+  const isSuppE = e => e.kind === 'dish' && (DISHES.find(x => x.id === e.refId) || {}).src === 'supp';
+  list.forEach(r => { r.supp = r.es.every(isSuppE); });
+  const legend = list.some(r => r.supp) ? '<div class="nlegend"><span><i class="food"></i>食事</span><span><i class="supp"></i>サプリ</span></div>' : '';
   const sub = mode === 'week' ? `直近7日（記録のある${days.length}日）の合計です。多い順` : `${dateLabel(viewDate)}の記録です。多い順`;
   openSheet(esc(`${name}の内訳`), `
-    <div class="small muted">${esc(sub)}</div>
+    <div class="small muted">${esc(sub)}</div>${legend}
     ${list.length ? `<div class="nbd-list">${list.map(r => `<button class="nbd-row" data-nfood="${esc(String(r.key))}">
         <div class="nbd-name"><div>${esc(r.name)}</div><div class="tiny muted">${esc([r.meal, r.amt, mode === 'week' && r.n > 1 ? r.n + '回' : ''].filter(Boolean).join('・'))}</div></div>
-        <div class="nbd-v"><b>${nfmt(r.v, dg)}${unit}</b><div class="nbd-bar"><span style="width:${Math.max(3, (r.v / list[0].v) * 100)}%"></span></div><div class="tiny muted">${total > 0 ? Math.round(r.v / total * 100) : 0}%</div></div>
+        <div class="nbd-v"><b>${nfmt(r.v, dg)}${unit}</b><div class="nbd-bar"><span class="${r.supp ? 'supp' : ''}" style="width:${Math.max(3, (r.v / list[0].v) * 100)}%"></span></div><div class="tiny muted">${total > 0 ? Math.round(r.v / total * 100) : 0}%</div></div>
       </button>`).join('')}</div><div class="tiny muted" style="margin-top:6px">食べ物をタップすると、その食べ物の栄養素がすべて見られます</div>` : `<div class="empty small">${esc(name)}をとった記録はありません</div>`}
     ${nutriRichHtml(i)}
     ${unknown.size ? `<div class="tiny muted" style="margin-top:6px">値がわからない（合計に入っていない）：${esc([...unknown.entries()].map(([n, c]) => c > 1 ? `${n}（${c}回）` : n).join('、'))}</div>` : ''}
