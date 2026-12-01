@@ -2222,7 +2222,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.79</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.81</p>
   </div>`;
 }
 
@@ -3029,10 +3029,9 @@ function afterSave(data) {
 }
 /* 右下の＋：どの食事に追加するかを選ぶ（今の時間の食事を一番上に） */
 function openMealPicker() {
-  const g = guessMeal();
-  const order = [MEALS.find(x => x[0] === g)].concat(MEALS.filter(x => x[0] !== g));
+  // 朝食・昼食・夕食・間食のいつもの順番で並べる（色は食事カードの見出しと同じ）
   openSheet(`${esc(dateLabel(viewDate))}　どの食事に追加？`, `
-    <div class="meal-pick">${order.map(([m, label], i) => `<button class="btn ${i ? 'ghost ' : ''}block" data-add="${m}">${label}${i ? '' : '<span class="tiny" style="font-weight:400">（今の時間）</span>'}</button>`).join('')}</div>`);
+    <div class="meal-pick">${MEALS.map(([m, label]) => `<button class="btn ghost block mp mp-${m}" data-add="${m}">${label}</button>`).join('')}</div>`);
 }
 function guessMeal() {
   const h = new Date().getHours();

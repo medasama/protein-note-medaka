@@ -514,3 +514,27 @@ button.nrow:active{background:var(--chip-bg)}
 .nbd-v b{white-space:nowrap}
 .nbd-bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:3px 0 1px}
 .nbd-bar span{display:block;height:100%;background:var(--primary);border-radius:3px}
+
+/* ===== 朝食・昼食・夕食・間食に色：見出しに薄い色の帯（朝＝朝日、昼＝水色、夕＝夕焼け、間食＝桃色） ===== */
+.meal-card{--mc:#e9b93a;--mt:rgba(242,201,76,.2)}
+.meal-card[data-mealcard="l"]{--mc:#3fa9c6;--mt:rgba(79,179,207,.17)}
+.meal-card[data-mealcard="d"]{--mc:#ea7d3c;--mt:rgba(240,138,75,.17)}
+.meal-card[data-mealcard="s"]{--mc:#d9709a;--mt:rgba(226,122,160,.16)}
+.meal-card .meal-head{background:var(--mt);margin:-16px -16px 10px;padding:12px 16px 10px;border-radius:13px 13px 0 0;border-bottom:2px solid var(--mc);align-items:center}
+.meal-card .meal-head h2{display:flex;align-items:center;gap:8px}
+.meal-card .meal-head h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mc);flex:none}
+.meal-pick .mp{border-left:8px solid var(--mc) !important;text-align:left;padding-left:16px}
+.mp-b{--mc:#e9b93a}.mp-l{--mc:#3fa9c6}.mp-d{--mc:#ea7d3c}.mp-s{--mc:#d9709a}
+
+/* 1枚目の料理の上の線は、色の帯の線と重なるので消す */
+.meal-card .meal-head + .pstrip + .entry,.meal-card .meal-head + .entry{border-top:none}
+/* ===== 読みやすさ：小さい灰色の文字だけ、ひとまわり大きく・少し濃く（本文16pxはそのまま） ===== */
+:root{--muted2:#46687a}
+@media (prefers-color-scheme:dark){:root{--muted2:#a9c9d6}}
+html.not-today{--muted2:#74574f}
+.entry .tiny,.target-row .tiny{font-size:.84rem;color:var(--muted2)}
+.target-row .tiny{display:block;margin-top:1px}
+.ring .unit{font-size:.875rem;font-weight:700}
+.bar .mark span{font-size:.8rem}
+.meal-card .meal-head h2{font-size:1.15rem}
+.meal-total{font-size:1.05rem}
