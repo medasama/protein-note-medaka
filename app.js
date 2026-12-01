@@ -877,6 +877,17 @@ const DISHES = [
   { id: 'nissui-ookina-yakionigiri', cat: '冷凍食品（市販品）', name: 'ニッスイ 大きな大きな焼きおにぎり', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産 大きな大きな おおきなおおきな', fixed: 2.4, kcal: 122, fat: 0.7, carb: 26.7, src: 'nissui', g: 75, content: '6個（450g）', nut: { salt: 0.8 } },
   { id: 'nissui-yakionigiri', cat: '冷凍食品（市販品）', name: 'ニッスイ 焼きおにぎり', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産', fixed: 1.5, kcal: 75, fat: 0.4, carb: 16.4, src: 'nissui', g: 45, content: '10個（450g）', nut: { salt: 0.5 } },
   { id: 'nissui-yakionigiri-tori', cat: '冷凍食品（市販品）', name: 'ニッスイ 焼きおにぎり 鶏だし味', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産 鶏だし とりだし', fixed: 1.8, kcal: 73, fat: 0.4, carb: 15.6, src: 'nissui', g: 45, content: '8個（360g）', nut: { salt: 0.6 } },
+  // シリアル（市販品）。各社公式サイトの1食分の栄養成分表示。牛乳などは別に記録
+  { id: 'calbee-frugra', cat: 'シリアル（市販品）', name: 'カルビー フルグラ', unit: '1食分（50g）', keys: 'しりある シリアル ぐらのーら グラノーラ ふるぐら フルグラ かるびー カルビー', fixed: 3.7, kcal: 221, fat: 7.8, carb: 36.2, src: 'calbee', g: 50, content: '', nut: { salt: 0.3, fib: 4.5, ca: 16, fe: 5.0, va: 257, vd: 1.84, b1: 0.40, ne: 4.4, b6: 0.44, b12: 0.80, fol: 80, pant: 1.6 } },
+  { id: 'calbee-frugra-off', cat: 'シリアル（市販品）', name: 'カルビー フルグラ 糖質オフ', unit: '1食分（50g）', keys: 'しりある シリアル ぐらのーら グラノーラ ふるぐら フルグラ かるびー カルビー 糖質オフ とうしつおふ', fixed: 9.3, kcal: 238, fat: 12.7, carb: 25.1, src: 'calbee', g: 50, content: '', nut: { salt: 0.2, fib: 6.9, ca: 120, fe: 5.0, va: 257, vd: 1.84, b1: 0.40, ne: 5.5, b6: 0.44, b12: 0.80, fol: 96, pant: 1.6 } },
+  { id: 'calbee-frugra-ball', cat: 'シリアル（市販品）', name: 'カルビー フルグラボール', unit: '1袋（26g）', keys: 'しりある シリアル ぐらのーら グラノーラ ふるぐら フルグラ かるびー カルビー ボール おやつ', fixed: 2.0, kcal: 116, fat: 4.1, carb: 18.8, src: 'calbee', g: 26, content: '', nut: { salt: 0.1, fib: 2.3, ca: 6, fe: 2.3, va: 120, vd: 0.86, b1: 0.19, ne: 2.0, b6: 0.20, b12: 0.36, fol: 37, pant: 0.7 } },
+  { id: 'nissin-gorogura-ichigo', cat: 'シリアル（市販品）', name: '日清シスコ ごろグラ いちごづくし', unit: '1食分（40g）', keys: 'しりある シリアル ぐらのーら グラノーラ ごろぐら ごろグラ ごろっとグラノーラ にっしん 日清 シスコ いちご 苺', fixed: 2.9, kcal: 169, fat: 5.6, carb: 29.7, src: 'nissin', g: 40, content: '320g', nut: { salt: 0.22, fib: 4.4, ca: 51, fe: 4.4, ne: 3.2, pant: 0.50, b1: 0.34, b2: 0.11, b6: 0.36, b12: 0.30, vc: 28, vd: 2.8, fol: 92 } },
+  { id: 'nissin-gorogura-kajitsu', cat: 'シリアル（市販品）', name: '日清シスコ ごろグラ 贅沢果実', unit: '1食分（40g）', keys: 'しりある シリアル ぐらのーら グラノーラ ごろぐら ごろグラ ごろっとグラノーラ にっしん 日清 シスコ 果実 フルーツ', fixed: 2.6, kcal: 164, fat: 5.0, carb: 30.2, src: 'nissin', g: 40, content: '280g', nut: { salt: 0.25, fib: 4.4, ca: 51, fe: 4.2, ne: 3.0, pant: 0.60, b1: 0.29, b2: 0.11, b6: 0.36, b12: 0.32, vc: 24, vd: 2.6, fol: 80 } },
+  { id: 'nissin-gorogura-choco', cat: 'シリアル（市販品）', name: '日清シスコ ごろグラ チョコナッツ', unit: '1食分（40g）', keys: 'しりある シリアル ぐらのーら グラノーラ ごろぐら ごろグラ ごろっとグラノーラ にっしん 日清 シスコ チョコ ナッツ', fixed: 3.3, kcal: 176, fat: 7.1, carb: 27.7, src: 'nissin', g: 40, content: '280g', nut: { salt: 0.24, fib: 4.4, ca: 51, fe: 2.8, ne: 3.2, pant: 0.64, b1: 0.32, b2: 0.13, b6: 0.40, b12: 0.32, vc: 28, vd: 2.8, fol: 86 } },
+  { id: 'nissin-gorogura-kinako', cat: 'シリアル（市販品）', name: '日清シスコ ごろグラ きなこ大豆', unit: '1食分（40g）', keys: 'しりある シリアル ぐらのーら グラノーラ ごろぐら ごろグラ ごろっとグラノーラ にっしん 日清 シスコ きなこ 大豆', fixed: 5.4, kcal: 169, fat: 5.4, carb: 27.4, src: 'nissin', g: 40, content: '320g', nut: { salt: 0.16, fib: 4.6, ca: 51, fe: 2.6, ne: 4.4, pant: 0.60, b1: 0.26, b2: 0.10, b6: 0.40, b12: 0.30, vc: 24, vd: 3.0, fol: 102 } },
+  { id: 'nissin-gorogura-imo', cat: 'シリアル（市販品）', name: '日清シスコ ごろグラ さつまいもづくし', unit: '1食分（40g）', keys: 'しりある シリアル ぐらのーら グラノーラ ごろぐら ごろグラ ごろっとグラノーラ にっしん 日清 シスコ さつまいも 芋', fixed: 2.8, kcal: 178, fat: 7.0, carb: 28.4, src: 'nissin', g: 40, content: '280g', nut: { salt: 0.22, fib: 3.8, ca: 51, fe: 4.2, ne: 3.0, pant: 0.60, b1: 0.29, b2: 0.11, b6: 0.40, b12: 0.34, vc: 27, vd: 3.0 } },
+  { id: 'cornflake-milk', name: 'コーンフレーク（牛乳がけ）', unit: '1人前', keys: 'こーんふれーく コーンフレーク シリアル 牛乳 ぎゅうにゅう', items: [['01137', 40, 'コーンフレーク'], ['13003', 150, '牛乳']] },
+  { id: 'oatmeal-milk', name: 'オートミール（牛乳）', unit: '1人前', keys: 'おーとみーる オートミール オーツ シリアル 牛乳 ぎゅうにゅう ミルク粥', items: [['01004', 30, 'オートミール'], ['13003', 150, '牛乳']] },
   // 外食（公式発表値）：ケンタッキーフライドチキン「栄養成分表」2026/11/25現在（配合に基づく標準値）。fixed＝1単位あたりのたんぱく質g、g＝可食部重量
   // nut：ほかの栄養素（表の値。ビタミンAはレチノール活性当量。ナイアシンは当量でないため入れない）。表にない栄養素は不明
   // ヨーグルト（市販品）v1.4.49：メーカー公式サイト・パッケージの栄養成分表示（2026/11/28確認）
@@ -1078,6 +1089,7 @@ const DISH_SRC = { kfc: 'ケンタッキーフライドチキン公式「栄養�
   umios: 'Umios（旧マルハニチロ）公式サイトの栄養成分表示（1人前あたり）の値です',
   nissin: '日清食品公式サイトの栄養成分表示（1食あたり）の値です',
   nissui: 'ニッスイ公式サイトの栄養成分表示の値です（2026/11/30確認）',
+  calbee: 'カルビー公式サイトの栄養成分表示の値です（2026/12/1確認）',
   yogurt: 'メーカー公式サイト・パッケージの栄養成分表示の値です（2026/11/28確認）',
   supp: 'メーカーの表示（サプリメントは栄養成分表示、医薬品は成分・分量）から計算した値です（2026/11/28確認）' };
 const FROZEN_SRC = ['kinrei', 'nichirei', 'umios', 'nissin']; // 冷凍食品：スープまで全部食べた場合の値
@@ -1160,6 +1172,7 @@ function dishNote(id, item) {
   }
   const d = d0;
   if (d.fixed != null && FROZEN_SRC.includes(d.src)) return `${DISH_SRC[d.src]}（${d.unit}${d.content ? '・内容量' + d.content : ''}）。スープまで全部食べた場合の値です。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
+  if (d.fixed != null && d.cat === 'シリアル（市販品）') return `${d.src === 'calbee' ? DISH_SRC.calbee : '日清シスコ公式サイトの栄養成分表示の値です（2026/12/1確認）'}（${d.unit}あたり）。シリアルだけの値なので、牛乳やヨーグルトは別に記録してください。書いていない栄養素はオートミールの値から推計します。`;
   if (d.fixed != null && d.src === 'nissui') return `${DISH_SRC.nissui}（${d.unit}${d.g}gあたり・内容量${d.content}）。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'supp') return `${DISH_SRC.supp}（${d.unit}あたり。1日の目安は${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}商品の改良で変わることがあるので、お手元の箱の表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'yogurt') return `${DISH_SRC.yogurt}（${d.unit === '100g' ? '100gあたり・1パック' : d.unit + '・'}${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
@@ -2149,7 +2162,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.71</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.72</p>
   </div>`;
 }
 
@@ -3632,6 +3645,7 @@ const NUT_LIKE = {
 // まとめて決める推計の元：ビールは成分表の「ビール 淡色」、ヨーグルトは種類で成分表のヨーグルト3種から
 const NUT_LIKE_RULES = [
   d => d.src === 'beer' ? 'food:16006' : null,
+  d => d.cat === 'シリアル（市販品）' ? 'food:01004' : null, // グラノーラなど：書いていない栄養素はオートミールから
   // 冷凍食品など市販品：名前から種類を決める（新しい商品は公式の値を入れるだけで、ビタミンなどは自動で推計される）
   d => d.fixed == null || ['supp', 'yogurt', 'beer', 'kfc', 'meiji'].includes(d.src) ? null
     : /焼きおにぎり|焼おにぎり/.test(d.name) ? 'food:01112'
