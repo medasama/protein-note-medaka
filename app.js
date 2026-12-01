@@ -1902,7 +1902,7 @@ function renderToday() {
   // 食事
   for (const [m, label] of MEALS) {
     const list = dayEntries(viewDate).filter(e => e.meal === m);
-    html += `<div class="card">
+    html += `<div class="card meal-card" data-mealcard="${m}">
       <div class="meal-head"><h2>${label}</h2><span class="meal-total">${showNut() && list.length && foodsReady ? (n => n.unknown === list.length ? '' : `<span class="tiny muted" style="font-weight:400">${n.kcal}kcal${n.unknown ? '＋不明' : ''}　</span>`)(sumNut(list)) : ''}${fmt(mealTotal(viewDate, m))}g</span></div>
       <div class="pstrip" data-pmeal="${m}"></div>
       ${list.map(e => `<button class="entry" data-edit="${e.id}">
@@ -2162,7 +2162,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.73</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.74</p>
   </div>`;
 }
 
@@ -2951,6 +2951,13 @@ function afterSave(data) {
     openMultiResults(); return;
   }
   closeSheet(); render();
+}
+/* 右下の＋：どの食事に追加するかを選ぶ（今の時間の食事を一番上に） */
+function openMealPicker() {
+  const g = guessMeal();
+  const order = [MEALS.find(x => x[0] === g)].concat(MEALS.filter(x => x[0] !== g));
+  openSheet(`${esc(dateLabel(viewDate))}　どの食事に追加？`, `
+    <div class="meal-pick">${order.map(([m, label], i) => `<button class="btn ${i ? 'ghost ' : ''}block" data-add="${m}">${label}${i ? '' : '<span class="tiny" style="font-weight:400">（今の時間）</span>'}</button>`).join('')}</div>`);
 }
 function guessMeal() {
   const h = new Date().getHours();
@@ -4055,6 +4062,9 @@ document.addEventListener('click', ev => {
   if (lb && (TAP_LOCK_IDS.has(lb.id) || lb.dataset.madd || lb.dataset.mfinish)) tapLock = { t: Date.now() + 400, x: ev.clientX, y: ev.clientY };
   const b = ev.target.closest('button, [data-close]');
   if (!b) {
+    // 食事のカードの、ボタン以外のところ（見出し・合計・すき間）を押しても、その食事に追加できる（写真の帯は除く）
+    const mc = ev.target.closest('[data-mealcard]');
+    if (mc && !ev.target.closest('.pstrip')) { openAdd(mc.dataset.mealcard); return; }
     if (ev.target.id === 'sheetBackdrop') closeOrBack();
     if (ev.target.id === 'photoViewer') closePhotoViewer();
     return;
@@ -4078,6 +4088,7 @@ document.addEventListener('click', ev => {
   if (ds.medit) { multiCtx.returnTo = false; openMultiInput(); return; }
   if (ds.mfinish) { multiCtx.pending = null; sheetCtx = { multi: 'results' }; closeOrBack(); return; }
   if (ds.add) { openAdd(ds.add); return; }
+  if (ds.fab) { openMealPicker(); return; }
   if (ds.copy) { copyPrevMeal(ds.copy); return; }
   if (ds.edit) { openEdit(ds.edit); return; }
   if (ds.quick) { sheetCtx = { meal: guessMeal() }; openAmount(ds.quick); return; }
@@ -4295,6 +4306,7 @@ function switchTab(tab) {
   currentTab = tab;
   document.querySelectorAll('.tab').forEach(s => { s.hidden = s.id !== 'tab-' + tab; });
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const fab = $('#fabAdd'); if (fab) fab.hidden = tab !== 'today';
   window.scrollTo(0, 0);
   render();
 }

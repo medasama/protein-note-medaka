@@ -112,6 +112,13 @@ main{max-width:560px;margin:0 auto;padding:12px 14px}
 .tabbar .tb-ico{font-size:1.1rem;line-height:1}
 .tabbar button.active{color:var(--primary);font-weight:700}
 
+/* 右下の＋（食事を選んで追加） */
+.fab{position:fixed;right:16px;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);z-index:21;width:58px;height:58px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:2rem;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fab[hidden]{display:none}
+.meal-pick{display:grid;gap:10px;margin-top:6px}
+.meal-pick .btn{padding:14px;font-size:1.05rem}
+.meal-card{cursor:pointer}
+#tab-today{padding-bottom:72px} /* いちばん下の内容が右下の＋に隠れないように */
 /* sheet */
 .sheet-backdrop{position:fixed;inset:0;background:rgba(31,70,92,.45);z-index:30}
 .sheet{
