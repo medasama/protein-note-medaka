@@ -2162,7 +2162,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.74</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.75</p>
   </div>`;
 }
 
@@ -2246,8 +2246,14 @@ function openMultiInput() {
       if (ev.key !== 'Enter' || !inp.classList.contains('mterm') || ev.isComposing) return;
       ev.preventDefault();
       const next = inp.nextElementSibling;
-      if (next && next.classList.contains('mterm')) { next.focus(); return; }
+      // 空の行で押したら検索。文字がある行なら次の行へ
+      if (inp.value.trim() && next && next.classList.contains('mterm')) { next.focus(); return; }
       inp.blur(); runMulti();
+    });
+    // 最後の行に文字を入れたら、下に空の行を自動で足す（いつも空の行が1つある状態に）
+    $('#mInputs', sh).addEventListener('input', ev => {
+      const inp = ev.target, box = $('#mInputs', sh);
+      if (inp.classList.contains('mterm') && inp === box.lastElementChild && inp.value.trim()) addMultiRow(false);
     });
     renderResults();
   }, { tall: true });
@@ -2345,6 +2351,14 @@ function multiCandSub(cand) {
 /* まとめて入力の結果：選んだ言葉（記録した・記録しない）は1行に畳んで下へ。まだの言葉が上に並ぶ */
 const multiAddedOf = term => multiCtx.added.filter(a => a.term === term);
 const multiRemain = () => multiCtx.list.filter(t => !multiAddedOf(t).length && !multiCtx.skip[t]);
+/* まとめて入力に空の行を1つ足す（最後の行に文字を入れたら自動で、＋行を増やすでも） */
+function addMultiRow(focus) {
+  readMultiInputs(); multiCtx.terms.push('');
+  const box = $('#mInputs');
+  if (box.lastElementChild) box.lastElementChild.setAttribute('enterkeyhint', 'next');
+  box.insertAdjacentHTML('beforeend', multiInputRow('', multiCtx.terms.length - 1, true));
+  if (focus) box.lastElementChild.focus();
+}
 /* 言葉が1つだけのときは、選んだらそのまま閉じる（畳んだ1行と完了だけの画面を出さない） */
 function multiFinishIfSingle() {
   if (!multiCtx || !multiCtx.list || multiCtx.list.length !== 1) return false;
@@ -4076,7 +4090,7 @@ document.addEventListener('click', ev => {
   if (ds.go) { switchTab(ds.go); return; }
   if (ds.close) { closeOrBack(); return; }
   if (ds.multi) { openMulti(sheetCtx && sheetCtx.meal || guessMeal()); return; }
-  if (ds.mrow) { readMultiInputs(); multiCtx.terms.push(''); const box = $('#mInputs'); if (box.lastElementChild) box.lastElementChild.setAttribute('enterkeyhint', 'next'); box.insertAdjacentHTML('beforeend', multiInputRow('', multiCtx.terms.length - 1, true)); box.lastElementChild.focus(); return; }
+  if (ds.mrow) { addMultiRow(true); return; }
   if (ds.madd) { if (!multiCtx.done[ds.madd]) multiAdd(ds.madd); return; }
   if (ds.mundo != null) { multiUndo(Number(ds.mundo)); return; }
   if (ds.mskip != null) { const t = multiCtx.list[Number(ds.mskip)]; if (multiCtx.skip[t]) delete multiCtx.skip[t]; else multiCtx.skip[t] = true; multiCtx.scroll = 0; openMultiResults(); return; }
