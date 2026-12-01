@@ -267,6 +267,15 @@ html,body{background:var(--bg)}
 .ring .wv2{animation:wave 9s linear infinite reverse}
 @keyframes wave{to{transform:translateX(-132px)}}
 .ring .fishy{animation:bob 3s ease-in-out infinite}
+.ring .lvl{transition:none}
+.ring svg.rise .lvl{transition:transform 1.4s cubic-bezier(.3,.7,.3,1)}
+.ring .fish-new{opacity:0}
+.ring svg.rise .fish-new{animation:fishin .6s 1.1s ease-out forwards}
+@keyframes fishin{to{opacity:1}}
+.ring .spk{transform-box:fill-box;transform-origin:center;opacity:0;animation:twinkle 2.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}
+.ring .bub{opacity:0;animation:bubble 3.9s ease-in infinite}
+@keyframes bubble{0%{opacity:0;transform:translateY(0)}15%{opacity:.8}100%{opacity:0;transform:translateY(-78px)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .welcome{background:var(--primary-soft);color:var(--ink);border:1px solid var(--line);position:relative;padding-right:110px}
 .welcome .btn.ghost{background:#fff !important}
@@ -279,6 +288,10 @@ html,body{background:var(--bg)}
 .sheet-backdrop{background:rgba(31,70,92,.4)}
 @media (prefers-reduced-motion:reduce){
   .ring .wv,.ring .wv2,.ring .fishy,.welcome::after,.remain.done::after{animation:none !important}
+  .ring svg.rise .lvl{transition:none}
+  .ring .fish-new{opacity:1;animation:none !important}
+  .ring .spk{opacity:.8;animation:none !important}
+  .ring .bub{display:none}
 }
 .appbar h1{font-size:.92rem;letter-spacing:.02em;gap:4px}
 .appbar h1::before{width:24px;height:16px}

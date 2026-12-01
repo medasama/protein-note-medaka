@@ -1785,16 +1785,38 @@ function medakaStage(ratio) {
   return st === 4 && beautyFull(dayEntries(viewDate)) ? 5 : st;
 }
 
+/* 記録したとき、前の水位から新しい水位まで水が上がっていく。ringShown＝最後に見せた水位（記録シートが開いている間は、閉じたときに上げる） */
+let ringShown = null;
+function animateRing() {
+  const lv = $('.ring .lvl');
+  if (!lv) return;
+  const to = Number(lv.dataset.y), from = Number(lv.dataset.from);
+  ringShown = { date: viewDate, y: to };
+  if (from === to) return;
+  const svg = lv.closest('svg');
+  lv.getBoundingClientRect();
+  requestAnimationFrame(() => { svg.classList.add('rise'); lv.style.transform = `translateY(${to}px)`; });
+}
 function ringSvg(ratio, st) {
   // 水位で見せる：水槽にたんぱく質の量だけ水がたまる（縦がまっすぐなので、水の高さ＝達成率）。届くと満水（金の縁）
   const v = Math.max(0, Math.min(1, ratio));
   const BOT = 117, TOP = 17; // 水の底（砂利の上）と満水の高さ
-  const y = v >= 1 ? TOP - 2 : BOT - (BOT - TOP) * v;
+  const y = Number((v >= 1 ? TOP - 2 : BOT - (BOT - TOP) * v).toFixed(1));
+  // 同じ日で水位が上がったときだけ、前の水位から始める（下がるときはそのまま）
+  const from = ringShown && ringShown.date === viewDate && ringShown.y > y + 0.5 ? ringShown.y : y;
+  const shownV = (BOT - from) / (BOT - TOP);
   const wave = (c) => `<path d="M0 6 Q16.5 0 33 6 T66 6 T99 6 T132 6 T165 6 T198 6 T231 6 T264 6 V140 H0Z" fill="${c}"/>`;
   // たんぱく質がたまるほど、水の中のめだかが増える（届くと4匹）
   const spots = [[0.3, 72, 86, 30], [0.45, 24, 90, 26], [0.6, 50, 95, 22], [1, 90, 93, 20]];
-  const fish = spots.filter(s => v >= s[0]).map((s, i) =>
-    `<image class="fishy" style="animation-delay:-${i * 0.9}s" href="characters/medaka-m${st || stageOf(ratio)}.png" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${(s[3] * (st === 5 ? 1.16 : 0.8)).toFixed(1)}"/>`).join('');
+  // 水が上がってから増えるめだかは、水位が上がりきったあとに出てくる
+  const fish = spots.filter(s => v >= s[0]).map((s, i) => {
+    const img = `<image class="fishy" style="animation-delay:-${i * 0.9}s" href="characters/medaka-m${st || stageOf(ratio)}.png" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${(s[3] * (st === 5 ? 1.16 : 0.8)).toFixed(1)}"/>`;
+    return from !== y && s[0] > shownV + 0.001 ? `<g class="fish-new">${img}</g>` : img;
+  }).join('');
+  // 美容ビタミンも満タンの日（きらきらめだか）は、水の中に光の粒と泡
+  const sparkle = st === 5 ? [[30, 40, 0], [98, 30, 0.7], [66, 58, 1.4], [44, 80, 2.1], [104, 72, 0.4], [20, 66, 1.8]].map(([x, yy, d]) =>
+      `<g transform="translate(${x},${yy})"><path class="spk" style="animation-delay:${d}s" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="#fff"/></g>`).join('')
+    + [[36, 0], [84, 1.3], [60, 2.6], [108, 0.8]].map(([x, d]) => `<circle class="bub" style="animation-delay:${d}s" cx="${x}" cy="112" r="2.6" fill="none" stroke="#fff" stroke-width="1.2"/>`).join('') : '';
   const edge = ratio >= 1 ? 'var(--gold)' : 'var(--primary)';
   const stones = [[13, 4], [22, 3], [31, 4], [41, 3], [51, 4], [61, 3], [71, 4], [81, 3], [91, 4], [101, 3], [110, 4], [119, 3]]
     .map(([x, r], i) => `<circle cx="${x}" cy="${i % 2 ? 121 : 120}" r="${r}"/>`).join('');
@@ -1802,8 +1824,11 @@ function ringSvg(ratio, st) {
     <defs><clipPath id="pnClip"><rect x="8" y="12" width="116" height="114"/></clipPath></defs>
     <rect x="8" y="12" width="116" height="114" fill="var(--track)" opacity=".45"/>
     <g clip-path="url(#pnClip)">
-      <g transform="translate(0,${(y - 3).toFixed(1)})"><g class="wv2">${wave('var(--w2)')}</g></g>
-      <g transform="translate(0,${y.toFixed(1)})"><g class="wv">${wave('var(--w1)')}</g></g>
+      <g class="lvl" data-y="${y}" data-from="${from}" style="transform:translateY(${from}px)">
+        <g transform="translate(0,-3)"><g class="wv2">${wave('var(--w2)')}</g></g>
+        <g class="wv">${wave('var(--w1)')}</g>
+      </g>
+      ${sparkle}
       <path d="M18 124 q5 -22 0 -42 M25 124 q-6 -16 2 -32 M112 124 q-4 -14 1 -26" stroke="#4c9a6a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
       ${fish}
       <g fill="#c9b79c">${stones}</g><rect x="8" y="121" width="116" height="6" fill="#c9b79c"/>
@@ -1953,6 +1978,7 @@ function renderToday() {
   html += `<p class="tiny muted" style="text-align:center">食品の値：日本食品標準成分表（八訂）増補2023年から引用</p>`;
   el.innerHTML = html;
   fillPhotoStrips();
+  if ($('#sheet').hidden) setTimeout(animateRing, 150);
 }
 
 function renderSuggestions(remain) {
@@ -2196,7 +2222,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.78</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.79</p>
   </div>`;
 }
 
@@ -2243,6 +2269,7 @@ function closeSheet() {
   sh.classList.remove('tall', 'editing');
   multiCtx = null;
   playPendingHop();
+  setTimeout(animateRing, 250);
   ['bottom', 'paddingBottom', 'maxHeight', 'height'].forEach(k => { sh.style[k] = ''; });
   $('#sheetBackdrop').hidden = true;
   document.body.style.overflow = '';
