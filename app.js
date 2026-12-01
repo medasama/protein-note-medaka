@@ -2162,7 +2162,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.72</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.73</p>
   </div>`;
 }
 
@@ -2390,9 +2390,8 @@ function openMultiResults() {
       return `<div class="mrow">
         <button class="food" data-mpick="${key}">
           ${guRow(cand, e, nut) || `<span class="nm"><div>${esc(dispName(e.name).name)}</div><div class="sub">${esc(entryAmountLabel(e))}${nut}${multiCandSub(cand) ? '・' + esc(multiCandSub(cand)) : ''}</div></span>`}
-          <span class="p">${fmt(e.protein)}g</span>
         </button>
-        <button class="madd ${done ? 'done' : ''}" data-madd="${key}" aria-label="${esc(e.name)}を記録">${done ? '✓' : '＋'}</button>
+        <button class="madd ${done ? 'done' : ''}" data-madd="${key}" aria-label="${esc(e.name)}を記録"><span class="madd-p">${fmt(e.protein)}g</span><span class="madd-plus">${done ? '✓' : '＋'}</span></button>
       </div>`;
     }).join('');
     const adds = multiAddedOf(term);
@@ -2410,7 +2409,7 @@ function openMultiResults() {
   const remain = multiRemain();
   const progressed = multi && (c.added.length > 0 || Object.keys(c.skip).length > 0); // 1つでも選んだら「次：〇〇」で残りを案内
   openSheet(`${mealLabel(c.meal)}に追加`, `
-    <div class="small muted" style="margin-bottom:4px">＋を押すと、表示の量で記録します。量を変えたいときは名前をタップ</div>
+    <div class="small muted" style="margin-bottom:4px">右の「〇g ＋」を押すと、その量で記録します。量を変えたいときは名前をタップ</div>
     <div class="meal-actions" style="margin:0 0 6px"><button class="btn ghost small" data-medit="1">← 言葉を直す・足す</button></div>
     ${groups}
     <div class="mfoot"><span class="small">${c.added.length ? `記録した：<b>${c.added.length}品</b>・たんぱく質 <b>${fmt(total)}g</b>` : 'まだ記録していません'}${progressed && remain.length ? `<br><span class="tiny">残り：<b>${esc(remain.join('、'))}</b></span>` : ''}</span>
