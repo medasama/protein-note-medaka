@@ -1168,7 +1168,7 @@ function dishItem(d, sel, opt) {
   if (d.fixed != null) return { kind: 'dish', id: d.id, name: d.name, unit: d.unit, protein: d.fixed, kcal: d.kcal ?? null, fat: d.fat ?? null, carb: d.carb ?? null, basis: 'unit', grams: d.g, brand: d.src || true, chips: [1, 2, 3, 4, 5] };
   let p = 0, g = 0, k = 0, fa = 0, cb = 0, ok = true, nut = true;
   for (const [c, w] of d.items) {
-    const f = foodByCode.get(c);
+    const f = getFood(c);
     if (!f) { ok = false; continue; }
     p += f.p * w / 100; g += w;
     if (f.kcal == null || f.fat == null || f.carb == null) nut = false;
@@ -1192,6 +1192,8 @@ const GU_G = /^(11|04|01088$|10345$|01064$)/; // g で入れる具：肉（11）
 const PASTA_DRY = [[80, 176], [100, 220], [120, 264], [150, 330]]; // スパゲッティ：乾めんの重さ → ゆでたあとの重さ（成分表の重量変化率 220%）
 const GU_LVL = [[0.5, '少なめ'], [1, 'ふつう'], [1.5, '多め']];
 function guSpec(g) {
+  const pf = pseudoFood(g[2]);
+  if (pf) return pf.per100 ? { t: 'g' } : { t: 'pc', w: 100, u: pf.unit, pseudo: pf };
   const pc = GU_PC[g[2]];
   if (pc) return { t: 'pc', w: pc[0], u: pc[1] };
   if (GU_G.test(g[2])) return { t: 'g' };
@@ -1207,12 +1209,35 @@ function guGrams(g, ga) { // 1人前あたりのg
   const sp = guSpec(g), a = guAmt(g, ga);
   return r1(sp.t === 'g' ? a : sp.t === 'pc' ? a * sp.w : g[3] * a);
 }
+/* ---------- 足した具（リストにない具）：gx＝[[key, 名前, code, 1人前のg]]。code は食品成分表の番号、
+   マイリストの市販品は 'ml:id'、手で入れた具は 'u:id'（state.guX に名前・たんぱく質・カロリー） ---------- */
+function pseudoFood(code) {
+  if (typeof code !== 'string') return null;
+  if (code.startsWith('ml:')) {
+    const m = state.myList.find(x => x.id === code.slice(3));
+    if (!m) return null;
+    return { code, name: m.name, p: Number(m.protein) || 0, kcal: m.kcal ?? null, fat: m.fat ?? null, carb: m.carb ?? null, pseudo: true, per100: m.basis === '100g', unit: m.basis === '100g' ? null : (m.unit || '1個').replace(/^1/, '') };
+  }
+  if (code.startsWith('u:')) {
+    const u = (state.guX || {})[code];
+    if (!u) return null;
+    return { code, name: u.n, p: Number(u.p) || 0, kcal: u.kcal ?? null, fat: null, carb: null, pseudo: true, per100: false, unit: 'つ分' };
+  }
+  return null;
+}
+function getFood(code) { return foodByCode.get(code) || pseudoFood(code); }
+function guFull(d, gx) {
+  if (!gx || !gx.length) return d;
+  return Object.assign({}, d, { gu: d.gu.concat(gx), guGroups: d.guGroups ? d.guGroups.concat([['足した具', gx.map(g => g[0])]]) : null });
+}
 /* sel が無ければ前回の内容（具・量・味）、それも無ければ guDef */
 function guDishItem(d, sel, opt) {
   const last = state.recent['dish:' + d.id] || {};
-  let ga, dashi;
-  if (sel == null) { sel = last.gu || d.guDef; ga = last.ga || {}; dashi = last.dashi; }
-  else { ga = (opt && opt.ga) || {}; dashi = opt && opt.dashi; }
+  let ga, dashi, gx;
+  if (sel == null) { sel = last.gu || d.guDef; ga = last.ga || {}; dashi = last.dashi; gx = last.gx; }
+  else { ga = (opt && opt.ga) || {}; dashi = opt && opt.dashi; gx = opt && opt.gx; }
+  gx = (gx || []).filter(g => getFood(g[2]));
+  d = guFull(d, gx);
   if (d.dashi) { // v1.4.38 までは キムチ・豆乳 が具だった
     for (const k of ['kimchi', 'tonyu']) if (sel.includes(k) && !dashi) dashi = k;
     if (!d.dashi.some(x => x[0] === dashi)) dashi = d.dashiDef;
@@ -1230,9 +1255,9 @@ function guDishItem(d, sel, opt) {
   const labels = gus.map(g => g[1]);
   const head = dsh && !dsh[3] && dashi !== d.dashiDef ? dsh[1].replace(/^寄せ鍋（(.+)）$/, '$1') + '・' : ''; // 名前の中は「だし・ポン酢」のように短く
   const base0 = dsh && dsh[3] ? dsh[3] : d.name; // スープは味で名前が変わる（豆乳スープ など）
-  return Object.assign(it, { name: `${base0}（${head}${labels.length ? labels.join('・') : '具なし'}）`, title: base0, sel, ga: ga2, dashi, guBase: base, guItems: items });
+  return Object.assign(it, { name: `${base0}（${head}${labels.length ? labels.join('・') : '具なし'}）`, title: base0, sel, ga: ga2, dashi, gx: gx.length ? gx : undefined, guBase: base, guItems: items });
 }
-function guOpt(e) { return { ga: e.ga, dashi: e.dashi }; }
+function guOpt(e) { return { ga: e.ga, dashi: e.dashi, gx: e.gx }; }
 function dishNote(id, item) {
   const d0 = DISHES.find(x => x.id === id);
   if (!d0) return '';
@@ -1510,7 +1535,7 @@ const KANJI_READ = {
   '納豆': ['納豆'], '豆腐': ['豆腐'], '豆乳': ['豆乳'], '油揚げ': ['油揚げ'], '食パン': ['食パン'], '玄米': ['玄米'], '抹茶': ['抹茶'], '紅茶': ['紅茶'],
   'ハム': ['ハム'], 'チーズ': ['チーズ'], 'ベーコン': ['ベーコン'], 'ソーセージ': ['ソーセージ'], 'ウインナー': ['ウインナー'], 'トマト': ['トマト'], 'バナナ': ['バナナ'],
   'ミルク': ['普通牛乳'], 'ラテ': ['普通牛乳'], 'カフェラテ': ['普通牛乳'], 'カフェオレ': ['普通牛乳'], 'コーンスープ': ['コーンクリームスープ'], 'ポタージュ': ['ポタージュ'],
-  '冷奴': ['豆腐'], '冷や奴': ['豆腐'], '切り干し大根': ['切干しだいこん'], '切干大根': ['切干しだいこん'], 'しゃぶしゃぶ': ['しゃぶしゃぶ'], '鴨': ['かも'], '鴨肉': ['かも'], '合鴨': ['あいがも'], '合鴨肉': ['あいがも'], 'アヒル': ['あひる'], '家鴨': ['あひる'],
+  'パンチェッタ': ['ベーコン'], 'グアンチャーレ': ['ベーコン'], 'パプリカ': ['ピーマン'], '冷奴': ['豆腐'], '冷や奴': ['豆腐'], '切り干し大根': ['切干しだいこん'], '切干大根': ['切干しだいこん'], 'しゃぶしゃぶ': ['しゃぶしゃぶ'], '鴨': ['かも'], '鴨肉': ['かも'], '合鴨': ['あいがも'], '合鴨肉': ['あいがも'], 'アヒル': ['あひる'], '家鴨': ['あひる'],
   '羊': ['めんよう'], '羊肉': ['めんよう'], 'ラム肉': ['ラム'], 'マトン': ['マトン'], '馬': ['うま'], '馬肉': ['うま'], '馬刺し': ['うま'],
   '猪': ['いのしし'], '猪肉': ['いのしし'], '鹿': ['あかしか', 'ほんじか', 'にほんじか'], '鹿肉': ['あかしか', 'ほんじか', 'にほんじか'],
   '鯨': ['くじら'], '鯨肉': ['くじら'], '鶉': ['うずら'], '七面鳥': ['しちめんちょう'], 'ターキー': ['しちめんちょう'],
@@ -1673,7 +1698,7 @@ function addEntry(d, entry) {
   if (entry.refId) {
     const k = `${entry.kind}:${entry.refId}`;
     const r = state.recent[k] || { n: 0 };
-    state.recent[k] = { n: r.n + 1, v: entry.basis === '100g' ? entry.grams : entry.qty, t: Date.now(), ...(entry.gu ? { gu: entry.gu, ga: entry.ga || {}, dashi: entry.dashi } : {}) };
+    state.recent[k] = { n: r.n + 1, v: entry.basis === '100g' ? entry.grams : entry.qty, t: Date.now(), ...(entry.gu ? { gu: entry.gu, ga: entry.ga || {}, dashi: entry.dashi, gx: entry.gx } : {}) };
   }
   saveState();
 }
@@ -2267,7 +2292,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.84</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.85</p>
   </div>`;
 }
 
@@ -2556,7 +2581,7 @@ function guRow(cand, e, nut) {
   if (cand.k !== 'dish') return '';
   const d = DISHES.find(x => x.id === cand.id);
   if (!d || !d.gu) return '';
-  const labels = d.gu.filter(g => (e.gu || []).includes(g[0])).map(g => g[1]);
+  const labels = guFull(d, e.gx).gu.filter(g => (e.gu || []).includes(g[0])).map(g => g[1]);
   const dsh = d.dashi && e.dashi ? (d.dashi.find(x => x[0] === e.dashi) || [])[1] : '';
   return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">具を選ぶ ›</span></div><div class="sub">${dsh ? '味：' + esc(dsh) + '・' : ''}${labels.length ? '具：' + esc(labels.join('・')) : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
 }
@@ -2703,7 +2728,7 @@ function mlItemFull(it) {
   if (it.kind === 'gen') return GENERIC_ITEMS.find(x => x.id === it.refId) || null;
   const d = DISHES.find(x => x.id === it.refId);
   if (!d || (!foodsReady && d.fixed == null)) return null;
-  return d.gu ? guDishItem(d, it.gu || d.guDef, { ga: it.ga, dashi: it.dashi }) : dishItem(d);
+  return d.gu ? guDishItem(d, it.gu || d.guDef, { ga: it.ga, dashi: it.dashi, gx: it.gx }) : dishItem(d);
 }
 function mlItem(it) {
   const nut = { kcal: it.kcal ?? null, fat: it.fat ?? null, carb: it.carb ?? null };
@@ -3068,7 +3093,7 @@ function itemEntryData(it, v, meal, mlId) {
     meal, mlId: mlId || undefined, kind: it.kind, refId: it.id, name: it.name, unit: it.unit, basis: is100 ? '100g' : 'unit',
     perUnit: it.protein, qty: is100 ? null : v, grams: is100 ? v : null, protein: itemProtein(it, v),
     perKcal: it.kcal ?? null, perFat: it.fat ?? null, perCarb: it.carb ?? null, ...itemNut(it, v),
-    ...(it.sel ? { gu: it.sel.slice(), ga: Object.assign({}, it.ga), ...(it.dashi ? { dashi: it.dashi } : {}) } : {}),
+    ...(it.sel ? { gu: it.sel.slice(), ga: Object.assign({}, it.ga), ...(it.dashi ? { dashi: it.dashi } : {}), ...(it.gx ? { gx: it.gx.map(g => g.slice()) } : {}) } : {}),
   };
 }
 /* 記録したあと：まとめて入力の途中なら候補の画面へ戻る */
@@ -3120,11 +3145,11 @@ function starCurrentFood() {
 /* 料理・一般的な目安を、今の量・具・味のままマイリストへ */
 function mlSameItem(a, b) {
   return a.kind === b.kind && a.refId === b.refId && Math.abs((a.qty || 0) - (b.qty || 0)) < 0.001 &&
-    JSON.stringify(a.gu || null) === JSON.stringify(b.gu || null) && JSON.stringify(a.ga || {}) === JSON.stringify(b.ga || {}) && (a.dashi || null) === (b.dashi || null);
+    JSON.stringify(a.gu || null) === JSON.stringify(b.gu || null) && JSON.stringify(a.ga || {}) === JSON.stringify(b.ga || {}) && (a.dashi || null) === (b.dashi || null) && JSON.stringify(a.gx || null) === JSON.stringify(b.gx || null);
 }
 function mlFromItem(item, v) {
   return Object.assign({ kind: item.kind === 'gen' ? 'gen' : 'dish', refId: item.id, name: item.name, qty: v },
-    item.sel ? { gu: item.sel.slice(), ga: Object.assign({}, item.ga), ...(item.dashi ? { dashi: item.dashi } : {}) } : {});
+    item.sel ? { gu: item.sel.slice(), ga: Object.assign({}, item.ga), ...(item.dashi ? { dashi: item.dashi } : {}), ...(item.gx ? { gx: item.gx.map(g => g.slice()) } : {}) } : {});
 }
 function starCurrentItem() {
   const item = sheetCtx && sheetCtx.item, v = Number(sheetCtx && sheetCtx.val);
@@ -3570,14 +3595,15 @@ function guChipsHtml(d, sel) {
 function guBoxHtml() {
   const c = sheetCtx, it = c.item;
   if (!it || !it.sel) return '';
-  const d = DISHES.find(x => x.id === it.id);
+  const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
   let h = '';
   if (d.dashi) {
     const cur = d.dashi.find(x => x[0] === it.dashi);
     h += `<div class="gu-sec"><div class="gu-sec-h">${esc(d.dashiLabel || '味（だし・たれ）')}<span>${esc(cur ? cur[1] : '')}</span></div>
       <div class="chips gu">${d.dashi.map(([k, l]) => `<button class="chip ${k === it.dashi ? 'on' : ''}" data-dashi="${k}">${esc(l)}</button>`).join('')}</div></div>`;
   }
-  h += `<div class="gu-sec"><div class="gu-sec-h">具<span>${it.sel.length}品えらんでいます</span></div>${guChipsHtml(d, it.sel).replace('<div class="gu-head">具（タップで選ぶ）</div>', '<div class="tiny muted" style="margin:-2px 0 4px">タップで入れる・外す</div>')}</div>`;
+  h += `<div class="gu-sec"><div class="gu-sec-h">具<span>${it.sel.length}品えらんでいます</span></div>${guChipsHtml(d, it.sel).replace('<div class="gu-head">具（タップで選ぶ）</div>', '<div class="tiny muted" style="margin:-2px 0 4px">タップで入れる・外す</div>')}
+    ${c.guAdd ? guAddHtml() : `<button class="btn ghost small gu-addbtn" data-guadd="1">＋ ほかの具を足す</button>`}</div>`;
   const gus = d.gu.filter(g => it.sel.includes(g[0]));
   if (gus.length) {
     const v = Number(c.val) || 1;
@@ -3590,9 +3616,78 @@ function guBoxHtml() {
   }
   return h;
 }
+/* 「＋ほかの具を足す」：食品成分表とマイリストから探す。見つからなければ手で入れる */
+function guAddHtml() {
+  const c = sheetCtx;
+  if (c.guAdd === 'manual') {
+    const m = c.guMan || {};
+    return `<div class="gu-add">
+      <div class="gu-add-h">手で入れる<button class="linkbtn" data-guadd="search">← 探すに戻る</button></div>
+      <label class="gu-f">名前<input id="guMn" type="text" value="${esc(m.n || c.guQ || '')}" placeholder="例：セロリ"></label>
+      <label class="gu-f">たんぱく質<span><input id="guMp" type="number" inputmode="decimal" min="0" step="any" value="${m.p ?? ''}" placeholder="0"> g</span></label>
+      <label class="gu-f">カロリー（わかれば）<span><input id="guMk" type="number" inputmode="decimal" min="0" step="any" value="${m.kcal ?? ''}"> kcal</span></label>
+      <div class="tiny muted">足す量（1つ分）の値を入れてください。わからなければ0gのままでも名前だけ残せます。ビタミンなどは「わからない」扱いになります</div>
+      <label class="gu-chk"><input id="guMml" type="checkbox"> マイリストにも登録する（次からは探すと出てきます）</label>
+      <div class="gu-add-act"><button class="btn ghost small" data-guadd="0">やめる</button><button class="btn small" data-guman="1">この具を足す</button></div></div>`;
+  }
+  return `<div class="gu-add">
+    <div class="gu-add-h">ほかの具を足す<button class="linkbtn" data-guadd="0">閉じる</button></div>
+    <input id="guQ" class="search" type="search" enterkeyhint="search" autocomplete="off" placeholder="例：セロリ、マッシュルーム" value="${esc(c.guQ || '')}">
+    <div id="guRes">${guAddResults(c.guQ || '')}</div></div>`;
+}
+function guAddResults(q) {
+  q = (q || '').trim();
+  if (!q) return '<div class="tiny muted" style="padding:6px 2px">食品成分表とマイリストから探せます</div>';
+  const nq = norm(q);
+  const mine = state.myList.filter(m => (m.kind === 'prod' || m.kind === 'menu') && norm(m.name).includes(nq)).slice(0, 4);
+  let res = searchFoods(q), widened = null;
+  if (!res.length) {
+    const t = widenTerms(q);
+    if (t.join(' ') !== q) { widened = t; res = t.flatMap(x => searchFoods(x).slice(0, 4)).filter((f, i, a) => a.indexOf(f) === i); }
+  }
+  res = res.slice(0, 8);
+  const row = (code, name, sub) => `<button class="gu-res" data-guxpick="${esc(code)}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="gu-res-plus">＋</span></button>`;
+  let h = mine.map(m => row('ml:' + m.id, m.name, `マイリスト・${m.basis === '100g' ? '100g' : (m.unit || '1個')}あたり ${fmt(m.protein)}g`)).join('');
+  if (widened) h += `<div class="tiny muted" style="padding:4px 2px">「${esc(q)}」では見つからなかったので、${widened.map(t => '「' + esc(t) + '」').join('と')}で探しました</div>`;
+  h += res.map(f => row(f.code, dispName(f.name).name, `100gあたり ${fmt(f.p)}g`)).join('');
+  if (!mine.length && !res.length) h += `<div class="tiny muted" style="padding:6px 2px">見つかりませんでした</div>`;
+  return h + `<button class="linkbtn gu-man" data-guadd="manual">見つからないときは手で入れる</button>`;
+}
+function guAddPick(code) {
+  const it = sheetCtx.item, f = getFood(code);
+  if (!f) return;
+  const name = f.pseudo ? f.name : dispName(f.name).name;
+  const grams = f.pseudo ? 100 : GU_PC[code] ? GU_PC[code][0] : GU_G.test(code) ? 50 : 30;
+  const key = 'x' + uid().slice(-6);
+  it.gx = (it.gx || []).concat([[key, name, code, grams]]);
+  it.sel = it.sel.concat(key);
+  const v = Number(sheetCtx.val) || 1;
+  if (f.pseudo) it.ga = Object.assign({}, it.ga, { [key]: 1 / v }); // 市販品・手で入れた具は「1つ分」から
+  sheetCtx.guAdd = null; sheetCtx.guQ = '';
+  guRecalc(true);
+  toast(`「${name}」を具に足しました`);
+}
+function guAddManual() {
+  const n = ($('#guMn').value || '').trim(), p = Number($('#guMp').value) || 0, kv = $('#guMk').value.trim(), kcal = kv === '' ? null : Number(kv);
+  if (!n) { toast('名前を入れてください'); return; }
+  if (!(p >= 0) || (kcal != null && !(kcal >= 0))) { toast('数字を確かめてください'); return; }
+  let code;
+  if ($('#guMml').checked) {
+    const m = { id: uid(), kind: 'prod', name: n, unit: '1個', basis: 'unit', protein: p, ...(kcal != null ? { kcal } : {}) };
+    state.myList.push(m); code = 'ml:' + m.id;
+  } else {
+    state.guX = state.guX || {};
+    code = 'u:' + uid();
+    state.guX[code] = { n, p, ...(kcal != null ? { kcal } : {}) };
+  }
+  saveState();
+  sheetCtx.guMan = null;
+  guAddPick(code);
+}
 function guAmtText(g, ga, v) {
   const sp = guSpec(g), a = guAmt(g, ga) * v, grams = guGrams(g, ga) * v;
   if (sp.t === 'g') return g[2] === '01064' ? `${fmt(a)}g（乾めん約${fmt(Math.round(a / 2.2))}g）` : `${fmt(a)}g`;
+  if (sp.pseudo) return `${fmt(a)}${sp.u}（たんぱく質${fmt(r1(sp.pseudo.p * a))}g）`;
   if (sp.t === 'pc') return `${fmt(a)}${sp.u}（${fmt(grams)}g）`;
   const lv = GU_LVL.find(x => x[0] === guAmt(g, ga));
   return `${lv ? lv[1] : '×' + fmt(guAmt(g, ga))}（${fmt(grams)}g）`;
@@ -3600,6 +3695,8 @@ function guAmtText(g, ga, v) {
 function guEditorHtml(g, ga, v) {
   const sp = guSpec(g), a = guAmt(g, ga);
   if (sp.t === 'lvl') return `<div class="gu-ed"><div class="chips">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}</button>`).join('')}</div></div>`;
+  if (sp.pseudo) return `<div class="gu-ed">
+    <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div></div>`;
   if (sp.t === 'pc') return `<div class="gu-ed">
     <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div>
     <label class="gu-gin">gで入れる <input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(a * v * sp.w)}"> g</label>
@@ -3618,7 +3715,7 @@ function guEditorHtml(g, ga, v) {
 function guRecalc(rerender) {
   const it = sheetCtx.item;
   const d = DISHES.find(x => x.id === it.id);
-  sheetCtx.item = guDishItem(d, it.sel, { ga: it.ga, dashi: it.dashi });
+  sheetCtx.item = guDishItem(d, it.sel, { ga: it.ga, dashi: it.dashi, gx: it.gx });
   const pu = $('#perUnit'); if (pu) pu.textContent = `${sheetCtx.item.unit}あたり たんぱく質 ${fmt(sheetCtx.item.protein)}g`;
   const dn = $('#dishNote'); if (dn) dn.textContent = dishNote(d.id, sheetCtx.item);
   const h = $('#sheet .sheet-head h3'); if (h && sheetCtx.item.title) h.textContent = sheetCtx.item.title; // 味・和え方を変えたら見出しも（ごま和え→白和え など）
@@ -3632,11 +3729,17 @@ function renderGuBox() {
   bindGuBox();
 }
 function bindGuBox() {
+  const q = $('#guQ');
+  if (q) {
+    q.addEventListener('input', () => { sheetCtx.guQ = q.value; const r = $('#guRes'); if (r) r.innerHTML = guAddResults(q.value); });
+    q.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); q.blur(); } });
+  }
+  ['guMn', 'guMp', 'guMk'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('input', () => { sheetCtx.guMan = { n: $('#guMn').value, p: $('#guMp').value, kcal: $('#guMk').value }; }); });
   const inp = $('#guIn');
   if (!inp) return;
   inp.addEventListener('input', () => {
     const c = sheetCtx, it = c.item, k = c.guEdit;
-    const d = DISHES.find(x => x.id === it.id);
+    const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
     const g = d.gu.find(x => x[0] === k);
     const x = Number(inp.value), v = Number(c.val) || 1;
     if (!g || !(x > 0)) return;
@@ -3767,6 +3870,7 @@ async function loadNutri() {
 function nutriOfItems(items, factor = 1) {
   const out = NUTRI.map(() => 0);
   for (const [code, g] of items) {
+    if (pseudoFood(code)) continue; // 足した具のうち市販品・手で入れた具は、ビタミンなどがわからないので数えない
     const v = nutriByCode.get(code);
     NUTRI.forEach(([k], i) => {
       if (out[i] == null) return;
@@ -4247,9 +4351,18 @@ document.addEventListener('click', ev => {
   if (ds.pick) { openAmount(ds.pick); return; }
   if (ds.hist) { addFromHistory(Number(ds.hist)); return; }
   if (ds.mlrec) { addFromMl(ds.mlrec); return; }
+  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guadd != null) { // ほかの具を足す：開く・閉じる・手で入れる
+    sheetCtx.guAdd = ds.guadd === '0' ? null : ds.guadd === 'manual' ? 'manual' : 'search';
+    if (sheetCtx.guAdd === 'manual' && !sheetCtx.guMan) sheetCtx.guMan = { n: sheetCtx.guQ || '' };
+    renderGuBox();
+    const f = $(sheetCtx.guAdd === 'manual' ? '#guMp' : '#guQ'); if (f) f.focus();
+    return;
+  }
+  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guxpick) { guAddPick(ds.guxpick); return; }
+  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guman) { guAddManual(); return; }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && (ds.gu || ds.dashi || ds.gued || ds.gug || ds.gupc || ds.gulv)) { // 具を選べる料理
     const it = sheetCtx.item;
-    const d = DISHES.find(x => x.id === it.id);
+    const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
     const v = Number(sheetCtx.val) || 1;
     if (ds.gu) {
       const on = it.sel.includes(ds.gu);
