@@ -1786,23 +1786,31 @@ function medakaStage(ratio) {
 }
 
 function ringSvg(ratio, st) {
-  // 水位で見せる：丸い水槽にたんぱく質の量だけ水がたまる。届くと満水（金の縁）
+  // 水位で見せる：水槽にたんぱく質の量だけ水がたまる（縦がまっすぐなので、水の高さ＝達成率）。届くと満水（金の縁）
   const v = Math.max(0, Math.min(1, ratio));
-  const y = v >= 1 ? -8 : 124 - 116 * v;
+  const BOT = 117, TOP = 17; // 水の底（砂利の上）と満水の高さ
+  const y = v >= 1 ? TOP - 2 : BOT - (BOT - TOP) * v;
   const wave = (c) => `<path d="M0 6 Q16.5 0 33 6 T66 6 T99 6 T132 6 T165 6 T198 6 T231 6 T264 6 V140 H0Z" fill="${c}"/>`;
   // たんぱく質がたまるほど、水の中のめだかが増える（届くと4匹）
-  const spots = [[0.3, 74, 93, 30], [0.45, 22, 99, 26], [0.6, 48, 106, 22], [1, 86, 104, 20]];
+  const spots = [[0.3, 72, 86, 30], [0.45, 24, 90, 26], [0.6, 50, 95, 22], [1, 90, 93, 20]];
   const fish = spots.filter(s => v >= s[0]).map((s, i) =>
     `<image class="fishy" style="animation-delay:-${i * 0.9}s" href="characters/medaka-m${st || stageOf(ratio)}.png" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${(s[3] * (st === 5 ? 1.16 : 0.8)).toFixed(1)}"/>`).join('');
+  const edge = ratio >= 1 ? 'var(--gold)' : 'var(--primary)';
+  const stones = [[13, 4], [22, 3], [31, 4], [41, 3], [51, 4], [61, 3], [71, 4], [81, 3], [91, 4], [101, 3], [110, 4], [119, 3]]
+    .map(([x, r], i) => `<circle cx="${x}" cy="${i % 2 ? 121 : 120}" r="${r}"/>`).join('');
   return `<svg viewBox="0 0 132 132" aria-hidden="true">
-    <defs><clipPath id="pnClip"><circle cx="66" cy="66" r="59"/></clipPath></defs>
-    <circle cx="66" cy="66" r="59" fill="var(--track)" opacity=".45"/>
+    <defs><clipPath id="pnClip"><rect x="8" y="12" width="116" height="114"/></clipPath></defs>
+    <rect x="8" y="12" width="116" height="114" fill="var(--track)" opacity=".45"/>
     <g clip-path="url(#pnClip)">
       <g transform="translate(0,${(y - 3).toFixed(1)})"><g class="wv2">${wave('var(--w2)')}</g></g>
       <g transform="translate(0,${y.toFixed(1)})"><g class="wv">${wave('var(--w1)')}</g></g>
+      <path d="M18 124 q5 -22 0 -42 M25 124 q-6 -16 2 -32 M112 124 q-4 -14 1 -26" stroke="#4c9a6a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
       ${fish}
+      <g fill="#c9b79c">${stones}</g><rect x="8" y="121" width="116" height="6" fill="#c9b79c"/>
     </g>
-    <circle cx="66" cy="66" r="62" fill="none" stroke="${ratio >= 1 ? 'var(--gold)' : 'var(--primary)'}" stroke-width="5"/>
+    <line x1="116" y1="${(BOT - (BOT - TOP) / 2).toFixed(1)}" x2="124" y2="${(BOT - (BOT - TOP) / 2).toFixed(1)}" stroke="${edge}" stroke-width="2" opacity=".7"/>
+    <rect x="8" y="12" width="116" height="114" fill="none" stroke="${edge}" stroke-width="4"/>
+    <rect x="3" y="5" width="126" height="8" rx="3" fill="${edge}"/>
   </svg>`;
 }
 
@@ -2188,7 +2196,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.77</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.78</p>
   </div>`;
 }
 
