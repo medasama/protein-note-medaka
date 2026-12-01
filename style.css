@@ -477,7 +477,14 @@ details.fold[open] summary{margin-bottom:6px}
 .nrow-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:.88rem}
 .nrow-top b{white-space:nowrap}
 .nbar{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:3px 0 2px}
-.nbar span{display:block;height:100%;background:var(--primary);border-radius:3px}
+.nbar{display:flex}
+.nbar span{display:block;height:100%;background:var(--primary);border-radius:0}
+.nbar span.supp{background:repeating-linear-gradient(135deg,var(--primary) 0 3px,var(--bar-soft,#9fd6e4) 3px 6px)}
+.nrow-supp{margin-left:4px}
+.nlegend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.nlegend span{display:flex;align-items:center;gap:5px}
+.nlegend i{display:inline-block;width:18px;height:8px;border-radius:2px;background:var(--primary)}
+.nlegend i.supp{background:repeating-linear-gradient(135deg,var(--primary) 0 3px,var(--bar-soft,#9fd6e4) 3px 6px)}
 
 /* v1.4.42 市販品の登録の手助け */
 .paste-help{margin:-4px 0 12px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--card-soft)}

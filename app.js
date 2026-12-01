@@ -2292,7 +2292,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.85</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.86</p>
   </div>`;
 }
 
@@ -4062,7 +4062,10 @@ function nutriRow(i, val, unk, p, mode, suppVal, estN) {
   const over = (ref && ref.t === 'dgMax' && val >= ref.v) || overUL;
   return `<button class="nrow" data-nbd="${i}" data-nbm="${mode || 'day'}">
     <div class="nrow-top"><span>${name} <span class="nrow-go">›</span></span><b${overUL ? ' style="color:var(--accent)"' : ''}>${nfmt(val, d)}${unit}</b></div>
-    ${ref ? `<div class="nbar"><span style="width:${pct}%;${over ? 'background:var(--accent)' : ''}"></span></div>` : ''}
+    ${ref ? (() => { // 食事でとった分（塗り）とサプリでとった分（しま模様）を分けて見せる
+      const sp = suppVal > 0 && val > 0 ? pct * Math.min(1, suppVal / val) : 0;
+      return `<div class="nbar">${over ? `<span style="width:${pct}%;background:var(--accent)"></span>` : `<span style="width:${pct - sp}%"></span>${sp ? `<span class="supp" style="width:${sp}%"></span>` : ''}`}</div>`;
+    })() : ''}
     <div class="tiny muted">${esc(nutriRefText(ref, unit, d))}</div>
   </button>`;
 }
@@ -4189,8 +4192,9 @@ function openNutriSheet(mode) {
     .filter(e => entryNutri(e).some(v => v == null)).map(e => dispName(e.name).name))];
   const unkLine = unkNames.length ? `<div class="tiny muted" style="margin-top:4px">値がわからない栄養素がある食べ物：${esc(unkNames.slice(0, 3).join('、'))}${unkNames.length > 3 ? `ほか${unkNames.length - 3}品` : ''}（その栄養素の合計には入っていません）</div>` : '';
   const rows = kind => NUTRI.map((x, i) => x[4] === kind ? nutriRow(i, s.total[i], s.unknown[i], p, mode === 'week' ? 'week' : 'day', s.supp[i], s.est[i]) : '').join('');
+  const legend = s.supp.some(x => x > 0) ? '<div class="nlegend"><span><i class="food"></i>食事</span><span><i class="supp"></i>サプリ</span></div>' : '';
   openSheet(esc(title), `
-    <div class="small muted">${esc(sub)}。食事摂取基準（2025年版）の値と並べています</div>${unkLine}
+    <div class="small muted">${esc(sub)}。食事摂取基準（2025年版）の値と並べています</div>${unkLine}${legend}
     <div class="gu-head">ミネラル・食物繊維</div><div class="ngrid">${rows('main')}</div>
     <div class="gu-head">ビタミン</div><div class="ngrid">${rows('vit')}</div>
     <div class="note">食品成分表の値から計算した目安です。ゆでる・煮るなどで減る分（水に溶けるビタミンなど）は計算に入っていないので、実際より多めに出ます。数字と棒の色が変わっているのは、とりすぎの目安（耐容上限量）を超えているものです。栄養素をタップすると、どの食べ物から何をとったかが見られます。</div>
