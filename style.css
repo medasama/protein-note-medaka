@@ -405,12 +405,12 @@ details.fold[open] summary{margin-bottom:6px}
 .mhead .linkbtn{margin-left:10px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;background:var(--seg-bg);border-radius:10px;padding:8px 12px;margin-bottom:2px}
 .mhead b{font-size:1.02rem}
-.mrow{display:flex;align-items:stretch;gap:6px;margin:5px 0}
+.mrow{display:flex;align-items:center;gap:8px;margin:5px 0}
 .mrow .food{flex:1;min-width:0}
 /* 右側（たんぱく質の数字＋＋）全体が「そのまま記録」のボタン。左の名前は量を変える画面へ */
-.madd{flex:none;min-width:96px;min-height:48px;padding:6px 10px;border-radius:14px;border:none;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
-.madd-p{font-weight:700;font-size:.95rem;white-space:nowrap}
-.madd-plus{font-size:1.35rem;font-weight:700;line-height:1}
+.madd{flex:none;min-width:84px;height:42px;padding:0 10px 0 12px;border-radius:21px;border:none;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer}
+.madd-p{font-weight:700;font-size:.9rem;white-space:nowrap}
+.madd-plus{font-size:1.15rem;font-weight:700;line-height:1}
 .madd.done{background:var(--chip-bg);color:var(--primary)}
 .mfoot{position:sticky;bottom:0;z-index:2;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 6px;margin-top:8px;border-top:1px solid var(--line)}
 .mfoot .btn.block{flex:1}
@@ -538,3 +538,6 @@ html.not-today{--muted2:#74574f}
 .bar .mark span{font-size:.8rem}
 .meal-card .meal-head h2{font-size:1.15rem}
 .meal-total{font-size:1.05rem}
+
+/* 夜（深海）は明るい水色のボタンなので、文字は濃い色に */
+@media (prefers-color-scheme:dark){.madd{color:#0a1826}}
