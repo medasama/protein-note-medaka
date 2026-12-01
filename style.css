@@ -582,3 +582,5 @@ html.not-today{--muted2:#74574f}
 @media (prefers-color-scheme:dark){.gu-res-plus{color:#0a1826}}
 
 .nbd-bar span.supp{background:repeating-linear-gradient(135deg,var(--primary) 0 3px,var(--bar-soft,#9fd6e4) 3px 6px)}
+
+.gu-fixed{margin:0 2px 8px;line-height:1.5}
