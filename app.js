@@ -1529,7 +1529,7 @@ const ALIASES = {
   'しょくぱん': ['食パン'], 'ちーず': ['チーズ'], '珈琲': ['コーヒー'], 'こーひー': ['コーヒー'],
 };
 
-const MEALS = [['b', '朝食'], ['l', '昼食'], ['d', '夕食'], ['s', '間食']];
+const MEALS = [['b', '朝食'], ['l', '昼食'], ['d', '夕食'], ['s', '間食'], ['w', '飲み物']]; // w：飲み物（v1.4.94）。コーヒー・お茶・お酒など1日を通して飲むもの
 const STORE_KEY = 'protein-note-v1';
 
 /* ---------- 状態 ---------- */
@@ -2371,7 +2371,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.93</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.94</p>
   </div>`;
 }
 
@@ -2534,8 +2534,28 @@ function multiCands(term) {
     ...dLow.map(d => ({ k: 'dish', id: d.id })),
     ...res.slice(5, 40).map(f => ({ k: 'food', id: f.code, q: term })),
   ];
-  cache[term] = { list: out, widened: widened ? terms : null };
+  // 飲み物の欄から探したとき：飲み物の候補を先に（ほかの候補も後ろに残す）
+  const list = multiCtx && multiCtx.meal === 'w' ? out.filter(isDrinkCand).concat(out.filter(c => !isDrinkCand(c))) : out;
+  cache[term] = { list, widened: widened ? terms : null };
   return cache[term];
+}
+/* 飲み物の候補か（飲み物の欄から探したとき、先に並べるため） */
+const DRINK_NAME_RE = /茶|ティー|コーヒー|珈琲|カフェ|ラテ|ココア|ジュース|ドリンク|牛乳|ミルク(?!チョコ)|豆乳|ヨーグルト.*飲|飲むヨーグルト|飲料|酒|ビール|ワイン|サワー|ハイボール|チューハイ|焼酎|ウイスキー|梅酒|カクテル|スムージー|シェイク|ソーダ|サイダー|コーラ|水/;
+const NOT_DRINK_NAME_RE = /スープ|シチュー|グラタン|ポタージュ|がけ|オートミール|フレーク|ごはん|鍋|煮|焼|炒|丼|カレー|茶漬|茶碗|茶巾|酒蒸し|酒かす|酒粕|ゼリー|チョコ|アイス|ケーキ|プリン|パン|水煮|水ようかん|ようかん|まんじゅう|団子|だんご/;
+function isDrinkCand(c) {
+  if (c.k === 'food') {
+    const f = foodByCode.get(c.id);
+    return !!f && (isDrink(f) || (f.code.startsWith('16') && !/粉|茶 茶$|茶葉|調味/.test(f.main || '')));
+  }
+  if (c.k === 'dish') {
+    const d = DISHES.find(x => x.id === c.id);
+    if (!d) return false;
+    if (d.ml != null || /^(tea|beer)-/.test(d.id) || d.src === 'herb') return true;
+    if (['choco', 'pbar', 'supp', 'yogurt'].includes(d.src) || /お菓子|シリアル|冷凍/.test(d.cat || '')) return false;
+    return DRINK_NAME_RE.test(d.name) && !NOT_DRINK_NAME_RE.test(d.name);
+  }
+  const it = c.k === 'gen' ? GENERIC_ITEMS.find(x => x.id === c.id) : state.myList.find(x => x.id === c.id);
+  return !!it && DRINK_NAME_RE.test(it.name) && !NOT_DRINK_NAME_RE.test(it.name);
 }
 /* 候補をそのまま記録するときのデータ（量は前回の入れ方・1個の目安など） */
 function multiEntry(cand, remember) {
