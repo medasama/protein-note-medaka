@@ -2371,7 +2371,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.92</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.93</p>
   </div>`;
 }
 
@@ -2704,6 +2704,7 @@ function multiPick(key) {
 }
 /* ✕・背景・Esc：まとめて入力の途中で量の画面を開いていたら候補へ戻る */
 function closeOrBack() {
+  if (backToBreakdown()) return; // 内訳から開いた記録の編集 → 内訳へ戻る
   if (nutriCtx && nutriCtx.foodBack) { const { i, mode } = nutriCtx.foodBack; nutriCtx.foodBack = null; if (!nutriCtx.back && nutriCtx.mode == null) nutriCtx = null; openNutriBreakdown(i, mode); return; } // 食べ物 → 内訳へ戻る
   if (nutriCtx && nutriCtx.back) { const m = nutriCtx.mode; nutriCtx = null; openNutriSheet(m); return; } // 内訳 → 栄養素の詳細へ戻る
   if (nutriCtx) nutriCtx = null;
@@ -3175,8 +3176,19 @@ function itemEntryData(it, v, meal, mlId) {
     ...(it.sel ? { gu: it.sel.slice(), ga: Object.assign({}, it.ga), ...(it.dashi ? { dashi: it.dashi } : {}), ...(it.gx ? { gx: it.gx.map(g => g.slice()) } : {}) } : {}),
   };
 }
+/* 内訳から記録の編集を開いていたら、内訳へ戻る（数字は直したあとの値で出し直す） */
+function backToBreakdown() {
+  if (!(nutriCtx && nutriCtx.editBack)) return false;
+  const { i, mode } = nutriCtx.editBack;
+  nutriCtx.editBack = null;
+  if (!nutriCtx.back && nutriCtx.mode == null) nutriCtx = null;
+  render();
+  openNutriBreakdown(i, mode);
+  return true;
+}
 /* 記録したあと：まとめて入力の途中なら候補の画面へ戻る */
 function afterSave(data) {
+  if (backToBreakdown()) return;
   if (multiCtx && multiCtx.returnTo && !(sheetCtx && sheetCtx.editing)) {
     if (data) {
       const key = multiCtx.pending, term = key ? multiCtx.list[Number(key.split(':')[0])] : null;
@@ -4195,10 +4207,10 @@ function openNutriBreakdown(i, mode) {
   const sub = mode === 'week' ? `直近7日（記録のある${days.length}日）の合計です。多い順` : `${dateLabel(viewDate)}の記録です。多い順`;
   openSheet(esc(`${name}の内訳`), `
     <div class="small muted">${esc(sub)}</div>${legend}
-    ${list.length ? `<div class="nbd-list">${list.map(r => `<button class="nbd-row" data-nfood="${esc(String(r.key))}">
+    ${list.length ? `<div class="nbd-list">${list.map(r => `<button class="nbd-row" ${mode === 'week' ? `data-nfood="${esc(String(r.key))}"` : `data-nedit="${esc(String(r.es[0].id))}"`}>
         <div class="nbd-name"><div>${esc(r.name)}</div><div class="tiny muted">${esc([r.meal, r.amt, mode === 'week' && r.n > 1 ? r.n + '回' : ''].filter(Boolean).join('・'))}</div></div>
         <div class="nbd-v"><b>${nfmt(r.v, dg)}${unit}</b><div class="nbd-bar"><span class="${r.supp ? 'supp' : ''}" style="width:${Math.max(3, (r.v / list[0].v) * 100)}%"></span></div><div class="tiny muted">${total > 0 ? Math.round(r.v / total * 100) : 0}%</div></div>
-      </button>`).join('')}</div><div class="tiny muted" style="margin-top:6px">食べ物をタップすると、その食べ物の栄養素がすべて見られます</div>` : `<div class="empty small">${esc(name)}をとった記録はありません</div>`}
+      </button>`).join('')}</div><div class="tiny muted" style="margin-top:6px">${mode === 'week' ? '食べ物をタップすると、その食べ物の栄養素がすべて見られます' : '食べ物をタップすると、その記録の編集画面が開きます（✕で内訳に戻ります）'}</div>` : `<div class="empty small">${esc(name)}をとった記録はありません</div>`}
     ${nutriRichHtml(i)}
     ${unknown.size ? `<div class="tiny muted" style="margin-top:6px">値がわからない（合計に入っていない）：${esc([...unknown.entries()].map(([n, c]) => c > 1 ? `${n}（${c}回）` : n).join('、'))}</div>` : ''}
   `, null, { tall: true });
@@ -4484,6 +4496,12 @@ document.addEventListener('click', ev => {
   if (ds.genpick) { const g = GENERIC_ITEMS.find(x => x.id === ds.genpick); if (g) openItemAmount(g, null, (state.recent['gen:' + g.id] || {}).v || g.defVal); return; }
   if (ds.nutri) { openNutriSheet(ds.nutri); return; }
   if (ds.nfood != null) { openNutriFood(ds.nfood); return; }
+  if (ds.nedit != null) { // 内訳の食べ物 → その記録の編集画面。閉じる・修正・削除のあとは内訳へ戻る
+    if (!nbdCtx) return;
+    nutriCtx = nutriCtx || { mode: null };
+    nutriCtx.editBack = { i: nbdCtx.i, mode: nbdCtx.mode };
+    openEdit(ds.nedit); return;
+  }
   if (ds.nbd != null) { const fromSheet = !!b.closest('#sheet'); if (!fromSheet) nutriCtx = null; openNutriBreakdown(Number(ds.nbd), ds.nbm); if (fromSheet) nutriCtx.back = true; return; }
   if (ds.web) { // 先に市販品の登録画面（名前＝探した言葉）を開いてから Google を開く。戻るとすぐ「貼り付け」できる
     const fromAdd = sheetCtx && sheetCtx.meal && !sheetCtx.code && !sheetCtx.editing && !sheetCtx.reg && !sheetCtx.mlSave ? sheetCtx.meal : null;
@@ -4585,7 +4603,7 @@ document.addEventListener('click', ev => {
     }
     case 'delEntry':
       if (sheetCtx && sheetCtx.editing && confirm('この記録を削除しますか？')) {
-        removeEntry(viewDate, sheetCtx.editing.id); closeSheet(); render();
+        removeEntry(viewDate, sheetCtx.editing.id); if (backToBreakdown()) break; closeSheet(); render();
       }
       break;
     case 'wSave': saveWeight(); break;
