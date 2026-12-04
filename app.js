@@ -2371,7 +2371,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.94</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.95</p>
   </div>`;
 }
 
@@ -2464,6 +2464,8 @@ function openMultiInput() {
     $('#mInputs', sh).addEventListener('input', ev => {
       const inp = ev.target, box = $('#mInputs', sh);
       if (inp.classList.contains('mterm') && inp === box.lastElementChild && inp.value.trim()) addMultiRow(false);
+      // 入力中の言葉に合うものを、下の一覧（マイリスト・履歴・よく使う）の上に出す
+      if (inp.classList.contains('mterm')) renderResults();
     });
     renderResults();
   }, { tall: true });
@@ -2880,26 +2882,65 @@ function entryAmountLabel(e) {
   return m ? `${fmt(e.qty)}${m[1]}` : Number(e.qty) === 1 && /^1/.test(u) ? u : `${fmt(e.qty)} × ${u}`;
 }
 
+/* 追加画面で入力中の言葉（下の マイリスト・履歴・よく使う で、合うものを上に出すのに使う） */
+function typingTerms() {
+  if (!sheetCtx || sheetCtx.multi !== 'input') return [];
+  return Array.from(document.querySelectorAll('.mterm')).map(x => x.value.trim()).filter(Boolean);
+}
+/* 言葉に合うか。名前に含む（ひらがな・カタカナ・全角半角の違いは無視）か、成分表の食品なら成分表検索（「卵」→鶏卵 など）で当たるか */
+const typingCodeCache = {};
+function typingMatcher(terms) {
+  if (!terms.length) return null;
+  const nts = terms.map(norm).filter(Boolean);
+  const codes = new Set();
+  if (foodsReady) for (const t of terms) {
+    if (!typingCodeCache[t]) typingCodeCache[t] = new Set(searchFoods(t).map(f => f.code));
+    typingCodeCache[t].forEach(c => codes.add(c));
+  }
+  return (text, code) => {
+    if (code && codes.has(code)) return true;
+    const n = norm(text || '');
+    return nts.some(t => n.includes(t));
+  };
+}
+/* 合うものを前に（それぞれの並び順はそのまま） */
+function liftTyping(list, match, textOf, codeOf) {
+  if (!match) return { hits: [], rest: list };
+  const hits = [], rest = [];
+  for (const x of list) (match(textOf(x), codeOf ? codeOf(x) : null) ? hits : rest).push(x);
+  return { hits, rest };
+}
+function typingLabel(terms) {
+  return `<div class="list-label typing-hit">入力中の${terms.map(t => '「' + esc(t) + '」').join('')}に合うもの</div>`;
+}
+
 function renderResults() {
   const box = $('#results');
   if (!box) return;
   const mode = sheetCtx.mode;
+  const tTerms = typingTerms();
+  const tMatch = typingMatcher(tTerms);
   if (mode === 'ml') {
     const list = mlSorted();
+    const { hits, rest } = liftTyping(list, tMatch, it => it.name, it => it.code);
     box.innerHTML = (list.length
-      ? `<div class="list-label">タップで${mealLabel(sheetCtx.meal)}に記録（登録した量）。「量」で量を変えて記録</div>` + list.map(mlRow).join('')
+      ? (hits.length ? typingLabel(tTerms) + hits.map(mlRow).join('') : '') +
+        (rest.length ? `<div class="list-label">${hits.length ? 'そのほか' : `タップで${mealLabel(sheetCtx.meal)}に記録（登録した量）。「量」で量を変えて記録`}</div>` + rest.map(mlRow).join('') : '')
       : `<div class="empty">マイリストはまだ空です。<br>よく食べるものを入れておくと、ここからタップ1回で記録できます。<br><span class="small">食材は、記録するときの「☆ この量でマイリストへ」で入ります。</span></div>`) +
       `<div class="meal-actions"><button class="btn ghost small block" data-mlnew="1">＋ 市販品・メニューを登録</button></div>`;
     return;
   }
   if (mode === 'hist') {
-    const list = historyItems();
+    const { hits, rest } = liftTyping(historyItems(), tMatch, e => e.name, e => e.code);
+    const list = hits.concat(rest);
     sheetCtx.hist = list;
-    box.innerHTML = list.length
-      ? `<div class="list-label">タップするとすぐ${mealLabel(sheetCtx.meal)}に記録します（同じ量）</div>` +
-        list.map((e, i) => `<button class="food" data-hist="${i}">
+    const hRow = (e, i) => `<button class="food" data-hist="${i}">
           <span class="nm"><div>${esc(dispName(e.name).name)}</div><div class="sub">${esc(entryAmountLabel(e))}</div></span>
-          <span class="p">${fmt(e.protein)}g <span class="plus">＋</span></span></button>`).join('')
+          <span class="p">${fmt(e.protein)}g <span class="plus">＋</span></span></button>`;
+    box.innerHTML = list.length
+      ? (hits.length ? typingLabel(tTerms) + hits.map((e, i) => hRow(e, i)).join('') : '') +
+        (rest.length ? `<div class="list-label">${hits.length ? 'そのほか' : `タップするとすぐ${mealLabel(sheetCtx.meal)}に記録します（同じ量）`}</div>` +
+          rest.map((e, i) => hRow(e, hits.length + i)).join('') : '')
       : '<div class="empty">まだ記録がありません。「食材」から探してください。</div>';
     return;
   }
@@ -2910,18 +2951,29 @@ function renderResults() {
       .filter(([k]) => foodByCode.has(k))
       .sort((a, b) => b[1].t - a[1].t).slice(0, 8).map(([k]) => foodByCode.get(k));
     let html = '';
-    if (state.myList.length) {
-      const mls = mlSorted();
-      html += `<div class="list-label">マイリスト</div>` + mls.slice(0, 5).map(mlRow).join('') +
-        (mls.length > 5 ? `<div class="meal-actions"><button class="btn ghost small block" data-mode="ml">マイリストをすべて見る（${mls.length}件）</button></div>` : '');
-    }
-    if (recent.length) html += `<div class="list-label">最近使った食材</div>` + recent.map(f => foodRow(f)).join('');
-    html += `<div class="list-label">よく使う食材</div>` + GENERIC_ITEMS.filter(it => !it.need).map(genRow).join('') + STAPLES.map(s => {
+    const stapleRow = s => {
       const f = foodByCode.get(s.code);
       return f ? `<button class="food" data-pick="${f.code}">
         <span class="nm"><div>${esc(s.label)}</div><div class="sub">${esc(f.main)}</div></span>
         <span class="p">${fmt(f.p)}g<small>/100g</small></span></button>` : '';
-    }).join('');
+    };
+    // 入力中の言葉に合うもの（マイリスト全部・最近使った・よく使う から）を一番上にまとめる
+    const mlL = liftTyping(mlSorted(), tMatch, it => it.name, it => it.code);
+    const recL = liftTyping(recent, tMatch, f => f.main, f => f.code);
+    const genL = liftTyping(GENERIC_ITEMS.filter(it => !it.need), tMatch, it => it.name + ' ' + it.keys);
+    const stL = liftTyping(STAPLES.filter(s => foodByCode.has(s.code)), tMatch, s => s.label + ' ' + foodByCode.get(s.code).main, s => s.code);
+    const recHits = recL.hits.filter(f => !stL.hits.some(s => s.code === f.code));
+    if (mlL.hits.length + recHits.length + genL.hits.length + stL.hits.length) {
+      html += typingLabel(tTerms) + mlL.hits.map(mlRow).join('') + recHits.map(f => foodRow(f)).join('') +
+        genL.hits.map(genRow).join('') + stL.hits.map(stapleRow).join('');
+    }
+    if (mlL.rest.length) {
+      const mls = mlL.rest;
+      html += `<div class="list-label">マイリスト</div>` + mls.slice(0, 5).map(mlRow).join('') +
+        (mls.length > 5 ? `<div class="meal-actions"><button class="btn ghost small block" data-mode="ml">マイリストをすべて見る（${state.myList.length}件）</button></div>` : '');
+    }
+    if (recL.rest.length) html += `<div class="list-label">最近使った食材</div>` + recL.rest.map(f => foodRow(f)).join('');
+    html += `<div class="list-label">よく使う食材</div>` + genL.rest.map(genRow).join('') + stL.rest.map(stapleRow).join('');
     box.innerHTML = html;
     return;
   }
