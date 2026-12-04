@@ -1216,6 +1216,10 @@ SASHIMI.forEach(([fish, keys, name, code, w, unit, n], i) => {
     chips: unit === '1人前' ? [0.5, 1, 1.5, 2] : [3, 4, 5, 6, 8, 10],
     keys: `${keys} 刺身 さしみ お刺身 生`, items: [[code, w, name.replace(/の刺身.*/, '')], ['17007', unit === '1人前' ? 5 : unit === '1尾' ? 0.5 : 1, 'しょうゆ']] });
 });
+// かつおのたたき：成分表に「たたき」は無いので、表面を焼くだけの身は「かつお（春獲り）生」で計算。ぽん酢と薬味（玉ねぎ・ねぎ・にんにく・しょうが）は1切れあたりの目安
+DISHES.push({ id: 'katsuo-tataki', name: 'かつおのたたき', unit: '1切れ', fish: 'かつお', ord: 0.6, sashimi: true, defVal: 5, chips: [3, 4, 5, 6, 8, 10],
+  keys: 'かつお 鰹 カツオ たたき タタキ かつおのたたき カツオのたたき 鰹のたたき かつおたたき カツオタタキ 土佐造り',
+  items: [['10086', 20, 'かつお'], ['17110', 3, 'ぽん酢'], ['06153', 4, '玉ねぎ'], ['06227', 1, 'ねぎ'], ['06223', 0.3, 'にんにく'], ['06103', 0.3, 'しょうが']] });
 const FISH_KEYS = {};
 const FISH_RAW = {};
 for (const [code, fish, keys] of FISH_DISHES) { FISH_KEYS[fish] = keys.split(' ').map(norm); FISH_RAW[fish] = code; }
@@ -2371,7 +2375,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.95</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.96</p>
   </div>`;
 }
 
