@@ -2607,8 +2607,7 @@ function renderSettings() {
       <div class="field"><label for="activity">ふだんの活動量</label>
         <select id="activity" name="activity">
           ${ACTIVITY.map(([k, l, d]) => `<option value="${k}" ${(p.activity || 'mid') === k ? 'selected' : ''}>${l}（${d}）</option>`).join('')}
-        </select>
-        <div class="hint">カロリーの目安を出すときに使います（75歳以上と子どもは「高い」の値がないため「ふつう」で計算）</div></div>
+        </select></div>
       <button class="btn block" type="submit">保存</button>
     </form>
   </details>
@@ -2706,7 +2705,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.12</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.13</p>
   </div>`;
 }
 
