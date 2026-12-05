@@ -2573,14 +2573,20 @@ function saveWeight() {
   render();
 }
 
+const setFold = {}; // 設定画面の「あなたの情報」などを開いているか
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.sfold) setFold[d.dataset.sfold] = d.open; }, true);
 function renderSettings() {
   const el = $('#tab-settings');
   photoCount().then(n => { const x = $('#photoCountLabel'); if (x) x.textContent = `保存中の写真：${n}枚`; });
   const p = state.profile || {};
   const t = computeTargets(state.profile);
+  const fo = k => (setFold[k] || (k === 'prof' && !(p.age && p.sex))) ? 'open' : ''; // 畳んだ・開いたは画面を描き直しても保つ
+  const profSum = p.age && p.sex ? `${p.age}歳・${p.sex === 'm' ? '男性' : '女性'}${p.weight ? '・' + fmt(p.weight) + 'kg' : ''}` : '未入力';
   el.innerHTML = `
-  <div class="card">
-    <h2>あなたの情報</h2>
+  ${zukanEntryHtml()}
+
+  <details class="card sfold" data-sfold="prof" ${fo('prof')}>
+    <summary><h2>あなたの情報</h2><span class="sf-sum">${esc(profSum)}</span></summary>
     <form id="profileForm">
       <div class="field"><label for="age">年齢（歳）</label>
         <div style="display:flex;align-items:center;gap:8px"><input id="age" name="age" type="number" inputmode="numeric" min="1" max="120" value="${esc(p.age || '')}" placeholder="例：45" required><b style="flex:none">歳</b></div></div>
@@ -2606,10 +2612,10 @@ function renderSettings() {
         <div class="hint">カロリーの目安を出すときに使います（75歳以上と子どもは「高い」の値がないため「ふつう」で計算）</div></div>
       <button class="btn block" type="submit">保存</button>
     </form>
-  </div>
+  </details>
 
-  ${t && !t.unsupported ? `<div class="card">
-    <h2>あなたの目安</h2>
+  ${t && !t.unsupported ? `<details class="card sfold" data-sfold="target" ${fo('target')}>
+    <summary><h2>あなたの目安</h2><span class="sf-sum">推奨量 ${t.rda}g/日</span></summary>
     <div class="target-row main"><span>推奨量</span><b>${t.rda}g/日</b></div>
     <div class="target-row"><span>推定平均必要量</span><b>${t.ear}g/日</b></div>
     ${t.weightRef ? `<div class="target-row"><span>体重からの参考値${t.weightRefStd ? '（標準体重' + fmt(t.stdWeight) + 'kg）' : ''}</span><b>${t.weightRef}g/日</b></div>` : ''}
@@ -2626,17 +2632,15 @@ function renderSettings() {
       ${t.bmiGoal ? `<b>BMI</b>：体重(kg)÷身長(m)÷身長(m)。食事摂取基準は、カロリーのとりすぎ・不足を、食べた量ではなく体重の変化とBMIで見るように、としています。目標とする範囲は年代ごとの値です。${t.age >= 65 ? '高齢の方は、やせや栄養不足のほうにも注意が必要とされています。' : ''}${t.bmi ? '' : '身長と体重を入れると表示します。'}<br>` : ''}
       <b>カロリーの目安</b>：食事摂取基準の「推定エネルギー必要量」（年齢・性別・活動量ごとの平均的な値）です。体格の違いは入っていないので、一人ひとりには誤差があります。足りているかどうかは、体重が増えたり減ったりしていないかで見てください。
     </p>
-  </div>` : ''}
+  </details>` : ''}
 
-  <div class="card">
-    <h2>マイリスト</h2>
+  <details class="card sfold" data-sfold="ml" ${fo('ml')}>
+    <summary><h2>マイリスト</h2><span class="sf-sum">${state.myList.length ? state.myList.length + '件' : 'まだありません'}</span></summary>
     <p class="small muted" style="margin-top:0">よく食べるものを入れておくと、追加画面からタップ1回で記録できます。料理（鍋なら具や味も）・食材は「メニューを登録」から探すか、記録するときの「☆ マイリストへ」で。市販品はパッケージの表示から登録します。</p>
     ${state.myList.length ? mlSorted().map(it => `<button class="entry" data-mledit="${it.id}">
       <span class="nm"><div>${esc(it.name)}</div><div class="tiny muted">${esc(mlAmountLabel(it))}・${ML_KIND_LABEL[it.kind]}</div></span><span class="pg">${foodsReady || it.kind === 'prod' || it.kind === 'menu' ? fmt(mlProteinShown(it)) + 'g' : ''}</span></button>`).join('') : '<div class="empty small">まだありません</div>'}
     <div class="meal-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="mlRegMenu">＋ メニューを登録</button><button class="btn ghost small" data-mlnew="1">＋ 市販品を登録</button></div>
-  </div>
-
-  ${zukanEntryHtml()}
+  </details>
 
   <div class="card" id="dispCard">
     <h2>表示</h2>
@@ -2702,7 +2706,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.10</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.11</p>
   </div>`;
 }
 
