@@ -2612,26 +2612,34 @@ function renderSettings() {
     </form>
   </details>
 
-  ${t && !t.unsupported ? `<details class="card sfold" data-sfold="target" ${fo('target')}>
+  ${t && !t.unsupported ? (() => {
+    const [gLo, gHi] = String(t.goalPct || '13〜20').split('〜').map(Number);
+    const gG = [Math.round(t.eer * gLo / 100 / 4), Math.round(t.eer * gHi / 100 / 4)];
+    const bmiJ = t.bmi && t.bmiGoal ? (t.bmi < t.bmiGoal[0] ? ['low', '範囲より低め'] : t.bmi > t.bmiGoal[1] ? ['high', '範囲より高め'] : ['ok', '範囲内']) : null;
+    const row = (label, val, note, cls = '') => `<div class="tg-row ${cls}"><div class="tg-l">${label}${note ? `<small>${note}</small>` : ''}</div><b>${val}</b></div>`;
+    return `<details class="card sfold" data-sfold="target" ${fo('target')}>
     <summary><h2>あなたの目安</h2><span class="sf-sum">推奨量 ${t.rda}g/日</span></summary>
-    <div class="target-row main"><span>推奨量</span><b>${t.rda}g/日</b></div>
-    <div class="target-row"><span>推定平均必要量</span><b>${t.ear}g/日</b></div>
-    ${t.weightRef ? `<div class="target-row"><span>体重からの参考値${t.weightRefStd ? '（標準体重' + fmt(t.stdWeight) + 'kg）' : ''}</span><b>${t.weightRef}g/日</b></div>` : ''}
-    ${t.frail ? `<div class="target-row frail"><span>＋高齢者の目安（フレイル予防・1.2g/kg${t.frailStd ? '・標準体重' + fmt(t.frailBase) + 'kg' : ''}）</span><b>${t.frail}g/日</b></div>` : ''}
-    <div class="target-row"><span>目標量（参考）</span><b>${t.goalPct}%エネルギー</b></div>
-    ${t.bmiGoal && t.bmi ? `<div class="target-row"><span>BMI<span class="tiny muted">（目標とする範囲 ${fmt(t.bmiGoal[0])}〜${fmt(t.bmiGoal[1])}）</span></span><b>${fmt(t.bmi)}</b></div>` : ''}
-    <div class="target-row"><span>カロリーの目安<span class="tiny muted">（活動量「${ACTIVITY.find(a => a[0] === t.eerAct)[1]}」）</span></span><b>約${t.eer.toLocaleString()}kcal/日</b></div>
-    <div class="hint" style="margin-top:8px">65歳以上は、推奨量に加えて「高齢者の目安（1.2g/kg）」も表示します。身長も入れると、太り気味のときは標準体重で計算します</div>
-    <p class="small muted" style="margin-bottom:0">
-      <b>推奨量</b>：ほとんどの人（97〜98%）が不足しない量。${t.bracket}・${t.sexLabel}の表の値${t.addRda ? `に${t.addLabel}の付加量 +${t.addRda}g を加えた値` : ''}です。<br>
-      <b>推定平均必要量</b>：半数の人が必要量を満たす量。<br>
-      ${t.weightRef ? `<b>体重からの参考値</b>：成人の推奨量の計算式（0.73g/kg × 1.25）をあなたの体重に当てはめた値です。表の値は「参照体重」で計算されています。<br>` : ''}
-      ${t.frail ? `<b>高齢者の目安</b>：食事摂取基準では、高齢者は推奨量より多め（1.2g/kg体重/日以上）にとるとフレイル・サルコペニアを予防できる可能性がある、とされています（確定した基準値ではありません）。基本は推奨量で、余裕があればここまで、という目安です。${t.frailStd ? '太り気味（BMI25以上）のため、実際の体重ではなく身長から出した標準体重（BMI22）で計算しています。' : ''}腎臓の病気などで食事の指導を受けている方は、医師の指示を優先してください。<br>` : ''}
-      <b>目標量</b>：生活習慣病などの予防のため、1日のエネルギーのうちたんぱく質でとる割合です。上限の20%は、それを超えると高齢者では腎臓に良くない影響があるかもしれない、として決められています（はっきりした根拠はまだありません）。<br>
-      ${t.bmiGoal ? `<b>BMI</b>：体重(kg)÷身長(m)÷身長(m)。食事摂取基準は、カロリーのとりすぎ・不足を、食べた量ではなく体重の変化とBMIで見るように、としています。目標とする範囲は年代ごとの値です。${t.age >= 65 ? '高齢の方は、やせや栄養不足のほうにも注意が必要とされています。' : ''}${t.bmi ? '' : '身長と体重を入れると表示します。'}<br>` : ''}
-      <b>カロリーの目安</b>：食事摂取基準の「推定エネルギー必要量」（年齢・性別・活動量ごとの平均的な値）です。体格の違いは入っていないので、一人ひとりには誤差があります。足りているかどうかは、体重が増えたり減ったりしていないかで見てください。
-    </p>
-  </details>` : ''}
+    <div class="tg-sec">
+      <div class="tg-h">タンパク質（1日あたり）</div>
+      ${row('推奨量', `${t.rda}g`, 'この量をとれば、ほとんどの人（97〜98%）が足ります。毎日の目標はこれ', 'main')}
+      ${row('最低ライン<span class="tg-k">（推定平均必要量）</span>', `${t.ear}g`, '半分の人はこれで足りる量。これを下回る日が続かないように')}
+      ${t.weightRef ? row(`体重から計算した量${t.weightRefStd ? '<span class="tg-k">（標準体重' + fmt(t.stdWeight) + 'kgで）</span>' : ''}`, `${t.weightRef}g`, 'あなたの体重に、推奨量の計算式（体重1kgあたり約0.91g）を当てはめた量。上の推奨量は、年代の平均的な体重で計算した値です') : ''}
+      ${t.frail ? row(`高齢者の目安${t.frailStd ? '<span class="tg-k">（標準体重' + fmt(t.frailBase) + 'kgで）</span>' : ''}`, `${t.frail}g`, '体重1kgあたり1.2g。筋肉や体力の衰え（フレイル）の予防に、余裕があればここまで。腎臓の病気などで食事の指導を受けている方は、医師の指示を優先してください', 'frail') : ''}
+      ${row('生活習慣病予防の目安<span class="tg-k">（目標量）</span>', `約${gG[0]}〜${gG[1]}g`, `1日のカロリーのうち${gLo}〜${gHi}%をタンパク質でとる、という範囲を量にしたもの（下のカロリーの目安どおりに食べた場合）。考え方が違うので推奨量より多めに出ます。まずは推奨量を満たすのが先で、上限を超え続けないように`)}
+    </div>
+    <div class="tg-sec">
+      <div class="tg-h">体格（BMI）</div>
+      ${t.bmi ? row('あなたのBMI', `${fmt(t.bmi)}${bmiJ ? `<span class="tg-j ${bmiJ[0]}">${bmiJ[1]}</span>` : ''}`, t.bmiGoal ? `${t.age}歳の目標の範囲は ${fmt(t.bmiGoal[0])}〜${fmt(t.bmiGoal[1])}。BMI＝体重(kg)÷身長(m)÷身長(m)${t.age >= 65 ? '。高齢の方は、やせ過ぎにも注意が必要です' : ''}` : 'BMI＝体重(kg)÷身長(m)÷身長(m)') : `<div class="tg-none">身長と体重を入れると、BMIと目標の範囲を表示します</div>`}
+    </div>
+    <div class="tg-sec">
+      <div class="tg-h">カロリー（1日あたり）</div>
+      ${row(`カロリーの目安<span class="tg-k">（活動量「${ACTIVITY.find(a => a[0] === t.eerAct)[1]}」）</span>`, `約${t.eer.toLocaleString()}kcal`, '年齢・性別・活動量ごとの平均的な値で、体格の違いは入っていません。食べ過ぎ・不足は、体重が増えたり減ったりしていないか（BMIが範囲内か）で見てください')}
+    </div>
+    <details class="fold"><summary>この目安について</summary>
+      <p class="small muted" style="margin:4px 0 0">数字は「日本人の食事摂取基準（2025年版）」の${t.bracket}・${t.sexLabel}の値です${t.addRda ? `（${t.addLabel}の分 +${t.addRda}g を足しています）` : ''}。65歳以上は「高齢者の目安」も表示します。身長も入れると、太り気味（BMI25以上）のときは、実際の体重ではなく標準体重（BMI22になる体重）で計算します。目標量の上限の20%は、それを超えると高齢者では腎臓に良くない影響があるかもしれない、として決められた値です（はっきりした根拠はまだありません）。</p>
+    </details>
+  </details>`;
+  })() : ''}
 
   <details class="card sfold" data-sfold="ml" ${fo('ml')}>
     <summary><h2>マイリスト</h2><span class="sf-sum">${state.myList.length ? state.myList.length + '件' : 'まだありません'}</span></summary>
@@ -2705,7 +2713,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.13</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.14</p>
   </div>`;
 }
 
