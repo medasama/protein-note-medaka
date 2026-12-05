@@ -2599,8 +2599,7 @@ function renderSettings() {
         <div style="display:flex;align-items:center;gap:8px"><input id="height" name="height" type="number" inputmode="decimal" step="0.1" min="80" max="230" value="${esc(p.height || '')}" placeholder="例：155"><b style="flex:none">cm</b></div></div>
       <div class="field"><label for="weight">体重（kg・任意）</label>
         <div style="display:flex;align-items:center;gap:8px"><input id="weight" name="weight" type="number" inputmode="decimal" step="0.1" min="10" max="250" value="${esc(p.weight || '')}" placeholder="例：55"><b style="flex:none">kg</b></div>
-        <div id="weightWarn" class="hint" style="color:#c0392b;font-weight:700" hidden></div>
-        <div class="hint">65歳以上は、推奨量に加えて「高齢者の目安（1.2g/kg）」も表示します。身長も入れると、太り気味のときは標準体重で計算します</div></div>
+        <div id="weightWarn" class="hint" style="color:#c0392b;font-weight:700" hidden></div></div>
       <div class="field" id="statusField" ${p.sex === 'f' ? '' : 'hidden'}><label for="status">妊娠・授乳</label>
         <select id="status" name="status">
           ${Object.entries(ADD).map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${k === 'none' ? '該当しない' : v.label}</option>`).join('')}
@@ -2623,6 +2622,7 @@ function renderSettings() {
     <div class="target-row"><span>目標量（参考）</span><b>${t.goalPct}%エネルギー</b></div>
     ${t.bmiGoal && t.bmi ? `<div class="target-row"><span>BMI<span class="tiny muted">（目標とする範囲 ${fmt(t.bmiGoal[0])}〜${fmt(t.bmiGoal[1])}）</span></span><b>${fmt(t.bmi)}</b></div>` : ''}
     <div class="target-row"><span>カロリーの目安<span class="tiny muted">（活動量「${ACTIVITY.find(a => a[0] === t.eerAct)[1]}」）</span></span><b>約${t.eer.toLocaleString()}kcal/日</b></div>
+    <div class="hint" style="margin-top:8px">65歳以上は、推奨量に加えて「高齢者の目安（1.2g/kg）」も表示します。身長も入れると、太り気味のときは標準体重で計算します</div>
     <p class="small muted" style="margin-bottom:0">
       <b>推奨量</b>：ほとんどの人（97〜98%）が不足しない量。${t.bracket}・${t.sexLabel}の表の値${t.addRda ? `に${t.addLabel}の付加量 +${t.addRda}g を加えた値` : ''}です。<br>
       <b>推定平均必要量</b>：半数の人が必要量を満たす量。<br>
@@ -2706,7 +2706,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.11</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.12</p>
   </div>`;
 }
 
