@@ -1,2 +1,5 @@
 .vercel
 .env*
+
+# 元の大きさのキャラ画像（PCだけで保管。GitHubには上げない）
+characters/元の絵_非公開/
