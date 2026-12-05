@@ -1270,6 +1270,28 @@ SASHIMI.forEach(([fish, keys, name, code, w, unit, n], i) => {
 DISHES.push({ id: 'katsuo-tataki', name: 'かつおのたたき', unit: '1切れ', fish: 'かつお', ord: 0.6, sashimi: true, defVal: 5, chips: [3, 4, 5, 6, 8, 10],
   keys: 'かつお 鰹 カツオ たたき タタキ かつおのたたき カツオのたたき 鰹のたたき かつおたたき カツオタタキ 土佐造り',
   items: [['10086', 20, 'かつお'], ['17110', 3, 'ぽん酢'], ['06153', 4, '玉ねぎ'], ['06227', 1, 'ねぎ'], ['06223', 0.3, 'にんにく'], ['06103', 0.3, 'しょうが']] });
+/* 刺身（魚を選ぶ）v1.6.7：「刺身」「さしみ」で探すと先頭に出る。魚を選んで、何切れかを入れる（盛り合わせもこれで）
+   魚と1切れの重さは上の SASHIMI と同じ。1人前で数える魚（あじ・いわし・いか・ふぐ・しらす・うに）は g で入れる */
+{
+  const SASHIMI_GROUP = [
+    ['まぐろ・サーモン・かつお', ['10253', '10254', '10255', '10130', '10086', '10085']],
+    ['ぶり・あじの仲間', ['10241', '10411', '10233', '10424', '10185', '10389', '10047', '10163', '10171', '10215']],
+    ['白身', ['10408', '10410', '10103', '10188', '10116', '10037', '10107', '10236']],
+    ['いか・たこ・えび・かに', ['10345', '10362', '10319', '10321', '10335']],
+    ['貝・うに・しらす', ['10313', '10279', '10300', '10316', '10427', '10295', '10292', '10365', '10396']],
+    ['肉', ['11109']],
+  ];
+  const short = name => name.replace(/^(.+)の刺身（(.+)）$/, '$1$2').replace(/の刺身.*$/, '').replace('刺し（てっさ）', '');
+  const gu = SASHIMI.map(([, , name, code, w, unit]) => unit === '1人前'
+    ? [`s${code}`, short(name), code, w, null, 'g']
+    : [`s${code}`, short(name), code, w * 3, null, [w, unit.replace(/^1/, '')]]);
+  DISHES.push({ id: 'sashimi-pick', name: '刺身', unit: '1人前', fish: null, sashimi: true, gu,
+    firstFor: ['刺身', 'さしみ', 'お刺身', 'おさしみ', '刺し盛り', '刺盛り', 'お造り', '造り'].map(norm),
+    keys: '刺身 さしみ お刺身 おさしみ 刺し盛り 刺盛り 刺身盛り合わせ 刺身の盛り合わせ 盛り合わせ お造り 造り 具を選ぶ',
+    items: [['17007', 5, 'しょうゆ']],
+    guDef: ['s10253', 's10130', 's10241'],
+    guGroups: SASHIMI_GROUP.map(([g, codes]) => [g, codes.map(c => `s${c}`).filter(k => gu.some(x => x[0] === k))]) });
+}
 const FISH_KEYS = {};
 const FISH_RAW = {};
 for (const [code, fish, keys] of FISH_DISHES) { FISH_KEYS[fish] = keys.split(' ').map(norm); FISH_RAW[fish] = code; }
@@ -1325,6 +1347,8 @@ const GU_G = /^(11|04|01088$|10345$|01064$)/; // g で入れる具：肉（11）
 const PASTA_DRY = [[80, 176], [100, 220], [120, 264], [150, 330]]; // スパゲッティ：乾めんの重さ → ゆでたあとの重さ（成分表の重量変化率 220%）
 const GU_LVL = [[0.5, '少なめ'], [1, 'ふつう'], [1.5, '多め']];
 function guSpec(g) {
+  if (g[5] === 'g') return { t: 'g' }; // 具ごとの入れ方の指定（刺身の盛り合わせ：1人前で数える魚は g）
+  if (Array.isArray(g[5])) return { t: 'pc', w: g[5][0], u: g[5][1] }; // 具ごとの1個の重さ（刺身の1切れは、鍋の切り身と重さが違うため）
   const pf = pseudoFood(g[2]);
   if (pf) return pf.per100 ? { t: 'g' } : { t: 'pc', w: 100, u: pf.unit, pseudo: pf };
   const pc = GU_PC[g[2]];
@@ -1434,7 +1458,7 @@ function searchDishes(q) {
     // 語ごとに調べる（つなげると「ケンタ」＋「こーるすろー」が「たこ」に当たってしまうため）
     const words = [norm(d.name)].concat((d.name + ' ' + d.keys).split(/\s+/).map(norm));
     return alts.every(a => a.some(x => words.some(w => w.includes(norm(x)))));
-  }).sort((a, b) => (norm(b.name) === nq) - (norm(a.name) === nq)) // 名前がぴったりの料理を先に（「鍋」で回鍋肉より鍋）
+  }).sort((a, b) => ((norm(b.name) === nq || (b.firstFor || []).includes(nq)) - (norm(a.name) === nq || (a.firstFor || []).includes(nq)))) // 名前がぴったりの料理を先に（「鍋」で回鍋肉より鍋）。firstFor の言葉で探したときも先に（「さしみ」→ 刺身（魚を選ぶ））
     .map(d => dishItem(d)).filter(Boolean); // map(dishItem) だと何番目かの数字が「選んだ具」として渡ってしまう
 }
 
@@ -2667,7 +2691,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.6</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.7</p>
   </div>`;
 }
 
