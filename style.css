@@ -601,3 +601,21 @@ html.not-today{--muted2:#74574f}
 .swipe-del{position:absolute;top:0;right:0;bottom:0;width:84px;border:none;border-radius:0;background:#d9534f;color:#fff;font-weight:700;font-size:.95rem;visibility:hidden}
 .swipe-row.open .swipe-del{visibility:visible}
 .toast-undo{margin-left:10px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
+
+/* めだか図鑑（v1.6.0） */
+.hito-zk img{width:82px}
+.hito span small{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:2px}
+.zk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0565b;vertical-align:middle;margin-left:4px}
+.zk-dot[hidden]{display:none}
+.zk-detail{display:flex;gap:12px;align-items:center;background:var(--primary-soft);border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.zk-detail img{width:96px;height:96px;object-fit:contain;flex:none}
+.zk-detail b{display:block;font-size:1rem}
+.zk-detail p{margin:2px 0;font-size:.8rem;color:var(--muted)}
+.zk-h{margin:14px 0 6px;font-size:.85rem;color:var(--muted);font-weight:700}
+.zk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zk-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;font:inherit;color:inherit;cursor:pointer}
+.zk-card.on{border:2px solid var(--primary)}
+.zk-card img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.zk-card b{display:block;font-size:.72rem;line-height:1.35;margin-top:2px}
+.zk-card i{font-style:normal;font-size:.72rem;color:var(--muted)}
+.zk-new{position:absolute;top:6px;left:6px;font-size:.65rem;font-weight:700;color:#fff;background:#e0565b;border-radius:6px;padding:0 5px}

@@ -2106,6 +2106,82 @@ function ringSvg(ratio, st) {
   </svg>`;
 }
 
+/* ---------- めだか図鑑（v1.6.0） ----------
+   おまけ機能。もらったカードだけ並べる（進み具合・まだのカードは見せない）。一度入ったカードは消えない。
+   数え始めは図鑑を入れた日（state.zukan.start）から。連続ではなく「合計で何日達成したか」で数える。
+   美容ビタミン満タンだけは何度でももらえて、回数を数える。絵の番号と割り当ては、プロジェクトの文書「めだかさまキャラ一覧」「めだか図鑑の割り当て」 */
+const ZUKAN = [
+  { id: 'first', group: 'はじめて', name: 'はじめての達成めだか', img: 'medaka-c09.png', how: 'はじめて達成した日に会える', msg: 'はじめての達成！おめでとう！' },
+  { id: 'beauty', group: 'はじめて', name: '美容ビタミン満タンめだか', img: 'medaka-m5.png', how: '美容ビタミンが全部そろった日に会える', repeat: true },
+  { id: 't3', group: '合計', name: '合計3日達成めだか', img: 'medaka-c03.png', need: 3, msg: '合計3日達成！すごいね！' },
+  { id: 't7', group: '合計', name: '合計7日達成めだか', img: 'medaka-c04.png', need: 7, msg: '合計7日達成！！おめでとう！' },
+  { id: 't14', group: '合計', name: '合計14日達成めだか', img: 'medaka-c05.png', need: 14 },
+  { id: 't30', group: '合計', name: '合計30日達成めだか', img: 'medaka-c06.png', need: 30 },
+  { id: 't50', group: '合計', name: '合計50日達成めだか', img: 'medaka-c01.png', need: 50 },
+  { id: 't100', group: '合計', name: '合計100日達成めだか', img: 'medaka-c08.png', need: 100 },
+];
+ZUKAN.forEach(c => { if (c.need) { c.how = c.how || `合計${c.need}日達成した日に会える`; c.msg = c.msg || `合計${c.need}日達成！！すごいね！！`; } });
+function zk() {
+  if (!state.zukan) { state.zukan = { start: todayStr(), ach: [], beauty: [], cards: {}, show: null }; saveState(); }
+  return state.zukan;
+}
+function zkDay(d) { const p = d.split('-'); return `${Number(p[1])}月${Number(p[2])}日`; }
+/* その日の達成・きらきらを数えて、新しくもらったカードのidを返す（今日なら、今日の画面のひとことに出す） */
+function zukanCheck(date, ratio, st) {
+  const z = zk();
+  if (date < z.start || ratio < 1) return [];
+  const got = [];
+  const give = id => {
+    const c = z.cards[id];
+    if (c) { c.count++; c.last = date; c.seen = false; } else z.cards[id] = { first: date, last: date, count: 1, seen: false };
+    got.push(id);
+  };
+  if (!z.ach.includes(date)) {
+    z.ach.push(date);
+    if (!z.cards.first) give('first');
+    for (const c of ZUKAN) if (c.need && z.ach.length >= c.need && !z.cards[c.id]) give(c.id);
+  }
+  if (st === 5 && !z.beauty.includes(date)) { z.beauty.push(date); give('beauty'); }
+  if (got.length) {
+    if (date === todayStr()) {
+      const main = got.filter(id => id !== 'beauty').pop() || got[0];
+      z.show = { date, id: main };
+    }
+    saveState();
+  }
+  return got;
+}
+function zukanHasNew() { const z = state.zukan; return !!z && Object.values(z.cards).some(c => !c.seen); }
+function zukanCardHtml(c, rec, i) {
+  return `<button class="zk-card${rec.seen ? '' : ' new'}" data-zk="${c.id}">${rec.seen ? '' : '<span class="zk-new">NEW</span>'}<img src="characters/${c.img}" alt=""><b>${c.name}</b>${c.repeat ? `<i>×${rec.count}</i>` : ''}</button>`;
+}
+function zukanDetail(id) {
+  const c = ZUKAN.find(x => x.id === id), rec = (state.zukan || { cards: {} }).cards[id];
+  const box = $('#zkDetail');
+  if (!c || !rec || !box) return;
+  box.innerHTML = `<img src="characters/${c.img}" alt=""><div><b>${c.name}</b><p>${c.how}</p><p>はじめて：${zkDay(rec.first)}${c.repeat && rec.count > 1 ? `・さいご：${zkDay(rec.last)}・×${rec.count}` : ''}</p></div>`;
+  document.querySelectorAll('.zk-card').forEach(b => b.classList.toggle('on', b.dataset.zk === id));
+}
+function openZukan() {
+  const z = zk();
+  const have = ZUKAN.filter(c => z.cards[c.id]);
+  let body;
+  if (!have.length) body = `<div class="empty small">まだだれもいないよ。たんぱく質を達成すると、めだかがやってくるよ。</div>`;
+  else {
+    const groups = [...new Set(have.map(c => c.group))];
+    body = `<div class="zk-detail" id="zkDetail"></div>` + groups.map(g => `<h4 class="zk-h">${g}</h4><div class="zk-grid">${have.filter(c => c.group === g).map(c => zukanCardHtml(c, z.cards[c.id])).join('')}</div>`).join('');
+  }
+  openSheet('めだか図鑑', body, () => {
+    if (!have.length) return;
+    const newest = have.slice().sort((a, b) => (z.cards[b.id].last > z.cards[a.id].last ? 1 : -1))[0];
+    zukanDetail(newest.id);
+    // 開いたら NEW は見たことにする（次に開いたときは消えている）
+    have.forEach(c => { z.cards[c.id].seen = true; });
+    saveState();
+    const dot = $('#zukanDot'); if (dot) dot.hidden = true;
+  }, { tall: true });
+}
+
 // めだかのひとこと（1画面に1つ）
 
 function playPendingHop() {
@@ -2141,7 +2217,21 @@ function hitokoto(ratio) {
     if (seen && (st > seen.st || (st >= 4 && ratio > seen.r + 1e-9))) hitokoto.pending = true;
     hitokoto.seen[viewDate] = { st, r: ratio };
   }
-  return `<div class="hito hito-m${st}"><button class="hop" data-hop="1" aria-label="めだか"><img src="characters/medaka-m${st}.png" alt=""></button><span>${m}</span></div>`;
+  // 図鑑：達成した日を数える（栄養素の読み込み中は、きらきらの判定を待つ）
+  let img = `medaka-m${st}.png`, cls = `hito-m${st}`, sub = '';
+  if (!(showNutri() && !nutriByCode)) {
+    const got = zukanCheck(viewDate, ratio, st);
+    if (got.length) { if (!past) hitokoto.pending = true; else toast('めだか図鑑に入ったよ'); }
+  }
+  const z = state.zukan;
+  if (!past && st >= 4 && z && z.show && z.show.date === viewDate) {
+    const c = ZUKAN.find(x => x.id === z.show.id);
+    if (c) {
+      sub = '図鑑に入ったよ';
+      if (st !== 5) { img = c.img; cls = 'hito-zk'; m = c.msg; } // きらきらの日は、きらきらを優先
+    }
+  }
+  return `<div class="hito ${cls}"><button class="hop" data-hop="1" aria-label="めだか"><img src="characters/${img}" alt=""></button><span>${m}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
 }
 hitokoto.seen = {};
 
@@ -2425,6 +2515,10 @@ function renderSettings() {
     <div class="meal-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="mlRegMenu">＋ メニューを登録</button><button class="btn ghost small" data-mlnew="1">＋ 市販品を登録</button></div>
   </div>
 
+  <div class="card">
+    <button class="entry" id="zukanBtn"><span class="nm"><div>めだか図鑑 <span class="zk-dot" id="zukanDot" ${zukanHasNew() ? '' : 'hidden'}></span></div><div class="tiny muted">会えためだか ${state.zukan ? Object.keys(state.zukan.cards).length : 0}</div></span><span class="pg">›</span></button>
+  </div>
+
   <div class="card" id="dispCard">
     <h2>表示</h2>
     <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="showPFC" ${state.showPFC ? 'checked' : ''} style="width:22px;height:22px">カロリー・PFC（脂質・炭水化物）も表示する</label>
@@ -2489,7 +2583,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.5.1</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.0</p>
   </div>`;
 }
 
@@ -4681,6 +4775,7 @@ document.addEventListener('click', ev => {
   if (ds.swdel) { swipeDelete(ds.swdel); return; }
   if (ds.undo) { const f = toast._undo; toast._undo = null; $('#toast').hidden = true; if (f) f(); return; }
   if (ds.hop) { hopMedaka(b.querySelector('img')); return; }
+  if (ds.zk) { zukanDetail(ds.zk); return; }
   if (ds.tab) { switchTab(ds.tab); return; }
   if (ds.go) { switchTab(ds.go); return; }
   if (ds.close) { closeOrBack(); return; }
@@ -4879,6 +4974,7 @@ document.addEventListener('click', ev => {
     case 'regGo': runRegSearch(); break;
     case 'regNum': openMlForm(null, { kind: 'menu' }); break;
     case 'mlRegMenu': openMlSearch(); break;
+    case 'zukanBtn': openZukan(); break;
     case 'photoAddBtn': $('#photoInput').click(); break;
     case 'pvDelete': deleteViewedPhoto(); break;
     case 'pvClose': closePhotoViewer(); break;
