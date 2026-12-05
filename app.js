@@ -1533,7 +1533,7 @@ const ALIASES = {
   'しょくぱん': ['食パン'], 'ちーず': ['チーズ'], '珈琲': ['コーヒー'], 'こーひー': ['コーヒー'],
 };
 
-const MEALS = [['b', '朝食'], ['l', '昼食'], ['d', '夕食'], ['s', '間食'], ['w', '飲み物']]; // w：飲み物（v1.4.94）。コーヒー・お茶・お酒など1日を通して飲むもの
+const MEALS = [['b', '朝食'], ['l', '昼食'], ['d', '夕食'], ['s', '間食'], ['w', '飲み物・サプリ']]; // w：飲み物（v1.4.94）。コーヒー・お茶・お酒など1日を通して飲むもの。v1.4.99からサプリも
 const STORE_KEY = 'protein-note-v1';
 
 /* ---------- 状態 ---------- */
@@ -2193,10 +2193,10 @@ function renderToday() {
     html += `<div class="card meal-card" data-mealcard="${m}">
       <div class="meal-head"><h2>${label}</h2><span class="meal-total">${showNut() && list.length && foodsReady ? (n => n.unknown === list.length ? '' : `<span class="tiny muted" style="font-weight:400">${n.kcal}kcal${n.unknown ? '＋不明' : ''}　</span>`)(sumNut(list)) : ''}${fmt(mealTotal(viewDate, m))}g</span></div>
       <div class="pstrip" data-pmeal="${m}"></div>
-      ${list.map(e => `<button class="entry" data-edit="${e.id}">
+      ${list.map(e => `<div class="swipe-row"><button class="swipe-del" data-swdel="${e.id}" tabindex="-1">削除</button><button class="entry" data-edit="${e.id}">
           <span class="nm"><div>${esc(dispName(e.name).name)}</div><div class="tiny muted">${esc(entryAmountLabel(e))}${showNut() && foodsReady ? (n => n.kcal == null ? '・kcal不明' : `・${n.kcal}kcal`)(entryNut(e)) : ''}</div></span>
           <span class="pg">${fmt(e.protein)}g</span>
-        </button>`).join('')}
+        </button></div>`).join('')}
       <div class="meal-actions">
         <button class="btn small" data-add="${m}">＋ 追加</button>
         <button class="btn ghost small" data-copy="${m}">前日と同じ</button>
@@ -2451,7 +2451,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.98</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.99</p>
   </div>`;
 }
 
@@ -2616,12 +2616,12 @@ function multiCands(term) {
     ...dLow.map(d => ({ k: 'dish', id: d.id })),
     ...res.slice(5, 40).map(f => ({ k: 'food', id: f.code, q: term })),
   ];
-  // 飲み物の欄から探したとき：飲み物の候補を先に（ほかの候補も後ろに残す）
+  // 飲み物・サプリの欄から探したとき：飲み物・サプリの候補を先に（ほかの候補も後ろに残す）
   const list = multiCtx && multiCtx.meal === 'w' ? out.filter(isDrinkCand).concat(out.filter(c => !isDrinkCand(c))) : out;
   cache[term] = { list, widened: widened ? terms : null };
   return cache[term];
 }
-/* 飲み物の候補か（飲み物の欄から探したとき、先に並べるため） */
+/* 飲み物・サプリの候補か（飲み物・サプリの欄から探したとき、先に並べるため） */
 const DRINK_NAME_RE = /茶|ティー|コーヒー|珈琲|カフェ|ラテ|ココア|ジュース|ドリンク|牛乳|ミルク(?!チョコ)|豆乳|ヨーグルト.*飲|飲むヨーグルト|飲料|酒|ビール|ワイン|サワー|ハイボール|チューハイ|焼酎|ウイスキー|梅酒|カクテル|スムージー|シェイク|ソーダ|サイダー|コーラ|水/;
 const NOT_DRINK_NAME_RE = /スープ|シチュー|グラタン|ポタージュ|がけ|オートミール|フレーク|ごはん|鍋|煮|焼|炒|丼|カレー|茶漬|茶碗|茶巾|酒蒸し|酒かす|酒粕|ゼリー|チョコ|アイス|ケーキ|プリン|パン|水煮|水ようかん|ようかん|まんじゅう|団子|だんご/;
 function isDrinkCand(c) {
@@ -2632,12 +2632,13 @@ function isDrinkCand(c) {
   if (c.k === 'dish') {
     const d = DISHES.find(x => x.id === c.id);
     if (!d) return false;
-    if (d.ml != null || /^(tea|beer)-/.test(d.id) || d.src === 'herb') return true;
-    if (['choco', 'pbar', 'supp', 'yogurt'].includes(d.src) || /お菓子|シリアル|冷凍/.test(d.cat || '')) return false;
+    if (d.ml != null || /^(tea|beer)-/.test(d.id) || d.src === 'herb' || d.src === 'supp') return true;
+    if (['choco', 'pbar', 'yogurt'].includes(d.src) || /お菓子|シリアル|冷凍/.test(d.cat || '')) return false;
     return DRINK_NAME_RE.test(d.name) && !NOT_DRINK_NAME_RE.test(d.name);
   }
   const it = c.k === 'gen' ? GENERIC_ITEMS.find(x => x.id === c.id) : state.myList.find(x => x.id === c.id);
-  return !!it && DRINK_NAME_RE.test(it.name) && !NOT_DRINK_NAME_RE.test(it.name);
+  if (c.k === 'gen' && it && /ぷろていん|さぷり/.test(it.keys || '')) return true; // プロテイン（粉）・サプリ
+  return !!it && ((DRINK_NAME_RE.test(it.name) && !NOT_DRINK_NAME_RE.test(it.name)) || /サプリ|ビタミン|プロテイン/.test(it.name));
 }
 /* 候補をそのまま記録するときのデータ（量は前回の入れ方・1個の目安など） */
 function multiEntry(cand, remember) {
@@ -4556,6 +4557,61 @@ function importData(file) {
    （2回目のタップが、切りかわった先の画面のボタンを押してしまわないように） */
 let tapLock = { t: 0, x: 0, y: 0 };
 const TAP_LOCK_IDS = new Set(['saveAmt', 'saveMy']);
+/* ---------- 記録の行を左にずらして削除 ----------
+   行を左へずらすと右に「削除」が出る。開いている行があるときは、ほかを押すと閉じるだけ（記録の画面は開かない） */
+const swipe = { row: null, open: null, x0: 0, y0: 0, base: 0, dx: 0, moving: false, swallow: 0 };
+const SWIPE_W = 84;
+function swipeSet(entry, x, anim) {
+  entry.style.transition = anim ? 'transform .2s ease' : 'none';
+  entry.style.transform = x ? `translateX(${x}px)` : '';
+}
+function swipeClose(anim = true) {
+  if (swipe.open) { const en = swipe.open, r = en.closest('.swipe-row'); swipeSet(en, 0, anim); swipe.open = null; if (r) setTimeout(() => { if (swipe.open !== en) r.classList.remove('open'); }, anim ? 220 : 0); }
+}
+document.addEventListener('pointerdown', ev => {
+  const en = ev.target.closest('#tab-today .swipe-row .entry');
+  if (swipe.open && !ev.target.closest('.swipe-del') && en !== swipe.open) { swipeClose(); swipe.swallow = Date.now() + 500; }
+  if (!en || (ev.pointerType === 'mouse' && ev.button !== 0)) { swipe.row = null; return; }
+  swipe.row = en; swipe.x0 = ev.clientX; swipe.y0 = ev.clientY; swipe.dx = 0; swipe.moving = false;
+  swipe.base = en === swipe.open ? -SWIPE_W : 0;
+}, true);
+document.addEventListener('pointermove', ev => {
+  const en = swipe.row;
+  if (!en) return;
+  const dx = ev.clientX - swipe.x0, dy = ev.clientY - swipe.y0;
+  if (!swipe.moving) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe.row = null; return; } // 縦のスクロール
+    if (Math.abs(dx) < 10) return;
+    swipe.moving = true;
+    if (swipe.open && swipe.open !== en) swipeClose();
+    en.closest('.swipe-row').classList.add('open');
+  }
+  swipe.dx = dx;
+  swipeSet(en, Math.max(-SWIPE_W - 20, Math.min(0, swipe.base + dx)), false);
+}, true);
+function swipeEnd() {
+  const en = swipe.row;
+  swipe.row = null;
+  if (!en || !swipe.moving) return;
+  swipe.swallow = Date.now() + 500; // ずらしたあとの click で記録の画面が開かないように
+  const x = swipe.base + swipe.dx;
+  if (x < -SWIPE_W / 2) { swipeSet(en, -SWIPE_W, true); swipe.open = en; en.closest('.swipe-row').classList.add('open'); }
+  else { swipeSet(en, 0, true); if (swipe.open === en) swipe.open = null; const r = en.closest('.swipe-row'); setTimeout(() => { if (swipe.open !== en) r.classList.remove('open'); }, 220); }
+}
+document.addEventListener('pointerup', swipeEnd, true);
+document.addEventListener('pointercancel', swipeEnd, true);
+document.addEventListener('click', ev => {
+  if (Date.now() < swipe.swallow && !ev.target.closest('.swipe-del')) { swipe.swallow = 0; ev.preventDefault(); ev.stopImmediatePropagation(); }
+}, true);
+function swipeDelete(id) {
+  const e = dayEntries(viewDate).find(x => x.id === id);
+  swipe.open = null;
+  if (!e) return;
+  removeEntry(viewDate, id);
+  render();
+  toast(`「${dispName(e.name).name}」を削除しました`);
+}
+
 document.addEventListener('click', ev => {
   // 同じ場所をすぐにもう一度押したとき（2度押し）だけ無視する。別の場所のボタンはすぐ押せる
   if (Date.now() < tapLock.t && Math.hypot(ev.clientX - tapLock.x, ev.clientY - tapLock.y) < 40) { ev.preventDefault(); return; }
@@ -4572,6 +4628,7 @@ document.addEventListener('click', ev => {
   }
   const ds = b.dataset;
 
+  if (ds.swdel) { swipeDelete(ds.swdel); return; }
   if (ds.hop) { hopMedaka(b.querySelector('img')); return; }
   if (ds.tab) { switchTab(ds.tab); return; }
   if (ds.go) { switchTab(ds.go); return; }

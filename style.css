@@ -591,3 +591,12 @@ html.not-today{--muted2:#74574f}
 .just-added{animation:justAdded 1.8s ease-out;border-radius:8px}
 @keyframes justAdded{0%,100%{background:transparent;box-shadow:0 0 0 0 transparent}15%,55%{background:var(--chip-bg);box-shadow:0 0 0 6px var(--chip-bg)}}
 @media (prefers-reduced-motion: reduce){.just-added{animation:none}}
+
+/* 記録の行を左にずらして削除 */
+.swipe-row{position:relative;overflow:hidden;margin:0 -16px}
+.swipe-row .entry{position:relative;z-index:1;background:var(--card);touch-action:pan-y;padding:9px 16px;border-top:none}
+.swipe-row .entry::after{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
+.meal-card .meal-head + .pstrip + .swipe-row .entry::after,.meal-card .meal-head + .swipe-row .entry::after{display:none}
+.swipe-row .entry:active{background:var(--primary-soft)}
+.swipe-del{position:absolute;top:0;right:0;bottom:0;width:84px;border:none;border-radius:0;background:#d9534f;color:#fff;font-weight:700;font-size:.95rem;visibility:hidden}
+.swipe-row.open .swipe-del{visibility:visible}
