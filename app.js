@@ -1594,26 +1594,28 @@ function dateLabel(s) {
   return `${prefix}${d.getMonth() + 1}/${d.getDate()}(${wd})`;
 }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function toast(msg, swimIds) {
+function toast(msg, swimIds, swimSel) {
   const t = $('#toast');
   t.textContent = msg;
   t.classList.toggle('top', !$('#sheet').hidden); // シートを開いているときは、下のボタンにかぶらないよう上に出す
   t.hidden = false;
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { t.hidden = true; }, Math.max(2200, String(msg).length * 90));
-  swimToast(t, swimIds);
+  swimToast(t, swimIds, swimSel);
 }
 
 /* 記録したとき：めだかがお知らせを引っぱって泳いできて、記録した行の横でぴょこっと跳ねて消える。
+   行が画面の外なら、行が見えるところまで画面を動かしてから行く。
+   シートを開いたまま記録したとき（マイリスト・履歴から1タップ）は、シートの中のタップした行へ行く（sel）。
    達成のとき（hopMedaka：画面の真ん中で大きく跳ねる）と見分けがつくよう、小さく短くする */
-function swimToast(t, ids) {
+function swimToast(t, ids, sel) {
   if (swimToast.stop) swimToast.stop();
-  if (!ids || !ids.length || !t.animate) return;
+  if (!t.animate || !((ids && ids.length) || sel)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const W = 52, H = Math.round(W * 220 / 331);
+  const W = 58, H = Math.round(W * 225 / 360);
   const tr = t.getBoundingClientRect();
   const fish = document.createElement('img');
-  fish.src = 'characters/medaka-kihon.png'; fish.alt = ''; fish.className = 'swim-medaka';
+  fish.src = 'characters/medaka-swim.png'; fish.alt = ''; fish.className = 'swim-medaka';
   fish.style.width = W + 'px'; fish.style.height = H + 'px';
   document.body.appendChild(fish);
   const vw = window.innerWidth;
@@ -1629,27 +1631,33 @@ function swimToast(t, ids) {
   const dist = vw - tr.left + 10;
   go(t, [{ transform: `translateX(calc(-50% + ${dist}px))` }, { transform: 'translateX(-50%)' }], { duration: 750, easing: ease });
   go(fish, [{ transform: `translate(${vw + 10}px,${y0}px)` }, { transform: `translate(${xStop}px,${y0}px)` }], { duration: 750, easing: ease, fill: 'forwards' });
-  // 2. 記録した行へ（見えていれば）。見えていない・達成の跳ねと重なるときは、そのまま左へ泳いで消える
-  timer = setTimeout(() => {
-    if (!alive) return;
-    const rows = ids.map(id => document.querySelector(`#tab-today .entry[data-edit="${id}"]`)).filter(Boolean);
+  // 2. 記録した行へ。見えていなければ見えるところまで動かす。達成の跳ねと重なるときは、そのまま左へ泳いで消える
+  const swimOff = () => { go(fish, [{ transform: `translate(${xStop}px,${y0}px)` }, { transform: `translate(${-W - 20}px,${y0}px)` }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).onfinish = stop; };
+  const findTargets = () => {
+    if (!$('#sheet').hidden) { const el = sel && document.querySelector(sel); return el ? [el] : []; }
+    return (ids || []).map(id => document.querySelector(`#tab-today .entry[data-edit="${id}"]`)).filter(Boolean);
+  };
+  const area = el => { // 見えている範囲（シートの中ならシートの本文、そうでなければ下のタブの上まで）
+    const box = el.closest('.sheet-body');
+    if (box) { const b = box.getBoundingClientRect(); return [b.top, b.bottom]; }
     const tab = document.querySelector('.tabbar');
-    const bottom = window.innerHeight - (tab ? tab.getBoundingClientRect().height : 0);
+    return [0, window.innerHeight - (tab ? tab.getBoundingClientRect().height : 0)];
+  };
+  const inView = el => { const r = el.getBoundingClientRect(), [a, b] = area(el); return r.top >= a && r.bottom <= b; };
+  const moveTo = (rows) => {
+    if (!alive) return;
     const row = rows[rows.length - 1];
-    const rr = row && row.getBoundingClientRect();
-    if (!row || hopMedaka.busy || !$('#sheet').hidden || rr.top < 0 || rr.bottom > bottom) {
-      go(fish, [{ transform: `translate(${xStop}px,${y0}px)` }, { transform: `translate(${-W - 20}px,${y0}px)` }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).onfinish = stop;
-      return;
-    }
+    if (!row || !row.isConnected || !inView(row)) { swimOff(); return; }
     rows.forEach(r => { r.classList.remove('just-added'); void r.offsetWidth; r.classList.add('just-added'); });
-    const pg = row.querySelector('.pg');
-    const pr = (pg || row).getBoundingClientRect();
+    const rr = row.getBoundingClientRect();
+    const pg = row.querySelector('.pg, .p'); // 記録の行は .pg、シートの候補は .p
+    const pr = pg ? pg.getBoundingClientRect() : { left: rr.right - 8 };
     const x1 = Math.max(4, pr.left - W - 8), y1 = rr.top + rr.height / 2 - H / 2;
     const flip = x1 > xStop ? ' scaleX(-1)' : ''; // 右へ行くときは右を向く
     const mv = go(fish, [{ transform: `translate(${xStop}px,${y0}px)${flip}` }, { transform: `translate(${x1}px,${y1}px)${flip}` }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
     mv.onfinish = () => {
       if (!alive) return;
-      const at = `translate(${x1}px,${y1}px)`;
+      const at = `translate(${x1}px,${y1}px)${flip}`;
       go(fish, [
         { transform: `${at} translateY(0)`, opacity: 1 },
         { transform: `${at} translateY(-14px) rotate(-12deg)`, opacity: 1, offset: .22 },
@@ -1659,6 +1667,15 @@ function swimToast(t, ids) {
         { transform: `${at} translateY(-4px) scale(.7)`, opacity: 0 }
       ], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = stop;
     };
+  };
+  timer = setTimeout(() => {
+    if (!alive) return;
+    const rows = findTargets();
+    const row = rows[rows.length - 1];
+    if (!row || hopMedaka.busy) { swimOff(); return; }
+    if (inView(row)) { moveTo(rows); return; }
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' }); // 記録した行が見えるところまで動かす
+    timer = setTimeout(() => moveTo(findTargets()), 550);
   }, 850);
 }
 
@@ -2434,7 +2451,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.97</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.98</p>
   </div>`;
 }
 
@@ -4455,7 +4472,7 @@ function addFromHistory(i) {
   const c = Object.assign({}, src, { meal: sheetCtx.meal });
   delete c.id;
   addEntry(viewDate, c);
-  toast(`${c.name} ${fmt(c.protein)}g を${mealLabel(c.meal)}に記録しました`);
+  toast(`${c.name} ${fmt(c.protein)}g を${mealLabel(c.meal)}に記録しました`, [lastAddedId], `#sheet [data-hist="${i}"]`);
   render();
 }
 function addFromMl(id) {
@@ -4465,7 +4482,7 @@ function addFromMl(id) {
   const e = mlEntry(it, sheetCtx.meal);
   if (!e) return;
   addEntry(viewDate, e);
-  toast(`${e.name} ${fmt(e.protein)}g を${mealLabel(e.meal)}に記録しました`);
+  toast(`${e.name} ${fmt(e.protein)}g を${mealLabel(e.meal)}に記録しました`, [lastAddedId], `#sheet [data-mlrec="${id}"]`);
   render();
   renderResults();
 }
@@ -4498,13 +4515,15 @@ function copyPrevMeal(meal) {
   const prev = addDays(viewDate, -1);
   const src = dayEntries(prev).filter(e => e.meal === meal);
   if (!src.length) { toast(`前日の${mealLabel(meal)}の記録がありません`); return; }
+  const ids = [];
   src.forEach(e => {
     const c = Object.assign({}, e);
     delete c.id;
     addEntry(viewDate, c);
+    ids.push(lastAddedId);
   });
-  toast(`前日の${mealLabel(meal)}（${src.length}件）をコピーしました`);
   render();
+  toast(`前日の${mealLabel(meal)}（${src.length}件）をコピーしました`, ids);
 }
 
 /* --- バックアップ --- */
