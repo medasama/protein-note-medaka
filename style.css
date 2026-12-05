@@ -637,3 +637,10 @@ html.not-today{--muted2:#74574f}
 .zk-zbox b{display:block;font-size:1.15rem;margin-top:4px}.zk-zbox p{margin:4px 0;font-size:.88rem;color:#4f7487}
 .zk-zbox .btn{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.zk-bub,.zk-q{animation:none!important}.zk-bub{opacity:.5}}
+
+/* v1.6.5 タイトル：ノーマルのめだかさま（12番）にして、文字を少し大きく太く */
+.appbar h1,body.not-today .appbar h1{font-size:1.08rem;font-weight:800;letter-spacing:.05em;gap:6px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.appbar h1::before,body.not-today .appbar h1::before{width:36px;height:23px;background-image:url(characters/medaka-m1.png);filter:drop-shadow(0 1px 1px rgba(20,70,100,.25))}
+body.not-today .appbar h1::before{background-image:url(characters/medaka-ojigi.png);width:28px;height:23px}
+@media (prefers-color-scheme:dark){.appbar h1,body.not-today .appbar h1{text-shadow:0 0 10px rgba(111,211,230,.45)}}
+@media (max-width:360px){.appbar h1,body.not-today .appbar h1{font-size:.95rem;letter-spacing:.02em;gap:4px}.appbar h1::before{width:30px;height:19px}}
