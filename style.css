@@ -679,8 +679,9 @@ details.sfold[open]>summary{margin-bottom:12px}
 .tabbar button.has-new .tb-ico::after{content:'';position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 2px var(--card)}
 
 /* 具の量（野菜など）：少なめ・ふつう・多めの下に「1/10本くらい」 */
-.gu-lv .chip{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:7px 12px}
-.gu-lv .chip small{font-size:.72rem;opacity:.8;font-weight:400}
+.gu-lv{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}
+.gu-lv .chip{display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:7px 2px;margin:0;min-width:0}
+.gu-lv .chip small{font-size:.66rem;opacity:.8;font-weight:400;overflow-wrap:anywhere;text-align:center}
 
 /* 検索結果：具を選べる料理（刺身・みそ汁など）を目立たせる */
 .mrow.gu-pick{background:var(--chip-bg);border:2px solid var(--primary);border-radius:12px;padding:2px 6px}

@@ -1177,6 +1177,12 @@ const NABE_PRESETS = [
     ['satoimo', '里いも', '02010', 40], ['tomato', 'トマト', '06182', 50], ['broccoli', 'ブロッコリー', '06263', 30], ['zucchini', 'ズッキーニ', '06116', 40]], 'きのこ・その他');
   addGu('nabe', 'きのこ・その他', [['nameko', 'なめこ', '08020', 30], ['mushroom', 'マッシュルーム', '08031', 20], ['konnyaku', 'こんにゃく', '02003', 30],
     ['satsuma', 'さつま揚げ', '10386', 30], ['chikuwabu', 'ちくわぶ', '01069', 30]]);
+  // 鍋・すき焼きの野菜は、1人前を家で食べる量に近づける（4人で白菜1/4株・にんじん1本くらいを分ける量）
+  const setAmt = (id, m) => { const d = DISHES.find(x => x.id === id); for (const g of d.gu) if (m[g[0]] != null) g[3] = m[g[0]]; };
+  setAmt('nabe', { hakusai: 150, negi: 50, shungiku: 50, mizuna: 50, kyabetsu: 80, nira: 30, moyashi: 70, komatsuna: 50, horenso: 50, chingen: 60,
+    tomyo: 40, seri: 30, mitsuba: 15, kureson: 20, ninjin: 40, daikon: 100, tamanegi: 60, gobo: 20, renkon: 40, kabocha: 50, jaga: 60, satoimo: 50,
+    tomato: 75, broccoli: 40, zucchini: 50, shiitake: 30, enoki: 40, shimeji: 40, maitake: 40, eringi: 40, shirataki: 50, nameko: 40, mushroom: 30, konnyaku: 50 });
+  setAmt('sukiyaki', { negi: 60, hakusai: 80, shungiku: 40, shirataki: 50, shiitake: 30, enoki: 40, tamanegi: 60, mizuna: 40, maitake: 40, shimeji: 40, gobo: 20, ninjin: 30 });
   // すき焼き・肉豆腐・焼肉
   addGu('sukiyaki', '野菜・その他', [['tamanegi', '玉ねぎ', '06153', 40], ['mizuna', '水菜', '06072', 30], ['maitake', 'まいたけ', '08028', 30], ['shimeji', 'しめじ', '08016', 30],
     ['gobo', 'ごぼう', '06084', 15], ['ninjin', 'にんじん', '06214', 15], ['fu', '焼き麩', '01066', 5]]);
@@ -1428,11 +1434,11 @@ const GU_PC = { // 個数で入れる具：[1個の重さg, 数え方]（重さ�
 };
 const GU_G = /^(11|04|01088$|10345$|01064$)/; // g で入れる具：肉（11）・豆腐類（04）・ごはん・いか・スパゲッティ（ゆで）
 const PASTA_DRY = [[80, 176], [100, 220], [120, 264], [150, 330]]; // スパゲッティ：乾めんの重さ → ゆでたあとの重さ（成分表の重量変化率 220%）
-const GU_LVL = [[0.5, '少なめ'], [1, 'ふつう'], [1.5, '多め']];
+const GU_LVL = [[0.5, '少なめ'], [1, 'ふつう'], [1.5, '多め'], [2, 'たっぷり']];
 /* 野菜・きのこ・いもなどを、g ではなく「1/10本くらい」で見せる：[1単位の重さg, 書き方（{n}に数）]（一般的な大きさの目安） */
 const GU_HH = {
   '06214': [150, '{n}本'], '06215': [150, '{n}本'], '06212': [150, '{n}本'], // にんじん中1本
-  '06153': [200, '{n}個'], '06226': [100, '{n}本'], '06134': [5, 'いちょう切り{n}枚'], '06084': [3, '{n}cm分'],
+  '06153': [200, '{n}個'], '06226': [100, '{n}本'], '06134': [[5, 'いちょう切り{n}枚'], [40, '輪切り{n}cm']], '06084': [3, '{n}cm分'],
   '06061': [50, '葉{n}枚'], '06233': [100, '葉{n}枚'], '06291': [200, '{n}袋'], '06292': [200, '{n}袋'],
   '08001': [100, '{n}袋'], '08016': [100, '{n}パック'], '08039': [15, '{n}枚'], '08025': [40, '{n}本'], '08028': [100, '{n}パック'],
   '08031': [10, '{n}個'], '08020': [100, '{n}袋'], '02005': [200, '{n}袋'], '02003': [250, '{n}枚'],
@@ -1447,12 +1453,17 @@ const GU_HH = {
   '01069': [15, '輪切り{n}切れ'], '01066': [1, '{n}個'],
 };
 function guHH(code, grams) {
-  const h = GU_HH[code];
+  let h = GU_HH[code];
   if (!h || !(grams > 0)) return null;
+  if (Array.isArray(h[0])) h = h.find(x => grams / x[0] <= 8) || h[h.length - 1]; // 数え方が2つある野菜（大根：少しならいちょう切り何枚、多ければ輪切り何cm）
   const r = grams / h[0];
   let n;
-  if (r >= 0.75) n = r >= 3 ? String(Math.round(r)) : (x => x === Math.floor(x) ? String(x) : `${Math.floor(x) ? Math.floor(x) + 'と' : ''}1/2`)(Math.round(r * 2) / 2);
-  else n = '1/' + [2, 3, 4, 5, 6, 8, 10, 12, 15, 20].reduce((b, d) => (Math.abs(Math.log(r * d)) < Math.abs(Math.log(r * b)) ? d : b), 2);
+  if (r >= 0.9) n = r >= 3 ? String(Math.round(r)) : (x => x === Math.floor(x) ? String(x) : `${Math.floor(x) ? Math.floor(x) + 'と' : ''}1/2`)(Math.round(r * 2) / 2);
+  else { // いちばん近い分数（1/20〜3/4）。0.9 くらいなら「1」
+    const fr = [[1, 20], [1, 15], [1, 12], [1, 10], [1, 8], [1, 6], [1, 5], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [1, 1]];
+    const [a, b] = fr.reduce((p, q) => (Math.abs(Math.log(r * q[1] / q[0])) < Math.abs(Math.log(r * p[1] / p[0])) ? q : p));
+    n = b === 1 ? String(a) : `${a}/${b}`;
+  }
   return h[1].replace('{n}', n) + 'くらい';
 }
 function guSpec(g) {
@@ -2844,7 +2855,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.22</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.23</p>
   </div>`;
 }
 
