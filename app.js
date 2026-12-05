@@ -1357,6 +1357,29 @@ const GU_PC = { // 個数で入れる具：[1個の重さg, 数え方]（重さ�
 const GU_G = /^(11|04|01088$|10345$|01064$)/; // g で入れる具：肉（11）・豆腐類（04）・ごはん・いか・スパゲッティ（ゆで）
 const PASTA_DRY = [[80, 176], [100, 220], [120, 264], [150, 330]]; // スパゲッティ：乾めんの重さ → ゆでたあとの重さ（成分表の重量変化率 220%）
 const GU_LVL = [[0.5, '少なめ'], [1, 'ふつう'], [1.5, '多め']];
+/* 野菜・きのこ・いもなどを、g ではなく「1/10本くらい」で見せる：[1単位の重さg, 書き方（{n}に数）]（一般的な大きさの目安） */
+const GU_HH = {
+  '06214': [150, '{n}本'], '06215': [150, '{n}本'], '06212': [150, '{n}本'], // にんじん中1本
+  '06153': [200, '{n}個'], '06226': [100, '{n}本'], '06134': [5, 'いちょう切り{n}枚'], '06084': [3, '{n}cm分'],
+  '06061': [50, '葉{n}枚'], '06233': [100, '葉{n}枚'], '06291': [200, '{n}袋'], '06292': [200, '{n}袋'],
+  '08001': [100, '{n}袋'], '08016': [100, '{n}パック'], '08039': [15, '{n}枚'], '08025': [40, '{n}本'], '08028': [100, '{n}パック'],
+  '08031': [10, '{n}個'], '08020': [100, '{n}袋'], '02005': [200, '{n}袋'], '02003': [250, '{n}枚'],
+  '02017': [150, '{n}個'], '02010': [50, '{n}個'], '06048': [30, 'ひと口大{n}切れ'],
+  '06099': [20, '{n}本'], '06100': [15, '{n}本'], '06072': [40, '{n}株'], '06207': [100, '{n}束'],
+  '06267': [30, '{n}株'], '06268': [150, '{n}束'], '06086': [40, '{n}株'], '06087': [200, '{n}束'],
+  '09041': [10, '乾燥で小さじ{n}'], '06263': [15, '{n}房'], '06264': [15, '{n}房'], '06180': [12, '大さじ{n}'],
+  '06182': [150, '{n}個'], '06011': [7, '{n}本'], '06191': [80, '{n}本'], '06245': [30, '{n}個'], '06095': [1, '{n}枚'],
+  '06038': [80, '{n}個'], '13038': [6, '大さじ{n}'],
+};
+function guHH(code, grams) {
+  const h = GU_HH[code];
+  if (!h || !(grams > 0)) return null;
+  const r = grams / h[0];
+  let n;
+  if (r >= 0.75) n = r >= 3 ? String(Math.round(r)) : (x => x === Math.floor(x) ? String(x) : `${Math.floor(x) ? Math.floor(x) + 'と' : ''}1/2`)(Math.round(r * 2) / 2);
+  else n = '1/' + [2, 3, 4, 5, 6, 8, 10, 12, 15, 20].reduce((b, d) => (Math.abs(Math.log(r * d)) < Math.abs(Math.log(r * b)) ? d : b), 2);
+  return h[1].replace('{n}', n) + 'くらい';
+}
 function guSpec(g) {
   if (g[5] === 'g') return { t: 'g' }; // 具ごとの入れ方の指定（刺身の盛り合わせ：1人前で数える魚は g）
   if (Array.isArray(g[5])) return { t: 'pc', w: g[5][0], u: g[5][1] }; // 具ごとの1個の重さ（刺身の1切れは、鍋の切り身と重さが違うため）
@@ -2746,7 +2769,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.18</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.19</p>
   </div>`;
 }
 
@@ -4234,11 +4257,16 @@ function guAmtText(g, ga, v) {
   if (sp.pseudo) return `${fmt(a)}${sp.u}（たんぱく質${fmt(r1(sp.pseudo.p * a))}g）`;
   if (sp.t === 'pc') return `${fmt(a)}${sp.u}（${fmt(grams)}g）`;
   const lv = GU_LVL.find(x => x[0] === guAmt(g, ga));
+  const hh = guHH(g[2], grams);
+  if (hh) return lv && lv[0] === 1 ? hh : `${lv ? lv[1] : '×' + fmt(guAmt(g, ga))}・${hh}`; // ふつうのときは「1/10本くらい」だけ
   return `${lv ? lv[1] : '×' + fmt(guAmt(g, ga))}（${fmt(grams)}g）`;
 }
 function guEditorHtml(g, ga, v) {
   const sp = guSpec(g), a = guAmt(g, ga);
-  if (sp.t === 'lvl') return `<div class="gu-ed"><div class="chips">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}</button>`).join('')}</div></div>`;
+  if (sp.t === 'lvl') {
+    const hh = GU_HH[g[2]];
+    return `<div class="gu-ed"><div class="chips gu-lv">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}${hh ? `<small>${esc(guHH(g[2], g[3] * m * v))}</small>` : ''}</button>`).join('')}</div>${hh ? `<div class="tiny muted">ふつう＝約${fmt(g[3] * v)}g。大きさは一般的な目安です</div>` : ''}</div>`;
+  }
   if (sp.pseudo) return `<div class="gu-ed">
     <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div></div>`;
   if (sp.t === 'pc') return `<div class="gu-ed">
