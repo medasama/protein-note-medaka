@@ -619,3 +619,11 @@ html.not-today{--muted2:#74574f}
 .zk-card b{display:block;font-size:.72rem;line-height:1.35;margin-top:2px}
 .zk-card i{font-style:normal;font-size:.72rem;color:var(--muted)}
 .zk-new{position:absolute;top:6px;left:6px;font-size:.65rem;font-weight:700;color:#fff;background:#e0565b;border-radius:6px;padding:0 5px}
+.zk-empty{text-align:center;padding:4px 0 8px}
+.zk-tank{position:relative;height:170px;border:4px solid var(--primary);border-top-width:8px;border-radius:6px;overflow:hidden;margin:4px 0 14px;background:var(--card)}
+.zk-tank svg{position:absolute;inset:0;width:100%;height:100%}
+.zk-swim{position:absolute;top:58px;left:105%;width:84px;animation:zkswim 12s linear infinite}
+@keyframes zkswim{0%{left:105%;transform:translateY(0)}25%{transform:translateY(-10px)}50%{transform:translateY(6px)}75%{transform:translateY(-6px)}100%{left:-35%;transform:translateY(0)}}
+.zk-bub{position:absolute;bottom:16px;width:9px;height:9px;border:1.5px solid #fff;border-radius:50%;opacity:0;animation:bubble 3.6s ease-in infinite}
+.zk-empty-t{font-weight:700;font-size:1rem;margin:0 0 4px}
+@media (prefers-reduced-motion:reduce){.zk-swim{animation:none;left:50%;margin-left:-42px}.zk-bub{animation:none;opacity:.6}}
