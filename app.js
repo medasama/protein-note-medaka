@@ -956,6 +956,28 @@ const DISHES = [
   { id: 'nissui-ookina-yakionigiri', cat: '冷凍食品（市販品）', name: 'ニッスイ 大きな大きな焼きおにぎり', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産 大きな大きな おおきなおおきな', fixed: 2.4, kcal: 122, fat: 0.7, carb: 26.7, src: 'nissui', g: 75, content: '6個（450g）', nut: { salt: 0.8 } },
   { id: 'nissui-yakionigiri', cat: '冷凍食品（市販品）', name: 'ニッスイ 焼きおにぎり', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産', fixed: 1.5, kcal: 75, fat: 0.4, carb: 16.4, src: 'nissui', g: 45, content: '10個（450g）', nut: { salt: 0.5 } },
   { id: 'nissui-yakionigiri-tori', cat: '冷凍食品（市販品）', name: 'ニッスイ 焼きおにぎり 鶏だし味', unit: '1個', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく おにぎり やきおにぎり 焼きおにぎり 焼おにぎり にっすい ニッスイ 日本水産 鶏だし とりだし', fixed: 1.8, kcal: 73, fat: 0.4, carb: 15.6, src: 'nissui', g: 45, content: '8個（360g）', nut: { salt: 0.6 } },
+  // 冷凍餃子。味の素冷凍食品・大阪王将（イートアンドフーズ）公式サイトの栄養成分表示（2026/12/5確認）。たれ・羽根の素の扱いは各社の表示どおり
+  { id: 'aji-gyoza', cat: '冷凍食品（市販品）', name: '味の素 ギョーザ', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 羽根つき', fixed: 1.4, kcal: 35, fat: 1.4, carb: 4.1, src: 'ajinomoto', g: 23, content: '12個（276g）', nut: { salt: 0.24 } },
+  { id: 'aji-gyoza-shoga', cat: '冷凍食品（市販品）', name: '味の素 しょうがギョーザ', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 しょうが 生姜 にんにく不使用', fixed: 1.4, kcal: 39, fat: 1.8, carb: 4.2, src: 'ajinomoto', g: 23, content: '12個（276g）', nut: { salt: 0.19 } },
+  { id: 'aji-gyoza-miso', cat: '冷凍食品（市販品）', name: '味の素 コクうま味噌ギョーザ', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 味噌 みそ', fixed: 1.7, kcal: 37, fat: 1.4, carb: 4.5, src: 'ajinomoto', g: 23, content: '12個（276g）', nut: { salt: 0.3 } },
+  { id: 'aji-gyoza-komeko', cat: '冷凍食品（市販品）', name: '味の素 米粉でつくったギョーザ', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 米粉 こめこ 小麦不使用', fixed: 1.4, kcal: 38, fat: 1.7, carb: 4.3, src: 'ajinomoto', g: 23, content: '12個（276g）', nut: { salt: 0.31 } },
+  { id: 'aji-gyoza-15', cat: '冷凍食品（市販品）', name: '味の素 1.5倍大きいギョーザ', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 大きい 大粒', fixed: 2.2, kcal: 58, fat: 2.8, carb: 6.1, src: 'ajinomoto', g: 34.5, content: '18個（621g）', nut: { salt: 0.39 } },
+  { id: 'aji-gyoza-15-shoga', cat: '冷凍食品（市販品）', name: '味の素 1.5倍大きいしょうがギョーザ', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 大きい しょうが 生姜', fixed: 2.0, kcal: 58, fat: 2.9, carb: 6.0, src: 'ajinomoto', g: 34.5, content: '18個（621g）', nut: { salt: 0.32 } },
+  { id: 'aji-gyoza-paku', cat: '冷凍食品（市販品）', name: '味の素 ちょっと小ぶりなパクっとギョーザ', unit: '1個', defVal: 8, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 小ぶり ぱくっと', fixed: 1.1, kcal: 28, fat: 1.2, carb: 3.1, src: 'ajinomoto', g: 16, content: '28個（448g）', nut: { salt: 0.18 } },
+  { id: 'aji-gyoza-range', cat: '冷凍食品（市販品）', name: '味の素 レンジでギョーザ', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 レンジ れんじ', fixed: 1.3, kcal: 39, fat: 2.0, carb: 4.0, src: 'ajinomoto', g: 19, content: '10個（190g）', nut: { salt: 0.24 } },
+  { id: 'aji-range-oogyoza', cat: '冷凍食品（市販品）', name: '味の素 レンジで大餃子', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 レンジ れんじ 大餃子 おおぎょうざ', fixed: 2.7, kcal: 72, fat: 3.7, carb: 7.0, src: 'ajinomoto', g: 35, content: '5個（175g）', nut: { salt: 0.45 } },
+  { id: 'aji-kurobuta', cat: '冷凍食品（市販品）', name: '味の素 黒豚大餃子', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 黒豚 くろぶた 大餃子 おおぎょうざ', fixed: 2.5, kcal: 70, fat: 3.7, carb: 6.8, src: 'ajinomoto', g: 31, content: '18個（558g）', nut: { salt: 0.38 } },
+  { id: 'aji-zusshiri-kurobuta', cat: '冷凍食品（市販品）', name: '味の素 ずっしり大餃子 黒豚', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 黒豚 くろぶた 大餃子 ずっしり', fixed: 2.8, kcal: 61, fat: 2.7, carb: 6.3, src: 'ajinomoto', g: 31, content: '9個（279g）', nut: { salt: 0.3 } },
+  { id: 'aji-takumi-sui', cat: '冷凍食品（市販品）', name: '味の素 匠 水餃子', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 水餃子 すいぎょうざ 水ギョーザ 匠 たくみ', fixed: 2.8, kcal: 67, fat: 3.1, carb: 6.9, src: 'ajinomoto', g: 30, content: '12個（360g）', nut: { salt: 0.3 } },
+  { id: 'aji-nabe-sui', cat: '冷凍食品（市販品）', name: '味の素 鍋にスープに水餃子', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 水餃子 すいぎょうざ 水ギョーザ 鍋 スープ', fixed: 0.9, kcal: 25, fat: 0.7, carb: 3.7, src: 'ajinomoto', g: 13, content: '標準24個', nut: { salt: 0.12 } },
+  { id: 'aji-conditioning', cat: '冷凍食品（市販品）', name: '味の素 コンディショニングギョーザ', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ あじのもと 味の素 味の素冷凍食品 焼き餃子 アスリート For ATHLETE 高たんぱく たんぱく', fixed: 2.0, kcal: 32, fat: 0.9, carb: 4.1, src: 'ajinomoto', g: 24, content: '標準30個（720g）', nut: { salt: 0.29 } },
+  { id: 'ohsho-hanetsuki', cat: '冷凍食品（市販品）', name: '大阪王将 羽根つき餃子', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ おおさかおうしょう 大阪王将 イートアンド 焼き餃子 羽根つき はねつき', fixed: 0.83, kcal: 38, fat: 1.7, carb: 4.82, src: 'ohsho', g: 24.3, content: '12個（ぎょうざ292g・たれ別）', nut: { salt: 0.27 }, srcNote: '公式は100gあたりの表示のため、内容量÷個数で1個の重さを出して換算した値です' },
+  { id: 'ohsho-stamina', cat: '冷凍食品（市販品）', name: '大阪王将 羽根つきスタミナ肉餃子', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ おおさかおうしょう 大阪王将 イートアンド 焼き餃子 羽根つき スタミナ 肉餃子 にくぎょうざ', fixed: 1.33, kcal: 49, fat: 2.57, carb: 5.06, src: 'ohsho', g: 25.2, content: '12個（ぎょうざ302g）', nut: { salt: 0.3 }, srcNote: '公式は100gあたりの表示のため、内容量÷個数で1個の重さを出して換算した値です' },
+  { id: 'ohsho-spice', cat: '冷凍食品（市販品）', name: '大阪王将 羽根つきスパイス肉餃子', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ おおさかおうしょう 大阪王将 イートアンド 焼き餃子 羽根つき スパイス 肉餃子', fixed: 1.1, kcal: 42, fat: 2.0, carb: 5.0, src: 'ohsho', g: 25.2, content: '12個（ぎょうざ302g）', nut: { salt: 0.2 } },
+  { id: 'ohsho-oot', cat: '冷凍食品（市販品）', name: '大阪王将 肉汁大粒餃子', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ おおさかおうしょう 大阪王将 イートアンド 焼き餃子 肉汁 大粒 おおつぶ', fixed: 1.4, kcal: 64, fat: 3.7, carb: 6.4, src: 'ohsho', g: 30, content: '標準24個（720g）', nut: { salt: 0.4 } },
+  { id: 'ohsho-bakudan', cat: '冷凍食品（市販品）', name: '大阪王将 肉汁爆弾餃子', unit: '1個', defVal: 5, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ おおさかおうしょう 大阪王将 イートアンド 焼き餃子 肉汁 爆弾 ばくだん', fixed: 1.5, kcal: 67, fat: 2.4, carb: 10.0, src: 'ohsho', g: 35, content: '標準20個（700g）', nut: { salt: 0.3 } },
+  { id: 'ohsho-purumochi', cat: '冷凍食品（市販品）', name: '大阪王将 ぷるもち水餃子', unit: '1個', defVal: 6, pcChips: [4, 5, 6, 8, 10, 12], keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく ぎょうざ ギョーザ 餃子 ギョウザ ぎょーざ 冷凍餃子 冷凍ギョーザ おおさかおうしょう 大阪王将 イートアンド 水餃子 すいぎょうざ 水ギョーザ ぷるもち', fixed: 0.63, kcal: 31, fat: 0.97, carb: 4.88, src: 'ohsho', g: 17, content: '標準15個（255g）', nut: { salt: 0.14 }, srcNote: '公式は100gあたりの表示のため、内容量÷個数で1個の重さを出して換算した値です' },
+
   // シリアル（市販品）。各社公式サイトの1食分の栄養成分表示。牛乳などは別に記録
   { id: 'calbee-frugra', cat: 'シリアル（市販品）', name: 'カルビー フルグラ', unit: '1食分（50g）', keys: 'しりある シリアル ぐらのーら グラノーラ ふるぐら フルグラ かるびー カルビー', fixed: 3.7, kcal: 221, fat: 7.8, carb: 36.2, src: 'calbee', g: 50, content: '', nut: { salt: 0.3, fib: 4.5, ca: 16, fe: 5.0, va: 257, vd: 1.84, b1: 0.40, ne: 4.4, b6: 0.44, b12: 0.80, fol: 80, pant: 1.6 } },
   { id: 'calbee-frugra-off', cat: 'シリアル（市販品）', name: 'カルビー フルグラ 糖質オフ', unit: '1食分（50g）', keys: 'しりある シリアル ぐらのーら グラノーラ ふるぐら フルグラ かるびー カルビー 糖質オフ とうしつおふ', fixed: 9.3, kcal: 238, fat: 12.7, carb: 25.1, src: 'calbee', g: 50, content: '', nut: { salt: 0.2, fib: 6.9, ca: 120, fe: 5.0, va: 257, vd: 1.84, b1: 0.40, ne: 5.5, b6: 0.44, b12: 0.80, fol: 96, pant: 1.6 } },
@@ -1242,11 +1264,13 @@ const DISH_SRC = { kfc: 'ケンタッキーフライドチキン公式「栄養�
   pet2: '主なメーカー（ルイボスティー・ジャスミン茶・コーン茶・爽健美茶など）の栄養成分表示から、100mLあたり エネルギー0kcal・たんぱく質0g・食塩相当量0.02gとして計算した目安です。ビタミンなどは表示がないので「わからない」にしています（2026/12/3確認）',
   choco: 'メーカー公式サイトの栄養成分表示の値です（2026/12/3確認）',
   pbar: 'メーカー公式サイトの栄養成分表示の値です（幅がある値は中間。2026/12/3確認）',
+  ajinomoto: '味の素冷凍食品公式サイトの栄養成分表示の値です（2026/12/5確認）',
+  ohsho: '大阪王将（イートアンドフーズ）公式サイトの栄養成分表示の値です（2026/12/5確認）',
   supp: 'メーカーの表示（サプリメントは栄養成分表示、医薬品は成分・分量）から計算した値です（2026/11/28確認）' };
 const FROZEN_SRC = ['kinrei', 'nichirei', 'umios', 'nissin']; // 冷凍食品：スープまで全部食べた場合の値
 function dishItem(d, sel, opt) {
   if (d.gu) return guDishItem(d, sel, opt);
-  if (d.fixed != null) return { kind: 'dish', id: d.id, name: d.name, unit: d.unit, protein: d.fixed, kcal: d.kcal ?? null, fat: d.fat ?? null, carb: d.carb ?? null, basis: 'unit', grams: d.g, brand: d.src || true, chips: [1, 2, 3, 4, 5] };
+  if (d.fixed != null) return { kind: 'dish', id: d.id, name: d.name, unit: d.unit, protein: d.fixed, kcal: d.kcal ?? null, fat: d.fat ?? null, carb: d.carb ?? null, basis: 'unit', grams: d.g, brand: d.src || true, chips: d.pcChips || [1, 2, 3, 4, 5] };
   let p = 0, g = 0, k = 0, fa = 0, cb = 0, ok = true, nut = true;
   for (const [c, w] of d.items) {
     const f = getFood(c);
@@ -1350,6 +1374,7 @@ function dishNote(id, item) {
   const d = d0;
   if (d.fixed != null && FROZEN_SRC.includes(d.src)) return `${DISH_SRC[d.src]}（${d.unit}${d.content ? '・内容量' + d.content : ''}）。スープまで全部食べた場合の値です。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.cat === 'シリアル（市販品）') return `${d.src === 'calbee' ? DISH_SRC.calbee : '日清シスコ公式サイトの栄養成分表示の値です（2026/12/1確認）'}（${d.unit}あたり）。シリアルだけの値なので、牛乳やヨーグルトは別に記録してください。書いていない栄養素はオートミールの値から推計します。`;
+  if (d.fixed != null && (d.src === 'ajinomoto' || d.src === 'ohsho')) return `${DISH_SRC[d.src]}（${d.unit}${d.g}gあたり・内容量${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}餃子だけの値で、たれは入っていません。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'nissui') return `${DISH_SRC.nissui}（${d.unit}${d.g}gあたり・内容量${d.content}）。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'supp') return `${DISH_SRC.supp}（${d.unit}あたり。1日の目安は${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}商品の改良で変わることがあるので、お手元の箱の表示があればそちらを優先してください。`;
   if (d.fixed != null && d.src === 'herb') return DISH_SRC.herb;
@@ -2464,7 +2489,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.5.0</p>
+    <p class="tiny muted">たんぱく質ノート v1.5.1</p>
   </div>`;
 }
 
@@ -4160,6 +4185,7 @@ const NUT_LIKE_RULES = [
   // 冷凍食品など市販品：名前から種類を決める（新しい商品は公式の値を入れるだけで、ビタミンなどは自動で推計される）
   d => d.fixed == null || ['supp', 'yogurt', 'beer', 'kfc', 'meiji', 'choco', 'pbar', 'herb', 'pet2'].includes(d.src) ? null
     : /焼きおにぎり|焼おにぎり/.test(d.name) ? 'food:01112'
+    : /餃子|ギョーザ/.test(d.name) ? 'food:18002' // 冷凍餃子：成分表の「ぎょうざ」から
     : /冷やし中華|冷麺/.test(d.name) ? 'hiyashichuka'
     : /焼そば|焼きそば|ジャージャー|ビャンビャン|あんかけ焼/.test(d.name) ? 'yakisoba'
     : /うどん/.test(d.name) ? 'nikuudon'
