@@ -1594,13 +1594,72 @@ function dateLabel(s) {
   return `${prefix}${d.getMonth() + 1}/${d.getDate()}(${wd})`;
 }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function toast(msg) {
+function toast(msg, swimIds) {
   const t = $('#toast');
   t.textContent = msg;
   t.classList.toggle('top', !$('#sheet').hidden); // シートを開いているときは、下のボタンにかぶらないよう上に出す
   t.hidden = false;
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { t.hidden = true; }, Math.max(2200, String(msg).length * 90));
+  swimToast(t, swimIds);
+}
+
+/* 記録したとき：めだかがお知らせを引っぱって泳いできて、記録した行の横でぴょこっと跳ねて消える。
+   達成のとき（hopMedaka：画面の真ん中で大きく跳ねる）と見分けがつくよう、小さく短くする */
+function swimToast(t, ids) {
+  if (swimToast.stop) swimToast.stop();
+  if (!ids || !ids.length || !t.animate) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const W = 52, H = Math.round(W * 220 / 331);
+  const tr = t.getBoundingClientRect();
+  const fish = document.createElement('img');
+  fish.src = 'characters/medaka-kihon.png'; fish.alt = ''; fish.className = 'swim-medaka';
+  fish.style.width = W + 'px'; fish.style.height = H + 'px';
+  document.body.appendChild(fish);
+  const vw = window.innerWidth;
+  const y0 = tr.top + tr.height / 2 - H / 2;
+  const xStop = Math.max(4, tr.left - W - 2); // お知らせの左どなり（めだかは左向き）
+  const ease = 'cubic-bezier(.2,.7,.3,1)';
+  const anims = [];
+  let timer = 0, alive = true;
+  const stop = () => { if (!alive) return; alive = false; clearTimeout(timer); anims.forEach(a => a.cancel()); fish.remove(); if (swimToast.stop === stop) swimToast.stop = null; };
+  swimToast.stop = stop;
+  const go = (el, frames, opt) => { const a = el.animate(frames, opt); anims.push(a); return a; };
+  // 1. 右から泳いできて、お知らせを引っぱってくる
+  const dist = vw - tr.left + 10;
+  go(t, [{ transform: `translateX(calc(-50% + ${dist}px))` }, { transform: 'translateX(-50%)' }], { duration: 750, easing: ease });
+  go(fish, [{ transform: `translate(${vw + 10}px,${y0}px)` }, { transform: `translate(${xStop}px,${y0}px)` }], { duration: 750, easing: ease, fill: 'forwards' });
+  // 2. 記録した行へ（見えていれば）。見えていない・達成の跳ねと重なるときは、そのまま左へ泳いで消える
+  timer = setTimeout(() => {
+    if (!alive) return;
+    const rows = ids.map(id => document.querySelector(`#tab-today .entry[data-edit="${id}"]`)).filter(Boolean);
+    const tab = document.querySelector('.tabbar');
+    const bottom = window.innerHeight - (tab ? tab.getBoundingClientRect().height : 0);
+    const row = rows[rows.length - 1];
+    const rr = row && row.getBoundingClientRect();
+    if (!row || hopMedaka.busy || !$('#sheet').hidden || rr.top < 0 || rr.bottom > bottom) {
+      go(fish, [{ transform: `translate(${xStop}px,${y0}px)` }, { transform: `translate(${-W - 20}px,${y0}px)` }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).onfinish = stop;
+      return;
+    }
+    rows.forEach(r => { r.classList.remove('just-added'); void r.offsetWidth; r.classList.add('just-added'); });
+    const pg = row.querySelector('.pg');
+    const pr = (pg || row).getBoundingClientRect();
+    const x1 = Math.max(4, pr.left - W - 8), y1 = rr.top + rr.height / 2 - H / 2;
+    const flip = x1 > xStop ? ' scaleX(-1)' : ''; // 右へ行くときは右を向く
+    const mv = go(fish, [{ transform: `translate(${xStop}px,${y0}px)${flip}` }, { transform: `translate(${x1}px,${y1}px)${flip}` }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
+    mv.onfinish = () => {
+      if (!alive) return;
+      const at = `translate(${x1}px,${y1}px)`;
+      go(fish, [
+        { transform: `${at} translateY(0)`, opacity: 1 },
+        { transform: `${at} translateY(-14px) rotate(-12deg)`, opacity: 1, offset: .22 },
+        { transform: `${at} translateY(0) rotate(4deg)`, opacity: 1, offset: .44 },
+        { transform: `${at} translateY(-8px) rotate(-6deg)`, opacity: 1, offset: .62 },
+        { transform: `${at} translateY(0)`, opacity: 1, offset: .78 },
+        { transform: `${at} translateY(-4px) scale(.7)`, opacity: 0 }
+      ], { duration: 900, easing: 'ease-out', fill: 'forwards' }).onfinish = stop;
+    };
+  }, 850);
 }
 
 /* カタカナ→ひらがな、全角半角統一、記号・空白除去 */
@@ -2375,7 +2434,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.96</p>
+    <p class="tiny muted">たんぱく質ノート v1.4.97</p>
   </div>`;
 }
 
@@ -2745,9 +2804,10 @@ function closeOrBack() {
   const n = had ? multiCtx.added.length : 0;
   const total = had ? r1(multiCtx.added.reduce((a, x) => a + (Number(x.protein) || 0), 0)) : 0;
   const added0 = had ? multiCtx.added[0] : null;
+  const addedIds = had ? multiCtx.added.map(x => x.id).filter(Boolean) : [];
   multiCtx = null;
   closeSheet();
-  if (had) toast(n === 1 ? `${dispName(added0.name).name}（たんぱく質 ${fmt(total)}g）を記録しました` : `${n}品・たんぱく質 ${fmt(total)}g を記録しました`);
+  if (had) toast(n === 1 ? `${dispName(added0.name).name}（たんぱく質 ${fmt(total)}g）を記録しました` : `${n}品・たんぱく質 ${fmt(total)}g を記録しました`, addedIds);
 }
 
 /* めだかをタップ：ぴょんと跳ねて画面の真ん中で大きく見せ、元の場所へ戻る */
@@ -3635,7 +3695,7 @@ function openMlForm(id, opts = {}) {
       if (meal && submitter === 'rec') {
         const e = mlEntry(target, meal);
         addEntry(viewDate, e);
-        toast(`${name} ${fmt(e.protein)}g を${mealLabel(meal)}に記録しました`);
+        toast(`${name} ${fmt(e.protein)}g を${mealLabel(meal)}に記録しました`, [lastAddedId]);
         closeSheet(); render();
       } else if (meal) {
         toast('マイリストに登録しました');
@@ -4663,7 +4723,7 @@ document.addEventListener('click', ev => {
       const data = foodEntryData(sheetCtx, sheetCtx.meal);
       if (!data) return;
       if (sheetCtx.editing) { updateEntry(viewDate, sheetCtx.editing.id, data); toast('修正しました'); }
-      else { addEntry(viewDate, data); if (!(multiCtx && multiCtx.returnTo)) toast(`${data.name} ${fmt(data.protein)}g を記録しました`); }
+      else { addEntry(viewDate, data); if (!(multiCtx && multiCtx.returnTo)) toast(`${data.name} ${fmt(data.protein)}g を記録しました`, [lastAddedId]); }
       afterSave(data);
       break;
     }
@@ -4673,7 +4733,7 @@ document.addEventListener('click', ev => {
       if (!(v > 0)) return;
       const data = itemEntryData(it, v, sheetCtx.meal, sheetCtx.mlId);
       if (sheetCtx.editing) { updateEntry(viewDate, sheetCtx.editing.id, data); toast('修正しました'); }
-      else { addEntry(viewDate, data); if (!(multiCtx && multiCtx.returnTo)) toast(`${it.name} ${fmt(data.protein)}g を記録しました`); }
+      else { addEntry(viewDate, data); if (!(multiCtx && multiCtx.returnTo)) toast(`${it.name} ${fmt(data.protein)}g を記録しました`, [lastAddedId]); }
       afterSave(data);
       break;
     }

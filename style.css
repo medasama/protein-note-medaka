@@ -585,3 +585,9 @@ html.not-today{--muted2:#74574f}
 .nbd-bar span.supp{background:repeating-linear-gradient(135deg,var(--primary) 0 3px,var(--bar-soft,#9fd6e4) 3px 6px)}
 
 .gu-fixed{margin:0 2px 8px;line-height:1.5}
+
+/* 記録したとき：お知らせを引っぱって泳いでくるめだか・記録した行を光らせる */
+.swim-medaka{position:fixed;left:0;top:0;z-index:41;pointer-events:none;will-change:transform}
+.entry.just-added{animation:justAdded 1.8s ease-out;border-radius:8px}
+@keyframes justAdded{0%,100%{background:transparent;box-shadow:0 0 0 0 transparent}15%,55%{background:var(--chip-bg);box-shadow:0 0 0 6px var(--chip-bg)}}
+@media (prefers-reduced-motion: reduce){.entry.just-added{animation:none}}
