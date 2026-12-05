@@ -602,7 +602,7 @@ html.not-today{--muted2:#74574f}
 .swipe-row.open .swipe-del{visibility:visible}
 .toast-undo{margin-left:10px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
 
-/* めだか図鑑（v1.6.0） */
+/* めだかさま図鑑（v1.6.0） */
 .hito-zk img{width:82px}
 .hito span small{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:2px}
 .zk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0565b;vertical-align:middle;margin-left:4px}

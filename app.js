@@ -2106,7 +2106,7 @@ function ringSvg(ratio, st) {
   </svg>`;
 }
 
-/* ---------- めだか図鑑（v1.6.0） ----------
+/* ---------- めだかさま図鑑（v1.6.0） ----------
    おまけ機能。もらったカードだけ並べる（進み具合・まだのカードは見せない）。一度入ったカードは消えない。
    数え始めは図鑑を入れた日（state.zukan.start）から。連続ではなく「合計で何日達成したか」で数える。
    美容ビタミン満タンだけは何度でももらえて、回数を数える。絵の番号と割り当ては、プロジェクトの文書「めだかさまキャラ一覧」「めだか図鑑の割り当て」 */
@@ -2171,7 +2171,7 @@ function openZukan() {
     const groups = [...new Set(have.map(c => c.group))];
     body = `<div class="zk-detail" id="zkDetail"></div>` + groups.map(g => `<h4 class="zk-h">${g}</h4><div class="zk-grid">${have.filter(c => c.group === g).map(c => zukanCardHtml(c, z.cards[c.id])).join('')}</div>`).join('');
   }
-  openSheet('めだか図鑑', body, () => {
+  openSheet('めだかさま図鑑', body, () => {
     if (!have.length) return;
     const newest = have.slice().sort((a, b) => (z.cards[b.id].last > z.cards[a.id].last ? 1 : -1))[0];
     zukanDetail(newest.id);
@@ -2221,7 +2221,7 @@ function hitokoto(ratio) {
   let img = `medaka-m${st}.png`, cls = `hito-m${st}`, sub = '';
   if (!(showNutri() && !nutriByCode)) {
     const got = zukanCheck(viewDate, ratio, st);
-    if (got.length) { if (!past) hitokoto.pending = true; else toast('めだか図鑑に入ったよ'); }
+    if (got.length) { if (!past) hitokoto.pending = true; else toast('めだかさま図鑑に入ったよ'); }
   }
   const z = state.zukan;
   if (!past && st >= 4 && z && z.show && z.show.date === viewDate) {
@@ -2239,6 +2239,9 @@ hitokoto.seen = {};
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
 const NEWS = [
+  { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
+    items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
+      '冷凍餃子（味の素冷凍食品・大阪王将）とかつおのたたきを追加しました'] },
   { id: '2026-11-nutri', date: '2026年11月', banner: '更新！！ほかの栄養素も見られるようになったよ！ 見たい人は設定画面から表示をオンにしてね！', go: 'settings',
     items: ['食塩・食物繊維・カルシウム・鉄・ビタミンも見られるようになりました（設定の「表示」でオンにした人だけ）',
       '鍋・みそ汁・焼肉・すき焼き・カレーで、具の量を直せるようになりました。鍋は味（だし・たれ）も選べます',
@@ -2516,7 +2519,7 @@ function renderSettings() {
   </div>
 
   <div class="card">
-    <button class="entry" id="zukanBtn"><span class="nm"><div>めだか図鑑 <span class="zk-dot" id="zukanDot" ${zukanHasNew() ? '' : 'hidden'}></span></div><div class="tiny muted">会えためだか ${state.zukan ? Object.keys(state.zukan.cards).length : 0}</div></span><span class="pg">›</span></button>
+    <button class="entry" id="zukanBtn"><span class="nm"><div>めだかさま図鑑 <span class="zk-dot" id="zukanDot" ${zukanHasNew() ? '' : 'hidden'}></span></div><div class="tiny muted">会えためだか ${state.zukan ? Object.keys(state.zukan.cards).length : 0}</div></span><span class="pg">›</span></button>
   </div>
 
   <div class="card" id="dispCard">
@@ -2583,7 +2586,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.0</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.1</p>
   </div>`;
 }
 
@@ -4870,6 +4873,7 @@ document.addEventListener('click', ev => {
   if (ds.newsx) { markNewsSeen(); render(); return; }
   if (ds.newsgo) {
     markNewsSeen();
+    if (NEWS[0].go === 'zukan') { switchTab('settings'); openZukan(); return; }
     switchTab(NEWS[0].go || 'settings');
     const el = $('#dispCard'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     return;
