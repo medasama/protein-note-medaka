@@ -535,7 +535,8 @@ const kw2 = (keys, suf) => keys.split(' ').map(k => k + suf).join(' ');
 // [id, ネタの名前, 探す言葉, [[食品コード, g, 名前], ...], シャリg]
 const SUSHI_NIGIRI = [
   ['sushi-maguro', 'まぐろ', 'まぐろ 鮪 マグロ 赤身', [['10253', 12, 'まぐろ（赤身）']]],
-  ['sushi-chutoro', '中トロ', 'とろ トロ 中とろ 中トロ 大とろ 大トロ まぐろ マグロ', [['10254', 12, 'まぐろ（とろ）']]],
+  ['sushi-chutoro', '中トロ', 'とろ トロ 中とろ 中トロ まぐろ マグロ', [['10253', 6, 'まぐろ（赤身）'], ['10254', 6, 'まぐろ（脂身）']]],
+  ['sushi-ootoro', '大トロ', 'とろ トロ 大とろ 大トロ まぐろ マグロ', [['10254', 12, 'まぐろ（大トロ）']]],
   ['sushi-salmon', 'サーモン', 'さーもん サーモン 鮭 サケ', [['10130', 12, 'サーモン']]],
   ['sushi-hamachi', 'はまち', 'はまち ハマチ', [['10411', 12, 'はまち']]],
   ['sushi-buri', 'ぶり', 'ぶり 鰤 ブリ', [['10241', 12, 'ぶり']]],
@@ -1232,7 +1233,7 @@ for (const [code, fish, keys, unit, raw, yaki, yr, ni, nr, kinds0] of FISH_DISHE
    1切れの重さは FOOD_UNITS と同じ一般的な目安。たんぱく質は成分表の「生」の値 */
 const SASHIMI = [
   ['まぐろ', 'まぐろ 鮪 マグロ', 'まぐろの刺身（赤身）', '10253', 12, '1切れ', 6],
-  ['まぐろ', 'まぐろ 鮪 マグロ とろ トロ 中とろ 中トロ 大とろ', 'まぐろの刺身（とろ）', '10254', 12, '1切れ', 6],
+  ['まぐろ', 'まぐろ 鮪 マグロ とろ トロ 大とろ 大トロ', 'まぐろの刺身（大トロ）', '10254', 12, '1切れ', 6],
   ['かつお', 'かつお 鰹 カツオ', 'かつおの刺身', '10086', 20, '1切れ', 5],
   ['サーモン', 'サーモン さーもん', 'サーモンの刺身', '10130', 15, '1切れ', 5],
   ['ぶり', 'ぶり 鰤 ブリ', 'ぶりの刺身', '10241', 15, '1切れ', 5],
@@ -1277,6 +1278,10 @@ SASHIMI.forEach(([fish, keys, name, code, w, unit, n], i) => {
     chips: unit === '1人前' ? [0.5, 1, 1.5, 2] : [3, 4, 5, 6, 8, 10],
     keys: `${keys} 刺身 さしみ お刺身 生`, items: [[code, w, name.replace(/の刺身.*/, '')], ['17007', unit === '1人前' ? 5 : unit === '1尾' ? 0.5 : 1, 'しょうゆ']] });
 });
+// まぐろの中トロ：成分表には「赤身」と「脂身（大トロ）」しかないので、半分ずつとして計算した目安
+DISHES.push({ id: 'sashimi-chutoro', name: 'まぐろの刺身（中トロ）', unit: '1切れ', fish: 'まぐろ', ord: 0.5, sashimi: true, defVal: 6, chips: [3, 4, 5, 6, 8, 10],
+  keys: 'まぐろ 鮪 マグロ とろ トロ 中とろ 中トロ 刺身 さしみ お刺身 生',
+  items: [['10253', 6, 'まぐろ（赤身）'], ['10254', 6, 'まぐろ（脂身）'], ['17007', 1, 'しょうゆ']] });
 // かつおのたたき：成分表に「たたき」は無いので、表面を焼くだけの身は「かつお（春獲り）生」で計算。ぽん酢と薬味（玉ねぎ・ねぎ・にんにく・しょうが）は1切れあたりの目安
 DISHES.push({ id: 'katsuo-tataki', name: 'かつおのたたき', unit: '1切れ', fish: 'かつお', ord: 0.6, sashimi: true, defVal: 5, chips: [3, 4, 5, 6, 8, 10],
   keys: 'かつお 鰹 カツオ たたき タタキ かつおのたたき カツオのたたき 鰹のたたき かつおたたき カツオタタキ 土佐造り',
@@ -1285,7 +1290,7 @@ DISHES.push({ id: 'katsuo-tataki', name: 'かつおのたたき', unit: '1切れ
    魚と1切れの重さは上の SASHIMI と同じ。1人前で数える魚（あじ・いわし・いか・ふぐ・しらす・うに）は g で入れる */
 {
   const SASHIMI_GROUP = [
-    ['まぐろ・サーモン・かつお', ['10253', '10254', '10255', '10130', '10086', '10085']],
+    ['まぐろ・サーモン・かつお', ['10253', 'chutoro', '10254', '10255', '10130', '10086', '10085']],
     ['ぶり・あじの仲間', ['10241', '10411', '10233', '10424', '10185', '10389', '10047', '10163', '10171', '10215']],
     ['白身', ['10408', '10410', '10103', '10188', '10116', '10037', '10107', '10236']],
     ['いか・たこ・えび・かに', ['10345', '10362', '10319', '10321', '10335']],
@@ -1296,11 +1301,12 @@ DISHES.push({ id: 'katsuo-tataki', name: 'かつおのたたき', unit: '1切れ
   const gu = SASHIMI.map(([, , name, code, w, unit]) => unit === '1人前'
     ? [`s${code}`, short(name), code, w, null, 'g']
     : [`s${code}`, short(name), code, w * 3, null, [w, unit.replace(/^1/, '')]]);
+  gu.splice(1, 0, ['schutoro', 'まぐろ中トロ', '10254', 36, [['10253', 0.5, '赤身'], ['10254', 0.5, '脂身']], [12, '切れ']]); // 中トロは赤身と脂身を半分ずつ
   DISHES.push({ id: 'sashimi-pick', name: '刺身', unit: '1人前', fish: null, sashimi: true, gu,
     firstFor: ['刺身', 'さしみ', 'お刺身', 'おさしみ', '刺し盛り', '刺盛り', 'お造り', '造り'].map(norm),
     keys: '刺身 さしみ お刺身 おさしみ 刺し盛り 刺盛り 刺身盛り合わせ 刺身の盛り合わせ 盛り合わせ お造り 造り 具を選ぶ',
     items: [['17007', 5, 'しょうゆ']],
-    guDef: ['s10253', 's10130', 's10241'],
+    guDef: [], // はじめは何も選ばない（食べた魚だけ選ぶ）
     guGroups: SASHIMI_GROUP.map(([g, codes]) => [g, codes.map(c => `s${c}`).filter(k => gu.some(x => x[0] === k))]) });
 }
 const FISH_KEYS = {};
@@ -2769,7 +2775,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.19</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.20</p>
   </div>`;
 }
 
@@ -3038,11 +3044,13 @@ function openMultiResults() {
       const key = `${i}:${j}`;
       const done = c.done[key];
       const nut = showNut() ? (x => x.kcal == null ? '' : `・${x.kcal}kcal`)(entryNut(e)) : '';
-      return `<div class="mrow">
+      const gr = guRow(cand, e, nut); // 具を選べる料理（刺身・みそ汁など）は目立たせて、そこから選びやすく
+      return `<div class="mrow ${gr ? 'gu-pick' : ''}">
         <button class="food" data-mpick="${key}">
-          ${guRow(cand, e, nut) || `<span class="nm"><div>${esc(dispName(e.name).name)}</div><div class="sub">${esc(entryAmountLabel(e))}${nut}${multiCandSub(cand) ? '・' + esc(multiCandSub(cand)) : ''}</div></span>`}
+          ${gr || `<span class="nm"><div>${esc(dispName(e.name).name)}</div><div class="sub">${esc(entryAmountLabel(e))}${nut}${multiCandSub(cand) ? '・' + esc(multiCandSub(cand)) : ''}</div></span>`}
         </button>
-        <button class="madd ${done ? 'done' : ''}" data-madd="${key}" aria-label="${esc(e.name)}を記録"><span class="madd-p">${fmt(e.protein)}g</span><span class="madd-plus">${done ? '✓' : '＋'}</span></button>
+        ${gr && !(e.gu || []).length && !done ? `<button class="madd pick" data-mpick="${key}" aria-label="${esc(e.name)}の中身を選ぶ"><span class="madd-p">選ぶ</span><span class="madd-plus">›</span></button>` // まだ何も選んでいない（刺身）ときは、記録ではなく選ぶ画面へ
+        : `<button class="madd ${done ? 'done' : ''}" data-madd="${key}" aria-label="${esc(e.name)}を記録"><span class="madd-p">${fmt(e.protein)}g</span><span class="madd-plus">${done ? '✓' : '＋'}</span></button>`}
       </div>`;
     }).join('');
     const adds = multiAddedOf(term);
@@ -3084,7 +3092,7 @@ function guRow(cand, e, nut) {
   if (!d || !d.gu) return '';
   const labels = guFull(d, e.gx).gu.filter(g => (e.gu || []).includes(g[0])).map(g => g[1]);
   const dsh = d.dashi && e.dashi ? (d.dashi.find(x => x[0] === e.dashi) || [])[1] : '';
-  return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">具を選ぶ ›</span></div><div class="sub">${dsh ? '味：' + esc(dsh) + '・' : ''}${labels.length ? '具：' + esc(labels.join('・')) : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
+  return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">${d.sashimi ? '魚を選ぶ' : '具を選ぶ'} ›</span></div><div class="sub">${dsh ? '味：' + esc(dsh) + '・' : ''}${labels.length ? (d.sashimi ? '' : '具：') + esc(labels.join('・')) : d.sashimi ? 'タップして魚を選んでください' : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
 }
 function multiCandAt(key) {
   const [i, j] = key.split(':').map(Number);
