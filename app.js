@@ -2098,6 +2098,12 @@ function render() {
   if (currentTab === 'history') renderHistory();
   if (currentTab === 'settings') renderSettings();
   playPendingHop();
+  tabMark();
+}
+/* 下の「設定」タブに赤い点：図鑑に新しいめだかさまが来ているとき */
+function tabMark() {
+  const b = document.querySelector('.tabbar [data-tab="settings"]');
+  if (b) b.classList.toggle('has-new', zukanHasNew());
 }
 
 // めだかの筋肉段階：〜50%=1／〜85%=2／〜100%=3／達成=4
@@ -2299,6 +2305,7 @@ function openZukan() {
     fresh.forEach(id => { z.cards[id].seen = true; });
     if (fresh.length) saveState();
     const en = $('#zukanBtn'); if (en) en.outerHTML = zukanEntryHtml();
+    tabMark();
     if (fresh.length) setTimeout(() => zukanReveal(fresh.slice().reverse()), 450);
   }, { tall: true });
 }
@@ -2348,7 +2355,6 @@ function hitokoto(ratio) {
   if (!past && st >= 4 && z && z.show && z.show.date === viewDate) {
     const c = ZUKAN.find(x => x.id === z.show.id);
     if (c) {
-      sub = '図鑑に入ったよ';
       if (st !== 5) { img = c.img; cls = 'hito-zk'; m = c.msg; } // きらきらの日は、きらきらを優先
     }
   }
@@ -2396,7 +2402,7 @@ function renderToday() {
       <p><button class="btn ghost small" style="background:#fff" data-go="settings">年齢・性別を入れる</button></p>
     </div>`;
   } else if (t.unsupported) {
-    html += `<div class="card"><p>このツールは1歳以上が対象です。乳児の目安量は「設定・出典」を参照してください。</p></div>`;
+    html += `<div class="card"><p>このツールは1歳以上が対象です。乳児の目安量は「設定」を参照してください。</p></div>`;
   }
 
   // サマリー
@@ -2717,7 +2723,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.16</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.17</p>
   </div>`;
 }
 

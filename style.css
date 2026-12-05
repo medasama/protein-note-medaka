@@ -672,3 +672,7 @@ details.sfold[open]>summary::after{transform:rotate(180deg)}
 .tg-j.ok{background:#d8f3e6;color:#1e7a4f}.tg-j.low,.tg-j.high{background:#fde8cf;color:#9a5a12}
 .tg-none{font-size:.86rem;color:var(--muted);padding:6px 0}
 details.sfold[open]>summary{margin-bottom:12px}
+
+/* 設定タブの赤い点（図鑑に新しいめだかさま） */
+.tabbar button{position:relative}
+.tabbar button.has-new .tb-ico::after{content:'';position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 2px var(--card)}
