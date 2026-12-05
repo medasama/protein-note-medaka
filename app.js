@@ -2232,7 +2232,7 @@ function zukanEntryHtml() {
   const latest = ZUKAN.filter(c => z.cards[c.id]).sort((a, b) => (z.cards[a.id].last < z.cards[b.id].last ? 1 : -1))[0] || ZUKAN_BASE;
   const isNew = zukanHasNew();
   return `<button class="zk-entry" id="zukanBtn"><span class="zk-pic">${isNew ? '<span class="zk-q">？？</span>' : `<img src="characters/zukan/${latest.img}" alt="">`}</span>
-    <span class="zk-et"><b>めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}</b><small>${isNew ? '新しいめだかさまが来ているよ' : `会えためだかさま ${list.length}`}</small></span><span class="zk-arr">›</span></button>`;
+    <span class="zk-et"><b>めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}</b><small>${isNew ? '新しいめだかさまが来ているよ' : `めだかさまの数　${list.length}`}</small></span><span class="zk-arr">›</span></button>`;
 }
 function zukanCardHtml(c, hide) {
   const rec = (state.zukan.cards || {})[c.id];
@@ -2287,7 +2287,7 @@ function openZukan() {
   const list = zukanList();
   const fresh = list.filter(c => z.cards[c.id] && !z.cards[c.id].seen).map(c => c.id);
   const bubs = [[10, 0, 8], [28, 2.5, 12], [52, 1.2, 7], [72, 4, 10], [88, 5.5, 8], [40, 3.3, 6]].map(([x, d, w]) => `<i class="zk-bub" style="left:${x}%;animation-delay:${d}s;width:${w}px;height:${w}px"></i>`).join('');
-  const body = `<div class="zk-bubs" aria-hidden="true">${bubs}</div><p class="zk-sub">会えためだかさま ${list.length}</p>
+  const body = `<div class="zk-bubs" aria-hidden="true">${bubs}</div><p class="zk-sub">めだかさまの数　${list.length}</p>
     <div class="zk-grid">${list.map(c => zukanCardHtml(c, fresh.includes(c.id))).join('')}</div>
     ${list.length === 1 ? '<p class="zk-hint">たんぱく質を毎日たくさん食べると新しいめだかさまが遊びに来るよ。どんなめだかさまに会えるかは、お楽しみ。</p>' : ''}`;
   openSheet('めだかさま図鑑', body, sh => {
@@ -2702,7 +2702,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.9</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.10</p>
   </div>`;
 }
 
