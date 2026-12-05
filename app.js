@@ -2185,6 +2185,8 @@ function ringSvg(ratio, st) {
 const ZUKAN = [
   { id: 'first', group: 'はじめて', name: 'はじめての達成めだか', img: 'medaka-c09.png', how: 'はじめて達成した日に会える', msg: 'はじめての達成！おめでとう！' },
   { id: 'beauty', group: 'はじめて', name: '美容ビタミン満タンめだか', img: 'medaka-m5.png', how: '美容ビタミンが全部そろった日に会える', repeat: true },
+  // 3食とも：朝・昼・夕それぞれで、推奨量の3分の1以上（間食・飲み物は数えない）。何度でも。2回目からはNEWや赤い点を付けず、跳ねて見せるだけ（v1.6.18）
+  { id: 'meals3', group: 'はじめて', name: '3食とも達成めだか', img: 'medaka-c07.png', how: '朝・昼・夕の3食とも、1食分（推奨量の3分の1）をとれた日に会える', msg: '3食ともばっちり！！', repeat: true, quiet: true },
   { id: 't3', group: '合計', name: '合計3日達成めだか', img: 'medaka-c03.png', need: 3, msg: '合計3日達成！すごいね！' },
   { id: 't7', group: '合計', name: '合計7日達成めだか', img: 'medaka-c04.png', need: 7, msg: '合計7日達成！！おめでとう！' },
   { id: 't14', group: '合計', name: '合計14日達成めだか', img: 'medaka-c05.png', need: 14 },
@@ -2205,9 +2207,11 @@ function zukanCheck(date, ratio, st) {
   const got = [];
   const give = id => {
     const c = z.cards[id];
-    if (c) { c.count++; c.last = date; c.seen = false; } else z.cards[id] = { first: date, last: date, count: 1, seen: false };
+    if (c) { c.count++; c.last = date; if (!(ZUKAN.find(x => x.id === id) || {}).quiet) c.seen = false; } else z.cards[id] = { first: date, last: date, count: 1, seen: false };
     got.push(id);
   };
+  z.meals3 = z.meals3 || [];
+  if (!z.meals3.includes(date) && meals3Done(date)) { z.meals3.push(date); give('meals3'); }
   if (!z.ach.includes(date)) {
     z.ach.push(date);
     if (!z.cards.first) give('first');
@@ -2216,12 +2220,22 @@ function zukanCheck(date, ratio, st) {
   if (st === 5 && !z.beauty.includes(date)) { z.beauty.push(date); give('beauty'); }
   if (got.length) {
     if (date === todayStr()) {
-      const main = got.filter(id => id !== 'beauty').pop() || got[0];
-      z.show = { date, id: main };
+      // 今日の画面にその日ずっと出すのは、はじめて会えたカード（2回目からの3食ともは跳ねて見せるだけ）
+      const main = got.filter(id => id !== 'beauty' && z.cards[id].count === 1).pop();
+      if (main) z.show = { date, id: main };
+      else if (got.includes('meals3')) hitokoto.flash = { date, id: 'meals3' };
     }
     saveState();
   }
   return got;
+}
+/* 朝・昼・夕の3食とも、推奨量の3分の1以上とれたか */
+function meals3Done(date) {
+  const t = computeTargets(state.profile);
+  if (!t || t.unsupported || !t.goal) return false;
+  const per = t.goal / 3, sum = { b: 0, l: 0, d: 0 };
+  for (const e of dayEntries(date)) if (e.meal in sum) sum[e.meal] += Number(e.protein) || 0;
+  return ['b', 'l', 'd'].every(k => sum[k] >= per - 1e-9);
 }
 function zukanHasNew() { const z = state.zukan; return !!z && Object.values(z.cards).some(c => !c.seen); }
 // はじめからいる「めだかさま」（12番）。図鑑はこの1匹から始まる（v1.6.3）
@@ -2315,7 +2329,10 @@ function openZukan() {
 function playPendingHop() {
   if (!hitokoto.pending || !$('#sheet').hidden || currentTab !== 'today') return;
   hitokoto.pending = false;
-  setTimeout(() => hopMedaka($('.hop img')), 350);
+  setTimeout(() => hopMedaka($('.hop img'), () => {
+    const fl = hitokoto.flash;
+    if (fl && fl.shown) { hitokoto.flash = null; if (currentTab === 'today') render(); }
+  }), 350);
 }
 function hitokoto(ratio) {
   const past = viewDate !== todayStr();
@@ -2349,10 +2366,16 @@ function hitokoto(ratio) {
   let img = `medaka-m${st}.png`, cls = `hito-m${st}`, sub = '';
   if (!(showNutri() && !nutriByCode)) {
     const got = zukanCheck(viewDate, ratio, st);
-    if (got.length) { if (!past) hitokoto.pending = true; else toast('めだかさま図鑑に入ったよ'); }
+    if (got.length) { if (!past) hitokoto.pending = true; else if (got.some(id => !zk().cards[id].seen)) toast('めだかさま図鑑に入ったよ'); }
   }
   const z = state.zukan;
-  if (!past && st >= 4 && z && z.show && z.show.date === viewDate) {
+  const fl = hitokoto.flash;
+  if (!past && st >= 4 && fl && fl.date === viewDate && !(z.show && z.show.date === viewDate) && st !== 5) {
+    // 2回目からの3食とも：跳ねるあいだだけ、このめだかさま。跳ね終わったら普段のめだかさまに戻す
+    const c = ZUKAN.find(x => x.id === fl.id);
+    if (c) { img = c.img; cls = 'hito-zk'; m = c.msg; fl.shown = true; }
+  }
+  else if (!past && st >= 4 && z && z.show && z.show.date === viewDate) {
     const c = ZUKAN.find(x => x.id === z.show.id);
     if (c) {
       if (st !== 5) { img = c.img; cls = 'hito-zk'; m = c.msg; } // きらきらの日は、きらきらを優先
@@ -2723,7 +2746,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.17</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.18</p>
   </div>`;
 }
 
@@ -3102,7 +3125,7 @@ function closeOrBack() {
 }
 
 /* めだかをタップ：ぴょんと跳ねて画面の真ん中で大きく見せ、元の場所へ戻る */
-function hopMedaka(img) {
+function hopMedaka(img, after) {
   if (!img || hopMedaka.busy || !img.animate) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r = img.getBoundingClientRect();
@@ -3126,7 +3149,7 @@ function hopMedaka(img) {
     { transform: at(dx * 0.5, dy * 0.5 - 60, big * 0.55, 10), offset: 0.86 },        // ぴょんと戻る
     { transform: at(0, 0, 1, 0), offset: 1 },
   ], { duration: 2200, easing: 'ease-in-out' });
-  const done = () => { fly.remove(); img.style.visibility = ''; hopMedaka.busy = false; };
+  const done = () => { fly.remove(); img.style.visibility = ''; hopMedaka.busy = false; if (after) after(); };
   a.onfinish = done; a.oncancel = done;
 }
 
