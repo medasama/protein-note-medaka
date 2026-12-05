@@ -2702,7 +2702,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.8</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.9</p>
   </div>`;
 }
 
@@ -4038,7 +4038,7 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
     ${reg || mlSave ? '<div class="small muted" style="margin-bottom:4px">いつも食べる量と内容にして登録します。記録はしません</div>' : ''}
     ${item.kind === 'gen' ? '' : `<div class="tiny muted" id="perUnit">${is100 ? '100g' : esc(item.unit)}あたり たんぱく質 ${fmt(item.protein)}g</div>`}
     ${reg || mlSave ? '' : `<div class="meal-pick">${MEALS.map(([mm, l]) => `<button class="chip ${mm === meal ? 'on' : ''}" data-meal="${mm}">${l}</button>`).join('')}</div>`}
-    <div class="amount-box"><input id="qty" type="number" inputmode="decimal" min="0" step="any" value="${fmt(val)}"><span class="u">${is100 ? 'g' : '× ' + esc(item.unit)}</span></div>
+    <div class="amount-box">${is100 ? '' : '<button class="qstep" data-qstep="-1" aria-label="1つ減らす">−</button>'}<input id="qty" type="number" inputmode="decimal" min="0" step="any" value="${fmt(val)}">${is100 ? '' : '<button class="qstep" data-qstep="1" aria-label="1つ増やす">＋</button>'}<span class="u">${is100 ? 'g' : '× ' + esc(item.unit)}</span></div>
     <div class="chips">${chips.map(q => `<button class="chip" data-q="${q}">${q}${is100 ? 'g' : ''}</button>`).join('')}</div>
     <div id="guBox">${item.sel ? guBoxHtml() : ''}</div>
     ${!reg && !mlSave && !entry && (DISHES.find(x => x.id === item.id) || {}).retail ? `<div class="mhelp"><span class="tiny muted">市販のスープの素・カップスープなら：</span><button class="linkbtn" data-web="${esc((DISHES.find(x => x.id === item.id) || {}).name || '')}">Webで調べて登録</button></div>` : ''}
@@ -5045,6 +5045,14 @@ document.addEventListener('click', ev => {
     sheetCtx.value = Number(ds.g);
     $('#amt').value = ds.g;
     updAmount();
+    return;
+  }
+  if (ds.qstep && sheetCtx && sheetCtx.item) { // ＋/−：1杯・1個ずつ増やす・減らす（0にはしない）
+    const cur = Number($('#qty').value) || 0, st = Number(ds.qstep);
+    let nv = Math.round((cur + st) * 100) / 100;
+    if (nv <= 0) nv = cur > 0.5 ? 0.5 : cur;
+    $('#qty').value = fmt(nv);
+    $('#qty').dispatchEvent(new Event('input'));
     return;
   }
   if (ds.q && sheetCtx && sheetCtx.item) {

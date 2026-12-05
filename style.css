@@ -153,6 +153,10 @@ main{max-width:560px;margin:0 auto;padding:12px 14px}
 .amount-box input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:1.4rem;text-align:right;min-width:0}
 .amount-box input:focus{outline:none;border-color:var(--primary)}
 .amount-box .u{font-size:1.1rem;min-width:2.2em}
+.amount-box .qstep{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card-soft);color:var(--primary);font-size:1.5rem;font-weight:700;line-height:1;padding:0}
+.amount-box .qstep:active{transform:scale(.92)}
+.amount-box:has(.qstep){gap:6px}
+.amount-box:has(.qstep) .u{font-size:.95rem;min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--card-soft);border-radius:999px;padding:7px 12px;font-size:.86rem}
 .chip.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
