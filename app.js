@@ -2168,12 +2168,12 @@ function zukanEntryHtml() {
   const list = zukanList();
   const latest = ZUKAN.filter(c => z.cards[c.id]).sort((a, b) => (z.cards[a.id].last < z.cards[b.id].last ? 1 : -1))[0] || ZUKAN_BASE;
   const isNew = zukanHasNew();
-  return `<button class="zk-entry" id="zukanBtn"><span class="zk-pic">${isNew ? '<span class="zk-q">？？</span>' : `<img src="characters/${latest.img}" alt="">`}</span>
+  return `<button class="zk-entry" id="zukanBtn"><span class="zk-pic">${isNew ? '<span class="zk-q">？？</span>' : `<img src="characters/zukan/${latest.img}" alt="">`}</span>
     <span class="zk-et"><b>めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}</b><small>${isNew ? '新しいめだかさまが来ているよ' : `会えためだかさま ${list.length}`}</small></span><span class="zk-arr">›</span></button>`;
 }
 function zukanCardHtml(c, hide) {
   const rec = (state.zukan.cards || {})[c.id];
-  return `<button class="zk-card${hide ? ' hide' : ''}" data-zk="${c.id}"><span class="zk-halo"><img src="characters/${c.img}" alt=""></span><b>${c.name}</b><i>${rec ? zkDay(rec.first) + (c.repeat && rec.count > 1 ? ` ×${rec.count}` : '') : ''}</i></button>`;
+  return `<button class="zk-card${hide ? ' hide' : ''}" data-zk="${c.id}"><span class="zk-halo"><img src="characters/zukan/${c.img}" alt=""></span><b>${c.name}</b><i>${rec ? zkDay(rec.first) + (c.repeat && rec.count > 1 ? ` ×${rec.count}` : '') : ''}</i></button>`;
 }
 /* タップで大きく見る */
 function zukanZoom(id) {
@@ -2183,7 +2183,7 @@ function zukanZoom(id) {
   const date = rec ? `はじめて：${zkDay(rec.first)}${c.repeat && rec.count > 1 ? `・さいご：${zkDay(rec.last)}・×${rec.count}` : ''}` : '';
   const z = document.createElement('div');
   z.className = 'zk-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', c.name);
-  z.innerHTML = `<div class="zk-zbox"><img src="characters/${c.img}" alt=""><b>${c.name}</b><p>${c.how}</p>${date ? `<p>${date}</p>` : ''}<button class="btn ghost" type="button">とじる</button></div>`;
+  z.innerHTML = `<div class="zk-zbox"><img src="characters/zukan/${c.img}" alt=""><b>${c.name}</b><p>${c.how}</p>${date ? `<p>${date}</p>` : ''}<button class="btn ghost" type="button">とじる</button></div>`;
   const close = () => z.remove();
   z.addEventListener('click', e => { if (e.target === z || e.target.tagName === 'BUTTON') close(); });
   document.body.appendChild(z);
@@ -2204,7 +2204,7 @@ function zukanReveal(ids) {
   st.className = 'zk-stage';
   st.innerHTML = `<div class="zk-ring"></div><div class="zk-msg"><b>新しいめだかさま！</b><span>${c.name}</span></div>`;
   const f = document.createElement('img');
-  f.className = 'zk-fly'; f.src = `characters/${c.img}`; f.alt = '';
+  f.className = 'zk-fly'; f.src = `characters/zukan/${c.img}`; f.alt = '';
   document.body.append(st, f);
   const a1 = f.animate([{ transform: 'scale(.1) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.25) rotate(8deg)', opacity: 1, offset: 0.45 }, { transform: 'scale(.95) rotate(-4deg)', offset: 0.65 }, { transform: 'scale(1.05) rotate(2deg)', offset: 0.8 }, { transform: 'scale(1) rotate(0)' }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
   a1.onfinish = () => {
@@ -2226,7 +2226,7 @@ function openZukan() {
   const bubs = [[10, 0, 8], [28, 2.5, 12], [52, 1.2, 7], [72, 4, 10], [88, 5.5, 8], [40, 3.3, 6]].map(([x, d, w]) => `<i class="zk-bub" style="left:${x}%;animation-delay:${d}s;width:${w}px;height:${w}px"></i>`).join('');
   const body = `<div class="zk-bubs" aria-hidden="true">${bubs}</div><p class="zk-sub">会えためだかさま ${list.length}</p>
     <div class="zk-grid">${list.map(c => zukanCardHtml(c, fresh.includes(c.id))).join('')}</div>
-    ${list.length === 1 ? '<p class="zk-hint">たんぱく質を達成した日に、新しいめだかさまが遊びにくるよ。どんなめだかさまに会えるかは、お楽しみ。</p>' : ''}`;
+    ${list.length === 1 ? '<p class="zk-hint">たんぱく質を毎日たくさん食べると新しいめだかさまが遊びに来るよ。どんなめだかさまに会えるかは、お楽しみ。</p>' : ''}`;
   openSheet('めだかさま図鑑', body, sh => {
     sh.classList.add('zukan');
     // 開いたら見たことにする（入口の「？？」と点も消える）
@@ -2639,7 +2639,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.3</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.4</p>
   </div>`;
 }
 

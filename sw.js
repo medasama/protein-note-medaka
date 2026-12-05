@@ -1,10 +1,11 @@
 // たんぱく質ノート service worker
 // ファイルを更新したら VERSION を上げる（古いキャッシュが消えて新しい版が配られる）
-const VERSION = 'pnm-v1.6.3';
+const VERSION = 'pnm-v1.6.4';
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'photos.js', 'foods.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-maskable-512.png',
   'characters/medaka-kihon.png', 'characters/medaka-swim.png', 'characters/medaka-thanks2.png', 'characters/medaka-jump.png', 'characters/medaka-smile.png', 'characters/medaka-ojigi.png', 'characters/medaka-m1.png', 'characters/medaka-m2.png', 'characters/medaka-m3.png', 'characters/medaka-m4.png', 'characters/medaka-m5.png', 'characters/medaka-c01.png', 'characters/medaka-c03.png', 'characters/medaka-c04.png', 'characters/medaka-c05.png', 'characters/medaka-c06.png', 'characters/medaka-c08.png', 'characters/medaka-c09.png',
+  'characters/zukan/medaka-m1.png', 'characters/zukan/medaka-m5.png', 'characters/zukan/medaka-c01.png', 'characters/zukan/medaka-c03.png', 'characters/zukan/medaka-c04.png', 'characters/zukan/medaka-c05.png', 'characters/zukan/medaka-c06.png', 'characters/zukan/medaka-c08.png', 'characters/zukan/medaka-c09.png',
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
