@@ -2152,44 +2152,89 @@ function zukanCheck(date, ratio, st) {
   return got;
 }
 function zukanHasNew() { const z = state.zukan; return !!z && Object.values(z.cards).some(c => !c.seen); }
-function zukanCardHtml(c, rec, i) {
-  return `<button class="zk-card${rec.seen ? '' : ' new'}" data-zk="${c.id}">${rec.seen ? '' : '<span class="zk-new">NEW</span>'}<img src="characters/${c.img}" alt=""><b>${c.name}</b>${c.repeat ? `<i>×${rec.count}</i>` : ''}</button>`;
+// はじめからいる「めだかさま」（12番）。図鑑はこの1匹から始まる（v1.6.3）
+const ZUKAN_BASE = { id: 'base', name: 'めだかさま', img: 'medaka-m1.png', how: 'たんぱく質いっぱい取るぞ！' };
+// 図鑑に並べる順：新しく会えた順。はじめからいるめだかさまは最後
+function zukanList() {
+  const z = zk();
+  const got = ZUKAN.filter(c => z.cards[c.id]).sort((a, b) => {
+    const fa = z.cards[a.id].first, fb = z.cards[b.id].first;
+    return fa === fb ? ZUKAN.indexOf(b) - ZUKAN.indexOf(a) : (fa < fb ? 1 : -1);
+  });
+  return got.concat([ZUKAN_BASE]);
 }
-function zukanDetail(id) {
-  const c = ZUKAN.find(x => x.id === id), rec = (state.zukan || { cards: {} }).cards[id];
-  const box = $('#zkDetail');
-  if (!c || !rec || !box) return;
-  box.innerHTML = `<img src="characters/${c.img}" alt=""><div><b>${c.name}</b><p>${c.how}</p><p>はじめて：${zkDay(rec.first)}${c.repeat && rec.count > 1 ? `・さいご：${zkDay(rec.last)}・×${rec.count}` : ''}</p></div>`;
-  document.querySelectorAll('.zk-card').forEach(b => b.classList.toggle('on', b.dataset.zk === id));
+function zukanEntryHtml() {
+  const z = zk();
+  const list = zukanList();
+  const latest = ZUKAN.filter(c => z.cards[c.id]).sort((a, b) => (z.cards[a.id].last < z.cards[b.id].last ? 1 : -1))[0] || ZUKAN_BASE;
+  const isNew = zukanHasNew();
+  return `<button class="zk-entry" id="zukanBtn"><span class="zk-pic">${isNew ? '<span class="zk-q">？？</span>' : `<img src="characters/${latest.img}" alt="">`}</span>
+    <span class="zk-et"><b>めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}</b><small>${isNew ? '新しいめだかさまが来ているよ' : `会えためだかさま ${list.length}`}</small></span><span class="zk-arr">›</span></button>`;
+}
+function zukanCardHtml(c, hide) {
+  const rec = (state.zukan.cards || {})[c.id];
+  return `<button class="zk-card${hide ? ' hide' : ''}" data-zk="${c.id}"><span class="zk-halo"><img src="characters/${c.img}" alt=""></span><b>${c.name}</b><i>${rec ? zkDay(rec.first) + (c.repeat && rec.count > 1 ? ` ×${rec.count}` : '') : ''}</i></button>`;
+}
+/* タップで大きく見る */
+function zukanZoom(id) {
+  const c = id === 'base' ? ZUKAN_BASE : ZUKAN.find(x => x.id === id);
+  if (!c) return;
+  const rec = state.zukan.cards[id];
+  const date = rec ? `はじめて：${zkDay(rec.first)}${c.repeat && rec.count > 1 ? `・さいご：${zkDay(rec.last)}・×${rec.count}` : ''}` : '';
+  const z = document.createElement('div');
+  z.className = 'zk-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', c.name);
+  z.innerHTML = `<div class="zk-zbox"><img src="characters/${c.img}" alt=""><b>${c.name}</b><p>${c.how}</p>${date ? `<p>${date}</p>` : ''}<button class="btn ghost" type="button">とじる</button></div>`;
+  const close = () => z.remove();
+  z.addEventListener('click', e => { if (e.target === z || e.target.tagName === 'BUTTON') close(); });
+  document.body.appendChild(z);
+  const img = z.querySelector('img');
+  if (img.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
+    img.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+}
+/* 新しいめだかさまの登場：真ん中に大きく出て、跳ねてから一覧の場所へ入る（古いものから順に） */
+function zukanReveal(ids) {
+  const id = ids.shift();
+  const slot = id && document.querySelector(`.zk-card[data-zk="${id}"]`);
+  if (!slot) return;
+  const done = () => { slot.classList.remove('hide'); slot.querySelector('.zk-halo').insertAdjacentHTML('beforeend', '<span class="zk-new">NEW</span>'); zukanReveal(ids); };
+  const reduce = !document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduce || $('#sheet').hidden) { done(); return; }
+  const c = ZUKAN.find(x => x.id === id);
+  const st = document.createElement('div');
+  st.className = 'zk-stage';
+  st.innerHTML = `<div class="zk-ring"></div><div class="zk-msg"><b>新しいめだかさま！</b><span>${c.name}</span></div>`;
+  const f = document.createElement('img');
+  f.className = 'zk-fly'; f.src = `characters/${c.img}`; f.alt = '';
+  document.body.append(st, f);
+  const a1 = f.animate([{ transform: 'scale(.1) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.25) rotate(8deg)', opacity: 1, offset: 0.45 }, { transform: 'scale(.95) rotate(-4deg)', offset: 0.65 }, { transform: 'scale(1.05) rotate(2deg)', offset: 0.8 }, { transform: 'scale(1) rotate(0)' }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
+  a1.onfinish = () => {
+    const wig = f.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-12px) rotate(-6deg)' }, { transform: 'translateY(0) rotate(6deg)' }, { transform: 'translateY(-8px) rotate(-3deg)' }, { transform: 'translateY(0) rotate(0)' }], { duration: 1100, easing: 'ease-in-out' });
+    wig.onfinish = () => {
+      if ($('#sheet').hidden) { st.remove(); f.remove(); done(); return; }
+      const si = slot.querySelector('img').getBoundingClientRect(), fr = f.getBoundingClientRect();
+      const dx = si.left + si.width / 2 - (fr.left + fr.width / 2), dy = si.top + si.height / 2 - (fr.top + fr.height / 2), sc = si.width / fr.width;
+      st.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+      const a3 = f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }], { duration: 700, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+      a3.onfinish = () => { f.remove(); st.remove(); done(); slot.querySelector('.zk-halo').animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'ease-out' }); };
+    };
+  };
 }
 function openZukan() {
   const z = zk();
-  const have = ZUKAN.filter(c => z.cards[c.id]);
-  let body;
-  if (!have.length) body = `<div class="zk-empty">
-      <div class="zk-tank" aria-hidden="true">
-        <svg viewBox="0 0 300 150" preserveAspectRatio="none"><rect width="300" height="150" fill="var(--w2)" opacity=".55"/><rect y="40" width="300" height="110" fill="var(--w1)" opacity=".35"/>
-          <path d="M22 150 q8 -34 0 -66 M34 150 q-9 -26 3 -50 M268 150 q-7 -24 2 -46 M280 150 q6 -30 -2 -58" stroke="#4c9a6a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/>
-          <rect y="138" width="300" height="12" fill="#c9b79c"/></svg>
-        ${[[30, 0], [55, 1.2], [72, 2.4], [86, 0.7]].map(([x, d]) => `<i class="zk-bub" style="left:${x}%;animation-delay:${d}s"></i>`).join('')}
-        <img class="zk-swim" src="characters/medaka-swim.png" alt="">
-      </div>
-      <p class="zk-empty-t">めだかさまたちは、<br>これからここに集まってくるよ！</p>
-      <p class="small muted">たんぱく質を達成した日に、新しいめだかさまが遊びにくるよ。どんなめだかさまに会えるかは、お楽しみ。</p>
-    </div>`;
-  else {
-    const groups = [...new Set(have.map(c => c.group))];
-    body = `<div class="zk-detail" id="zkDetail"></div>` + groups.map(g => `<h4 class="zk-h">${g}</h4><div class="zk-grid">${have.filter(c => c.group === g).map(c => zukanCardHtml(c, z.cards[c.id])).join('')}</div>`).join('');
-  }
-  openSheet('めだかさま図鑑', body, () => {
-    if (!have.length) return;
-    const newest = have.slice().sort((a, b) => (z.cards[b.id].last > z.cards[a.id].last ? 1 : -1))[0];
-    zukanDetail(newest.id);
-    // 開いたら NEW は見たことにする（次に開いたときは消えている）
-    have.forEach(c => { z.cards[c.id].seen = true; });
-    saveState();
-    const dot = $('#zukanDot'); if (dot) dot.hidden = true;
-  }, { tall: have.length > 0 });
+  const list = zukanList();
+  const fresh = list.filter(c => z.cards[c.id] && !z.cards[c.id].seen).map(c => c.id);
+  const bubs = [[10, 0, 8], [28, 2.5, 12], [52, 1.2, 7], [72, 4, 10], [88, 5.5, 8], [40, 3.3, 6]].map(([x, d, w]) => `<i class="zk-bub" style="left:${x}%;animation-delay:${d}s;width:${w}px;height:${w}px"></i>`).join('');
+  const body = `<div class="zk-bubs" aria-hidden="true">${bubs}</div><p class="zk-sub">会えためだかさま ${list.length}</p>
+    <div class="zk-grid">${list.map(c => zukanCardHtml(c, fresh.includes(c.id))).join('')}</div>
+    ${list.length === 1 ? '<p class="zk-hint">たんぱく質を達成した日に、新しいめだかさまが遊びにくるよ。どんなめだかさまに会えるかは、お楽しみ。</p>' : ''}`;
+  openSheet('めだかさま図鑑', body, sh => {
+    sh.classList.add('zukan');
+    // 開いたら見たことにする（入口の「？？」と点も消える）
+    fresh.forEach(id => { z.cards[id].seen = true; });
+    if (fresh.length) saveState();
+    const en = $('#zukanBtn'); if (en) en.outerHTML = zukanEntryHtml();
+    if (fresh.length) setTimeout(() => zukanReveal(fresh.slice().reverse()), 450);
+  }, { tall: true });
 }
 
 // めだかのひとこと（1画面に1つ）
@@ -2528,9 +2573,7 @@ function renderSettings() {
     <div class="meal-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="mlRegMenu">＋ メニューを登録</button><button class="btn ghost small" data-mlnew="1">＋ 市販品を登録</button></div>
   </div>
 
-  <div class="card">
-    <button class="entry" id="zukanBtn"><span class="nm"><div>めだかさま図鑑 <span class="zk-dot" id="zukanDot" ${zukanHasNew() ? '' : 'hidden'}></span></div><div class="tiny muted">会えためだか ${state.zukan ? Object.keys(state.zukan.cards).length : 0}</div></span><span class="pg">›</span></button>
-  </div>
+  ${zukanEntryHtml()}
 
   <div class="card" id="dispCard">
     <h2>表示</h2>
@@ -2596,7 +2639,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.2</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.3</p>
   </div>`;
 }
 
@@ -2640,7 +2683,8 @@ function closeSheet() {
   const sh = $('#sheet');
   if (state.mlDraft && sh.querySelector('#mlForm')) { delete state.mlDraft; saveState(); } // 登録画面を自分で閉じたら下書きは捨てる
   sh.hidden = true;
-  sh.classList.remove('tall', 'editing');
+  sh.classList.remove('tall', 'editing', 'zukan');
+  document.querySelectorAll('.zk-stage,.zk-fly,.zk-zoom').forEach(x => x.remove());
   multiCtx = null;
   playPendingHop();
   setTimeout(animateRing, 250);
@@ -4788,7 +4832,7 @@ document.addEventListener('click', ev => {
   if (ds.swdel) { swipeDelete(ds.swdel); return; }
   if (ds.undo) { const f = toast._undo; toast._undo = null; $('#toast').hidden = true; if (f) f(); return; }
   if (ds.hop) { hopMedaka(b.querySelector('img')); return; }
-  if (ds.zk) { zukanDetail(ds.zk); return; }
+  if (ds.zk) { zukanZoom(ds.zk); return; }
   if (ds.tab) { switchTab(ds.tab); return; }
   if (ds.go) { switchTab(ds.go); return; }
   if (ds.close) { closeOrBack(); return; }

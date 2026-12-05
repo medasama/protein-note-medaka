@@ -602,28 +602,38 @@ html.not-today{--muted2:#74574f}
 .swipe-row.open .swipe-del{visibility:visible}
 .toast-undo{margin-left:10px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
 
-/* めだかさま図鑑（v1.6.0） */
+/* めだかさま図鑑（v1.6.0〜。v1.6.3 で水の中のデザインに） */
 .hito-zk img{width:82px}
 .hito span small{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:2px}
-.zk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0565b;vertical-align:middle;margin-left:4px}
-.zk-dot[hidden]{display:none}
-.zk-detail{display:flex;gap:12px;align-items:center;background:var(--primary-soft);border-radius:14px;padding:10px 12px;margin-bottom:6px}
-.zk-detail img{width:96px;height:96px;object-fit:contain;flex:none}
-.zk-detail b{display:block;font-size:1rem}
-.zk-detail p{margin:2px 0;font-size:.8rem;color:var(--muted)}
-.zk-h{margin:14px 0 6px;font-size:.85rem;color:var(--muted);font-weight:700}
-.zk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.zk-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;font:inherit;color:inherit;cursor:pointer}
-.zk-card.on{border:2px solid var(--primary)}
-.zk-card img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
-.zk-card b{display:block;font-size:.72rem;line-height:1.35;margin-top:2px}
-.zk-card i{font-style:normal;font-size:.72rem;color:var(--muted)}
-.zk-new{position:absolute;top:6px;left:6px;font-size:.65rem;font-weight:700;color:#fff;background:#e0565b;border-radius:6px;padding:0 5px}
-.zk-empty{text-align:center;padding:4px 0 8px}
-.zk-tank{position:relative;height:170px;border:4px solid var(--primary);border-top-width:8px;border-radius:6px;overflow:hidden;margin:4px 0 14px;background:var(--card)}
-.zk-tank svg{position:absolute;inset:0;width:100%;height:100%}
-.zk-swim{position:absolute;top:58px;left:105%;width:84px;animation:zkswim 12s linear infinite}
-@keyframes zkswim{0%{left:105%;transform:translateY(0)}25%{transform:translateY(-10px)}50%{transform:translateY(6px)}75%{transform:translateY(-6px)}100%{left:-35%;transform:translateY(0)}}
-.zk-bub{position:absolute;bottom:16px;width:9px;height:9px;border:1.5px solid #fff;border-radius:50%;opacity:0;animation:bubble 3.6s ease-in infinite}
-.zk-empty-t{font-weight:700;font-size:1rem;margin:0 0 4px}
-@media (prefers-reduced-motion:reduce){.zk-swim{animation:none;left:50%;margin-left:-42px}.zk-bub{animation:none;opacity:.6}}
+.zk-entry{display:flex;align-items:center;gap:12px;width:100%;border:none;font:inherit;text-align:left;cursor:pointer;border-radius:16px;padding:12px 14px;margin-bottom:12px;color:#fff;background:linear-gradient(160deg,#6cc6e2 0%,#2f8fbf 100%)}
+.zk-pic{width:60px;height:60px;flex:none;display:grid;place-items:center}
+.zk-pic img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,40,70,.25))}
+.zk-q{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.25);border:2px dashed rgba(255,255,255,.9);display:grid;place-items:center;font-size:1.3rem;font-weight:700;animation:zkq 1.6s ease-in-out infinite}
+@keyframes zkq{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.zk-et b{display:block;font-size:1rem}.zk-et small{font-size:.75rem;opacity:.95}.zk-arr{margin-left:auto;font-size:1.3rem}
+.zk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff7a7a;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px #fff}
+#sheet.zukan{background:linear-gradient(180deg,#dff4fa 0%,#a9dcec 45%,#5fb3d4 100%);overflow:hidden}
+#sheet.zukan .sheet-body{position:relative}
+.zk-bubs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.zk-bub{position:absolute;bottom:-12px;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;opacity:0;animation:zkup 7s linear infinite}
+@keyframes zkup{0%{transform:translateY(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-80vh);opacity:0}}
+.zk-sub{margin:0 0 10px;font-size:.82rem;color:#2a5d75;position:relative}
+.zk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px;position:relative}
+.zk-card{text-align:center;border:none;background:none;font:inherit;color:inherit;padding:0;cursor:pointer}
+.zk-card.hide{visibility:hidden}
+.zk-halo{width:132px;height:132px;max-width:100%;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 72%);display:grid;place-items:center;position:relative}
+.zk-card img{width:112px;height:112px;max-width:85%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(10,60,90,.25))}
+.zk-card b{display:block;font-size:.8rem;line-height:1.35;margin-top:2px}.zk-card i{font-style:normal;font-size:.75rem;color:#2a5d75}
+.zk-new{position:absolute;top:6px;left:6px;font-size:.68rem;font-weight:700;color:#fff;background:#ff6f6f;border-radius:8px;padding:0 6px}
+.zk-hint{position:relative;margin:18px 6px 0;font-size:.82rem;color:#1f4f66;text-align:center}
+.zk-stage{position:fixed;inset:0;z-index:60;background:rgba(14,66,104,.86);display:grid;place-items:center}
+.zk-ring{width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,.4) 45%,rgba(255,255,255,0) 70%);margin-bottom:60px}
+.zk-msg{position:absolute;left:0;right:0;top:calc(50% + 120px);text-align:center;color:#fff;padding:0 20px;text-shadow:0 1px 4px rgba(0,40,70,.5)}
+.zk-msg b{display:block;font-size:1.3rem}.zk-msg span{font-size:.9rem}
+.zk-fly{position:fixed;z-index:61;width:200px;height:200px;object-fit:contain;left:calc(50% - 100px);top:calc(50% - 130px);filter:drop-shadow(0 8px 12px rgba(10,60,90,.3))}
+.zk-zoom{position:fixed;inset:0;z-index:60;background:rgba(14,66,104,.55);display:grid;place-items:center;padding:20px}
+.zk-zbox{width:100%;max-width:320px;background:linear-gradient(180deg,#f4fbfd,#d5eef7);border-radius:24px;padding:18px 16px 16px;text-align:center;color:#163a4d}
+.zk-zbox img{width:240px;height:240px;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(10,60,90,.25))}
+.zk-zbox b{display:block;font-size:1.15rem;margin-top:4px}.zk-zbox p{margin:4px 0;font-size:.88rem;color:#4f7487}
+.zk-zbox .btn{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.zk-bub,.zk-q{animation:none!important}.zk-bub{opacity:.5}}
