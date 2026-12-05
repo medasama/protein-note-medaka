@@ -1597,11 +1597,24 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 function toast(msg, swimIds, swimSel) {
   const t = $('#toast');
   t.textContent = msg;
+  toast._undo = null;
   t.classList.toggle('top', !$('#sheet').hidden); // シートを開いているときは、下のボタンにかぶらないよう上に出す
   t.hidden = false;
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { t.hidden = true; }, Math.max(2200, String(msg).length * 90));
   swimToast(t, swimIds, swimSel);
+}
+
+/* 「元に戻す」付きのお知らせ（削除したときなど）。少し長めに出す */
+function toastUndo(msg, undo) {
+  toast(msg);
+  const t = $('#toast');
+  const b = document.createElement('button');
+  b.className = 'toast-undo'; b.dataset.undo = '1'; b.textContent = '元に戻す';
+  t.append(' ', b);
+  toast._undo = undo;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; toast._undo = null; }, 6000);
 }
 
 /* 記録したとき：めだかがお知らせを引っぱって泳いできて、記録した行の横でぴょこっと跳ねて消える。
@@ -2451,7 +2464,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.4.99</p>
+    <p class="tiny muted">たんぱく質ノート v1.5.0</p>
   </div>`;
 }
 
@@ -4604,12 +4617,23 @@ document.addEventListener('click', ev => {
   if (Date.now() < swipe.swallow && !ev.target.closest('.swipe-del')) { swipe.swallow = 0; ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
 function swipeDelete(id) {
-  const e = dayEntries(viewDate).find(x => x.id === id);
+  const d = viewDate;
+  const list = dayEntries(d);
+  const idx = list.findIndex(x => x.id === id);
   swipe.open = null;
-  if (!e) return;
-  removeEntry(viewDate, id);
+  if (idx < 0) return;
+  const e = list[idx];
+  removeEntry(d, id);
   render();
-  toast(`「${dispName(e.name).name}」を削除しました`);
+  toastUndo(`「${dispName(e.name).name}」を削除しました`, () => {
+    if (!state.days[d]) state.days[d] = [];
+    if (state.days[d].some(x => x.id === e.id)) return;
+    state.days[d].splice(Math.min(idx, state.days[d].length), 0, e); // 元の位置に戻す
+    saveState();
+    viewDate = d;
+    render();
+    toast(`「${dispName(e.name).name}」を元に戻しました`, [e.id]);
+  });
 }
 
 document.addEventListener('click', ev => {
@@ -4629,6 +4653,7 @@ document.addEventListener('click', ev => {
   const ds = b.dataset;
 
   if (ds.swdel) { swipeDelete(ds.swdel); return; }
+  if (ds.undo) { const f = toast._undo; toast._undo = null; $('#toast').hidden = true; if (f) f(); return; }
   if (ds.hop) { hopMedaka(b.querySelector('img')); return; }
   if (ds.tab) { switchTab(ds.tab); return; }
   if (ds.go) { switchTab(ds.go); return; }

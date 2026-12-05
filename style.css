@@ -600,3 +600,4 @@ html.not-today{--muted2:#74574f}
 .swipe-row .entry:active{background:var(--primary-soft)}
 .swipe-del{position:absolute;top:0;right:0;bottom:0;width:84px;border:none;border-radius:0;background:#d9534f;color:#fff;font-weight:700;font-size:.95rem;visibility:hidden}
 .swipe-row.open .swipe-del{visibility:visible}
+.toast-undo{margin-left:10px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
