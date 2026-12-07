@@ -2855,7 +2855,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.24</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.25</p>
   </div>`;
 }
 
@@ -2995,6 +2995,11 @@ function multiCands(term) {
   const gens = GENERIC_ITEMS.filter(it => (it.need ? it.need.test(term) : norm(it.name + ' ' + it.keys).includes(nq)));
   const dishes = searchDishes(q);
   for (const t of extra) for (const d of searchDishes(t)) if (!dishes.some(x => x.id === d.id)) dishes.push(d);
+  // 食材の名前そのもの（「トマト」「セロリ」「豆腐」など）で探したとき：単体で入れたいことが多いので、具を選ぶ料理は食材のあとに並べ、目立たせない
+  // （ごはん・うどん・パスタなどの主食と、成分表の料理は除く。主食は具を選ぶ料理から選ぶことも多いので）
+  const ingAlts = [nq].concat(NORM_ALIASES[nq] || []);
+  const ing = !widened && nq.length >= 2 && res.slice(0, 3).some(f => !/^(01|18)/.test(f.code) &&
+    dispName(f.main).name.split(/[\s・]+/).map(norm).some(w => ingAlts.some(a => w === a || w.endsWith(a))));
   // 魚の名前だけで探したとき：魚（生）→ 塩焼き → 煮付け… の順に
   const srcD = d => DISHES.find(x => x.id === d.id) || {}; // searchDishes は表示用に作り直したものを返すので、元の定義を見る
   const fishKey = d => { const o = srcD(d); return o.fish && FISH_KEYS[o.fish] && FISH_KEYS[o.fish].includes(nq); };
@@ -3008,7 +3013,7 @@ function multiCands(term) {
     const raw = foodByCode.get(FISH_RAW[srcD(fishD[0]).fish]);
     if (raw) res = [raw].concat(res.filter(f => f !== raw));
   }
-  const dTop = res.length ? dishes.filter(d => !fishD.includes(d) && !(DISHES.find(x => x.id === d.id) || {}).noTop && ((nq.length >= 3 && norm(d.title || d.name).startsWith(nq)) || (DISH_FIRST.has(nq) && dishHasWord(d, nq)))) : dishes; // 「スープ」「刺身」などは、その言葉を含む料理を上に（ごはん・うどんは食材を先のまま）
+  const dTop = ing ? [] : res.length ? dishes.filter(d => !fishD.includes(d) && !(DISHES.find(x => x.id === d.id) || {}).noTop && ((nq.length >= 3 && norm(d.title || d.name).startsWith(nq)) || (DISH_FIRST.has(nq) && dishHasWord(d, nq)))) : dishes; // 「スープ」「刺身」などは、その言葉を含む料理を上に（ごはん・うどんは食材を先のまま）
   const dLow = dishes.filter(d => !dTop.includes(d) && !fishD.includes(d)).sort((a, b) => (srcD(a).noTop ? 1 : 0) - (srcD(b).noTop ? 1 : 0)); // サラダ巻き などは「サラダ」で探したとき後ろに
   const out = [
     ...mine.map(it => ({ k: 'ml', id: it.id })),
@@ -3023,7 +3028,7 @@ function multiCands(term) {
   ];
   // 飲み物・サプリの欄から探したとき：飲み物・サプリの候補を先に（ほかの候補も後ろに残す）
   const list = multiCtx && multiCtx.meal === 'w' ? out.filter(isDrinkCand).concat(out.filter(c => !isDrinkCand(c))) : out;
-  cache[term] = { list, widened: widened ? terms : null };
+  cache[term] = { list, widened: widened ? terms : null, ing };
   return cache[term];
 }
 /* 飲み物・サプリの候補か（飲み物・サプリの欄から探したとき、先に並べるため） */
@@ -3115,7 +3120,7 @@ function openMultiResults() {
   const isFolded = term => !c.more[term] && (multiAddedOf(term).length || c.skip[term]);
   const groupHtml = c.list.map((term, i) => {
     if (isFolded(term)) return '';
-    const { list, widened } = multiCands(term);
+    const { list, widened, ing } = multiCands(term);
     const one = c.list.length === 1;
     const n = c.open[i] ? 40 : one ? 12 : 4;
     const rows = list.slice(0, n).map((cand, j) => {
@@ -3124,8 +3129,8 @@ function openMultiResults() {
       const key = `${i}:${j}`;
       const done = c.done[key];
       const nut = showNut() ? (x => x.kcal == null ? '' : `・${x.kcal}kcal`)(entryNut(e)) : '';
-      const gr = guRow(cand, e, nut); // 具を選べる料理（刺身・みそ汁など）は目立たせて、そこから選びやすく
-      return `<div class="mrow ${gr ? 'gu-pick' : ''}">
+      const gr = guRow(cand, e, nut); // 具を選べる料理（刺身・みそ汁など）は目立たせて、そこから選びやすく（食材の名前で探したときは目立たせない）
+      return `<div class="mrow ${gr && !ing ? 'gu-pick' : ''}">
         <button class="food" data-mpick="${key}">
           ${gr || `<span class="nm"><div>${esc(dispName(e.name).name)}</div><div class="sub">${esc(entryAmountLabel(e))}${nut}${multiCandSub(cand) ? '・' + esc(multiCandSub(cand)) : ''}</div></span>`}
         </button>
