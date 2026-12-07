@@ -2855,7 +2855,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.23</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.24</p>
   </div>`;
 }
 
@@ -4924,11 +4924,16 @@ function downloadJson(obj, filename) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
-/* --- 前日コピー --- */
+/* --- 前日コピー（前日に記録がなければ、さかのぼって一番新しい日の同じ食事をコピー） --- */
+function findPrevMealDay(meal) {
+  return Object.keys(state.days)
+    .filter(d => d < viewDate && dayEntries(d).some(e => e.meal === meal))
+    .sort().pop() || null;
+}
 function copyPrevMeal(meal) {
-  const prev = addDays(viewDate, -1);
+  const prev = findPrevMealDay(meal);
+  if (!prev) { toast(`これより前の${mealLabel(meal)}の記録がありません`); return; }
   const src = dayEntries(prev).filter(e => e.meal === meal);
-  if (!src.length) { toast(`前日の${mealLabel(meal)}の記録がありません`); return; }
   const ids = [];
   src.forEach(e => {
     const c = Object.assign({}, e);
@@ -4937,7 +4942,8 @@ function copyPrevMeal(meal) {
     ids.push(lastAddedId);
   });
   render();
-  toast(`前日の${mealLabel(meal)}（${src.length}件）をコピーしました`, ids);
+  const from = prev === addDays(viewDate, -1) ? '前日' : (() => { const d = parseDate(prev); return `${d.getMonth() + 1}/${d.getDate()}`; })();
+  toast(`${from}の${mealLabel(meal)}（${src.length}件）をコピーしました`, ids);
 }
 
 /* --- バックアップ --- */
