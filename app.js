@@ -3694,6 +3694,8 @@ function amountState(f, opts = {}) {
     label: editing ? editing.name : (opts.label || null) };
 }
 function openAmount(code, opts = {}) {
+  const kv0 = kakiIdx(code, opts);
+  if (kv0 >= 0 && KAKI[kv0].code !== code) code = KAKI[kv0].code; // 「焼き牡蠣」で探して生を選んだときなど：食べ方に合う食品で開く
   const f = foodByCode.get(code);
   if (!f) return;
   const staple = STAPLES.find(s => s.code === code);
