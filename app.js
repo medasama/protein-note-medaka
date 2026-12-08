@@ -2455,7 +2455,7 @@ function zukanZoom(id) {
   const c = id === 'base' ? ZUKAN_BASE : ZUKAN.find(x => x.id === id);
   if (!c) return;
   const rec = state.zukan.cards[id];
-  const date = rec ? `はじめて：${zkDay(rec.first)}${c.repeat && rec.count > 1 ? `・さいご：${zkDay(rec.last)}・×${rec.count}` : ''}` : '';
+  const date = rec ? (c.repeat && rec.count > 1 ? `はじめて：${zkDay(rec.first)}・さいご：${zkDay(rec.last)}・×${rec.count}` : `出会った日：${zkDay(rec.first)}`) : ''; // 1回だけのカードは「出会った日」（v1.6.28）
   const z = document.createElement('div');
   z.className = 'zk-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', c.name);
   z.innerHTML = `<div class="zk-zbox"><img src="characters/zukan/${c.img}" alt=""><b>${c.name}</b><p>${c.how}</p>${date ? `<p>${date}</p>` : ''}<button class="btn ghost" type="button">とじる</button></div>`;
@@ -2935,7 +2935,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.27</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.28</p>
   </div>`;
 }
 
