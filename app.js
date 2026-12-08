@@ -133,6 +133,7 @@ const FOOD_UNITS = {
   // 貝・えび・いか・たこ
   '10292': [['むき身1個', 15, '個'], ['5個・1人前', 75]],
   '10430': [['1個', 25, '個']],
+  '10293': [{ l: 'むき身1個分', raw: 15, c: '個' }, { l: '5個分・1人前', raw: 75 }], // v1.6.27 焼き・蒸しがき（むき身1個15g＝管理栄養士の目安量一覧）
   '10281': [['むき身1個', 2, '個'], ['みそ汁1杯分・10個', 20]],
   '10297': [['むき身1個', 1.5, '個'], ['みそ汁1杯分・20個', 30]],
   '10306': [['むき身1個', 10, '個']],
@@ -1717,6 +1718,25 @@ const AMOUNT_SET = {
 };
 function amountSet(f) { return AMOUNT_SET[sizeTier(f) || 'normal']; }
 
+/* かき（牡蠣）は食べ方（生・焼き・蒸し・フライ）をボタンで切り替えて、個数で入れる（v1.6.27）
+   成分表に「焼き」はないので、焼き・蒸しは「かき 養殖 水煮」の値で計算する */
+const KAKI = [
+  { l: '生', label: '生がき', code: '10292' },
+  { l: '焼き', label: '焼きがき', code: '10293' },
+  { l: '蒸し', label: '蒸しがき', code: '10293' },
+  { l: 'フライ', label: 'かきフライ', code: '10430' },
+];
+function kakiIdx(code, opts) {
+  if (opts.mlId) return -1; // マイリストの登録名はそのまま
+  if (opts.kaki != null) return opts.kaki;
+  if (!KAKI.some(k => k.code === code)) return -1;
+  if (code === '10430') return 3;
+  const s = opts.entry ? opts.entry.name : (opts.q || '');
+  if (/焼/.test(s)) return 1;
+  if (/蒸/.test(s)) return 2;
+  if (code === '10292') return 0;
+  return (state.recent['kaki:v'] || {}).v === 2 ? 2 : 1; // 水煮は前回の焼き・蒸し
+}
 /* 食品の目安量一覧 → [{ l: 表示, g: その食品としての重さ, c: 数え方, kind, note }] */
 function unitsFor(f) {
   if (!f) return [];
@@ -1781,7 +1801,7 @@ const ALIASES = {
   '鰯': ['いわし'], '鯵': ['あじ'], '鱈': ['たら'], '鰤': ['ぶり'], '海老': ['えび'], '烏賊': ['いか'], '蛸': ['たこ'],
   '胸': ['むね'], 'むね肉': ['むね'], 'もも肉': ['もも'],
   'とうふ': ['豆腐'], 'なっとう': ['納豆'], 'ぎゅうにゅう': ['牛乳'], 'ミルク': ['牛乳', 'ミルク'],
-  '牡蠣': ['かき'], 'カキ': ['かき'], '柿': ['がき'], '手羽先': ['手羽さき'], '手羽元': ['手羽もと'], 'てばさき': ['手羽さき'], 'てばもと': ['手羽もと'],
+  '牡蠣': ['かき'], 'カキ': ['かき'], '焼き牡蠣': ['かき'], '焼牡蠣': ['かき'], '焼きがき': ['かき'], '焼きガキ': ['かき'], '焼がき': ['かき'], '蒸し牡蠣': ['かき'], '蒸牡蠣': ['かき'], '蒸しがき': ['かき'], '蒸しガキ': ['かき'], '柿': ['がき'], '手羽先': ['手羽さき'], '手羽元': ['手羽もと'], 'てばさき': ['手羽さき'], 'てばもと': ['手羽もと'],
   '蛤': ['はまぐり'], '浅蜊': ['あさり'], '蜆': ['しじみ'], '帆立': ['ほたて'], 'ホタテ': ['ほたて'], '餃子': ['ぎょうざ'], '焼売': ['しゅうまい'], 'シュウマイ': ['しゅうまい'], 'シューマイ': ['しゅうまい'], 'パンケーキ': ['ホットケーキ'], '野菜ジュース': ['野菜ミックスジュース'],
   'パスタ': ['スパゲッティ'], 'スパゲティ': ['スパゲッティ'], 'ラーメン': ['中華めん', '中華スタイル'], 'カップラーメン': ['カップめん'], 'カップ麺': ['カップめん'], 'インスタントラーメン': ['即席中華めん'],
   '蕎麦': ['そば'], '饂飩': ['うどん'], '素麺': ['そうめん'], 'カレーライス': ['カレー'], '焼き飯': ['チャーハン'], '炒飯': ['チャーハン'], '豚汁': ['とん汁'], 'お粥': ['かゆ'], 'おかゆ': ['かゆ'], '大豆': ['だいず'], 'きなこ': ['きな粉'], 'のり': ['のり'], '海苔': ['のり'], 'ポテト': ['ポテト', 'フライドポテト'],
@@ -2915,7 +2935,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.26</p>
+    <p class="tiny muted">たんぱく質ノート v1.6.27</p>
   </div>`;
 }
 
@@ -3680,18 +3700,25 @@ function openAmount(code, opts = {}) {
   const editing = opts.entry || null;
   const mr = mlRate(f);
   const st = amountState(f, opts);
+  const kv = kakiIdx(code, opts);
+  if (kv >= 0) {
+    st.label = KAKI[kv].label;
+    const ui = st.units.findIndex(u => u.c === '個');
+    if (opts.keep) Object.assign(st, { amode: 'unit', unitIdx: ui >= 0 ? ui : 0, count: opts.keep.count });
+  }
   sheetCtx = Object.assign(sheetCtx || {}, st, {
     meal: editing ? editing.meal : (opts.meal || (sheetCtx && sheetCtx.meal) || guessMeal()),
-    reg: !!opts.reg,
+    reg: !!opts.reg, kakiV: kv,
   });
   const reg = sheetCtx.reg;
   const units = st.units;
-  const title = editing ? esc(dispName(editing.name).name) : esc(opts.label || (staple ? staple.label : dispName(f.main).name));
+  const title = kv >= 0 ? esc(KAKI[kv].label) : editing ? esc(dispName(editing.name).name) : esc(opts.label || (staple ? staple.label : dispName(f.main).name));
   openSheet(title, `
     ${photoStripForSheet()}
     <div class="small">${esc(f.name)}</div>
     <div class="tiny muted">100gあたり たんぱく質 ${fmt(f.p)}g${f.f === 1 ? '（推定値）' : f.f === 2 ? '（微量）' : ''}</div>
     ${reg ? '<div class="small muted" style="margin:4px 0">いつも食べる量にして登録します。記録はしません</div>' : `<div class="meal-pick">${MEALS.map(([m, l]) => `<button class="chip ${m === sheetCtx.meal ? 'on' : ''}" data-meal="${m}">${l}</button>`).join('')}</div>`}
+    ${kv >= 0 ? `<div class="kaki-pick">${KAKI.map((k, i) => `<button class="chip ${i === kv ? 'on' : ''}" data-kakiv="${i}">${k.l}</button>`).join('')}</div>${kv === 1 ? '<div class="tiny muted" style="margin:-2px 2px 6px">成分表に「焼き」がないため、加熱した「水煮」の値で計算しています</div>' : ''}` : ''}
     <div class="seg" id="amodeSeg">
       ${units.length ? `<button data-amode="unit">${units.every(u => u.kind === 'spoon') ? '大さじ・小さじで' : '個数で'}</button>` : ''}
       <button data-amode="g">${mr ? '量（mL・g）で' : '重さ（g）で'}</button>
@@ -3712,7 +3739,7 @@ function renderAmountBody() {
   const box = $('#amodeBody');
   if (c.amode === 'unit') {
     const u = c.units[c.unitIdx];
-    const st = u.g < 5 ? 1 : 0.5; // 1さや・1粒など小さいものは1ずつ
+    const st = u.g < 5 || c.kakiV >= 0 ? 1 : 0.5; // 1さや・1粒など小さいもの・かきは1ずつ
     box.innerHTML = `
       <div class="chips unit-chips">${c.units.map((x, i) => `<button class="chip ${i === c.unitIdx ? 'on' : ''}" data-uidx="${i}">${esc(x.l)}</button>`).join('')}</div>
       <div class="stepper">
@@ -3782,6 +3809,7 @@ function foodEntryData(c, meal, remember = true) {
   const meta = amountMeta(c);
   const data = Object.assign({ meal, code: f.code, name: c.label || (staple ? staple.label : dispName(f.main).name), grams, protein: proteinFor(f, grams) }, foodNut(f, grams), meta);
   if (c.mlId) data.mlId = c.mlId;
+  if (remember && c.kakiV >= 0) state.recent['kaki:v'] = { v: c.kakiV, t: Date.now() };
   if (remember) state.recent[f.code] = Object.assign(state.recent[f.code] || { n: 0 }, { amode: meta.amode, ulabel: meta.ulabel, raw: meta.raw, g: grams, unit: meta.unit, ml: meta.ml });
   return data;
 }
@@ -5255,6 +5283,14 @@ document.addEventListener('click', ev => {
     }
     if (ds.amode === 'raw' && f.rate && g) sheetCtx.raw = r1(g * 100 / f.rate);
     renderAmountBody();
+    return;
+  }
+  if (ds.kakiv != null && sheetCtx && sheetCtx.code) { // かきの食べ方を切り替え（個数はそのまま）
+    const i = Number(ds.kakiv);
+    if (i === sheetCtx.kakiV) return;
+    const u = sheetCtx.units[sheetCtx.unitIdx];
+    const n = sheetCtx.amode === 'unit' && u ? r1(sheetCtx.count * (/^5個/.test(u.l) ? 5 : 1)) : 1;
+    openAmount(KAKI[i].code, { kaki: i, entry: sheetCtx.editing, meal: sheetCtx.meal, reg: sheetCtx.reg, keep: { count: n } });
     return;
   }
   if (ds.uidx && sheetCtx && sheetCtx.code) { sheetCtx.unitIdx = Number(ds.uidx); renderAmountBody(); return; }
