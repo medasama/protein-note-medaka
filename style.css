@@ -693,3 +693,98 @@ details.sfold[open]>summary{margin-bottom:12px}
 /* v1.6.27 かきの食べ方の切り替え */
 .kaki-pick{display:flex;gap:6px;margin:8px 0}
 .kaki-pick .chip{flex:1;text-align:center;white-space:nowrap;padding-left:4px;padding-right:4px;min-width:0}
+
+/* ===== 立体的な見た目（v1.6.33）：押せるところは浮き上がって見え、選んだものは色で埋まる。入力欄は少しへこんで見える ===== */
+:root{
+  --raise-top:#ffffff;--raise-hi:rgba(255,255,255,.95);--raise-edge:#a9cfdc;--raise-shadow:rgba(31,90,110,.16);
+  --inset:rgba(31,90,110,.14);--input-bg:#ffffff;--on-top:#3aa3ba;--on-ink:#ffffff;--btn-edge:#155f70;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --raise-top:#2b6188;--raise-hi:rgba(255,255,255,.16);--raise-edge:#091826;--raise-shadow:rgba(0,0,0,.45);
+    --inset:rgba(0,0,0,.45);--input-bg:#0f2a40;--on-top:#9be6f3;--on-ink:#0b2232;--btn-edge:#2a8ea3;
+  }
+}
+/* 横に動かないように（はみ出したものは隠す。スクロールの入れ物にはしない） */
+html,body{overflow-x:clip;max-width:100%}
+.sheet-body{overflow-x:hidden}
+.sheet{max-width:100vw}
+.meal-pick:not(.mp-list) .chip{flex:1 1 0;min-width:0;white-space:normal;line-height:1.25;font-size:.84rem;padding:8px 2px;word-break:keep-all;overflow-wrap:anywhere}
+.meal-pick.mp-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meal-pick.mp-list .mp{writing-mode:horizontal-tb;text-align:left;padding:14px 12px 14px 16px;font-size:1.05rem}
+.meal-pick.mp-list .mp:last-child{grid-column:1 / -1}
+.chips .chip,.chip{max-width:100%;overflow-wrap:anywhere}
+
+/* 押せるもの：チップ */
+.chip{
+  background:linear-gradient(180deg,var(--raise-top),var(--card-soft));
+  border:1px solid var(--line);color:var(--ink);
+  box-shadow:inset 0 1px 0 var(--raise-hi),0 2px 0 var(--raise-edge),0 3px 8px var(--raise-shadow);
+  transition:transform .08s,box-shadow .08s;
+}
+.chip:active{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--raise-hi),0 0 0 var(--raise-edge),0 1px 2px var(--raise-shadow)}
+.chip.on{
+  background:linear-gradient(180deg,var(--on-top),var(--primary));border-color:var(--primary);color:var(--on-ink);font-weight:700;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.18),0 1px 0 var(--raise-edge);transform:translateY(1px);
+}
+.chip.on small{color:inherit;opacity:.85}
+.chips.gu .chip.on::before,.gu-lv .chip.on::before{content:"✓";margin-right:4px;font-weight:800}
+.pv-meals .chip.on{background:#fff;color:var(--primary)}
+
+/* 押せるもの：ボタン */
+.btn{
+  background:linear-gradient(180deg,var(--on-top),var(--primary));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--btn-edge),0 5px 12px var(--raise-shadow);
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 var(--btn-edge),0 1px 3px var(--raise-shadow)}
+.btn.ghost,.btn.danger{
+  background:linear-gradient(180deg,var(--raise-top),var(--card-soft));
+  box-shadow:inset 0 1px 0 var(--raise-hi),0 2px 0 var(--raise-edge),0 4px 10px var(--raise-shadow);
+}
+.btn.ghost:active,.btn.danger:active{box-shadow:inset 0 1px 0 var(--raise-hi),0 0 0 var(--raise-edge),0 1px 2px var(--raise-shadow)}
+.btn:disabled{box-shadow:none;transform:none}
+.stepper .step,.close-x,.icon-btn.raised{
+  background:linear-gradient(180deg,var(--raise-top),var(--card-soft));
+  box-shadow:inset 0 1px 0 var(--raise-hi),0 3px 0 var(--raise-edge),0 5px 10px var(--raise-shadow);
+}
+.stepper .step:active,.close-x:active{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--raise-hi),0 1px 0 var(--raise-edge)}
+.seg{box-shadow:inset 0 2px 4px var(--inset)}
+.seg button.on{background:linear-gradient(180deg,var(--raise-top),var(--card));box-shadow:0 2px 0 var(--raise-edge),0 3px 6px var(--raise-shadow)}
+.date-label{box-shadow:inset 0 1px 0 var(--raise-hi),0 2px 0 var(--raise-edge)}
+
+/* 入力欄：少しへこんで見える */
+.amount-box input,.field input,.field select,.gu-gin input,.gu-f input,.search{
+  background:var(--input-bg) !important;box-shadow:inset 0 2px 5px var(--inset);
+}
+.amount-box input:focus,.field input:focus,.gu-gin input:focus,.search:focus{box-shadow:inset 0 2px 5px var(--inset),0 0 0 3px var(--chip-bg)}
+
+/* 入れ物：カード・具の欄は少し浮かせる */
+.card{box-shadow:inset 0 1px 0 var(--raise-hi),0 4px 14px var(--raise-shadow)}
+.gu-sec{background:var(--card);box-shadow:inset 0 1px 0 var(--raise-hi),0 3px 10px var(--raise-shadow);padding:12px 12px 14px}
+.gu-sec-h{font-size:1.02rem}
+.gu-line{
+  background:linear-gradient(180deg,var(--raise-top),var(--card-soft));
+  box-shadow:inset 0 1px 0 var(--raise-hi),0 2px 0 var(--raise-edge),0 3px 8px var(--raise-shadow);
+}
+.gu-line:active{transform:translateY(2px)}
+.gu-line .gu-arrow{background:var(--card);box-shadow:0 1px 0 var(--raise-edge)}
+.gu-ed{box-shadow:inset 0 2px 5px var(--inset)}
+.gu-whole{margin-top:8px}
+.gu-ed .gu-gin{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
+
+/* 具の見出し（絵つき） */
+.gu-sub,.gu-grp{display:flex;align-items:center;gap:6px;font-size:.86rem;font-weight:700;color:var(--ink);margin:12px 2px 6px;padding-bottom:3px;border-bottom:1px dashed var(--line)}
+.gu-sec .gu-sub:first-of-type{margin-top:4px}
+.gu-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:1.05rem;line-height:1;
+  background:var(--card-soft);box-shadow:inset 0 1px 0 var(--raise-hi),0 1px 0 var(--raise-edge)}
+
+/* まだ具を選んでいないとき */
+.gu-sec.gu-empty{border-color:var(--primary);border-width:2px}
+.gu-hint{background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:8px 10px;font-weight:700;font-size:.88rem;margin:0 0 6px}
+
+/* タブバー・追加ボタン */
+.tabbar{box-shadow:0 -3px 12px var(--raise-shadow)}
+.fab{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--btn-edge),0 8px 18px var(--raise-shadow)}
+.fab:active{transform:translateY(3px)}
+@media (prefers-reduced-motion:reduce){.chip,.btn{transition:none}}

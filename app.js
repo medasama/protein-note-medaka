@@ -879,14 +879,15 @@ const DISHES = [
   { id: 'kakuni', name: '豚の角煮', unit: '1人前', keys: 'かくに ぶた', items: [['11129', 100, '豚ばら'], ['17007', 10, 'しょうゆ'], ['03003', 10, '砂糖']] },
   { id: 'hoikoro', name: '回鍋肉', unit: '1人前', keys: 'ほいこーろー ホイコーロー', items: [['11129', 60, '豚ばら'], ['06061', 100, 'キャベツ'], ['06245', 20, 'ピーマン'], ['17045', 8, 'みそ'], ['14006', 8, '油']] },
   { id: 'chinjao', name: '青椒肉絲', unit: '1人前', keys: 'ちんじゃおろーす チンジャオロース', items: [['11064', 60, '牛肉'], ['06245', 60, 'ピーマン'], ['06151', 30, 'たけのこ'], ['14006', 8, '油'], ['17031', 6, 'オイスターソース'], ['17007', 5, 'しょうゆ']] },
-  // 炒めもの（v1.6.31）：肉・野菜・味付けを選べる。量は炒める前（生）の重さ。「野菜炒め」の初期の具は v1.6.30 までの材料と同じ
+  // 炒めもの（v1.6.31）：肉・野菜・味付けを選べる。量は炒める前（生）の重さ。「野菜炒め」の guDef は v1.6.30 までの材料と同じ（古い記録の計算用）
+  // guStart：はじめて開いたときに選んでおく具（空＝自分で選ぶ）。2回目からは前回の具が入る
   { id: 'yasaiitame', name: '野菜炒め', unit: '1人前', keys: 'やさいいため 肉野菜炒め にくやさいいため 炒め物 いためもの 具を選ぶ', items: [['14006', 8, '油']], itame: true,
-    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guDef: ['butabara', 'kyabetsu', 'moyashi', 'ninjin', 'tamanegi'], guGroups: ITAME_GROUPS,
+    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butabara', 'kyabetsu', 'moyashi', 'ninjin', 'tamanegi'], guGroups: ITAME_GROUPS,
     gu: itameGu({ butabara: 50, tamanegi: 20 }) },
   { id: 'itame-buta', name: '豚肉と野菜の炒めもの', unit: '1人前', keys: 'ぶたにく 豚肉 豚 ぶた 豚こま 豚肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
-    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guDef: ['butakoma', 'kyabetsu', 'tamanegi', 'ninjin', 'piman'], guGroups: ITAME_GROUPS, gu: itameGu() },
+    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butakoma', 'kyabetsu', 'tamanegi', 'ninjin', 'piman'], guGroups: ITAME_GROUPS, gu: itameGu() },
   { id: 'itame-tori', name: '鶏肉と野菜の炒めもの', unit: '1人前', keys: 'とりにく 鶏肉 鶏 とり チキン 鶏もも 鶏むね 鶏肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
-    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guDef: ['torimomo', 'kyabetsu', 'tamanegi', 'piman', 'shimeji'], guGroups: ITAME_GROUPS, gu: itameGu() },
+    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['torimomo', 'kyabetsu', 'tamanegi', 'piman', 'shimeji'], guGroups: ITAME_GROUPS, gu: itameGu() },
   { id: 'chawanmushi', name: '茶碗蒸し', unit: '1個', keys: 'ちゃわんむし', items: [['12004', 25, '卵1/2個'], ['11227', 10, '鶏ささみ'], ['10415', 10, 'えび'], ['10379', 5, 'かまぼこ'], ['08039', 5, 'しいたけ'], ['17021', 75, 'だし'], ['17007', 2, 'しょうゆ'], ['17012', 0.3, '塩']] },
   { id: 'agedashi', name: '揚げ出し豆腐', unit: '1人前', keys: 'あげだしどうふ とうふ', items: [['04032', 150, '木綿豆腐1/2丁'], ['06367', 20, '大根おろし'], ['14006', 10, '揚げ油（吸油）'], ['17021', 40, 'だし'], ['17007', 8, 'しょうゆ'], ['16025', 8, 'みりん']] },
   // 鍋（1人前の目安。スープは飲み切らない前提で、味付けは少なめに見ている）
@@ -1611,7 +1612,7 @@ function guFull(d, gx) {
 function guDishItem(d, sel, opt) {
   const last = state.recent['dish:' + d.id] || {};
   let ga, dashi, gx;
-  if (sel == null) { sel = last.gu || d.guDef; ga = last.ga || {}; dashi = last.dashi; gx = last.gx; }
+  if (sel == null) { sel = last.gu || (d.guStart || d.guDef); ga = last.ga || {}; dashi = last.dashi; gx = last.gx; }
   else { ga = (opt && opt.ga) || {}; dashi = opt && opt.dashi; gx = opt && opt.gx; }
   gx = (gx || []).filter(g => getFood(g[2]));
   d = guFull(d, gx);
@@ -1659,8 +1660,8 @@ function dishNote(id, item) {
 function dishDefVal(d) { return (state.recent['dish:' + d.id] || {}).v || d.defVal || 1; }
 function dishRow(it) {
   return `<button class="food" data-dishpick="${it.id}">
-    <span class="nm"><div>${esc(it.name)}</div><div class="sub">${it.brand ? (it.brand === 'kfc' ? '外食（公式発表値）' : '市販品（公式発表値）') : '料理の目安'}・${esc(it.unit)}</div></span>
-    <span class="p">${fmt(it.protein)}g<small>/${esc(it.unit.replace(/^1/, ''))}</small></span></button>`;
+    <span class="nm"><div>${esc(it.sel && !it.sel.length ? it.title : it.name)}</div><div class="sub">${it.brand ? (it.brand === 'kfc' ? '外食（公式発表値）' : '市販品（公式発表値）') : '料理の目安'}・${esc(it.unit)}</div></span>
+    ${it.sel && !it.sel.length ? '<span class="p">具を選ぶ</span>' : `<span class="p">${fmt(it.protein)}g<small>/${esc(it.unit.replace(/^1/, ''))}</small></span>`}</button>`;
 }
 /* 料理の種類を表す言葉：この言葉で探したときは、料理を食材より先に出す（「刺身」で 生の食材＝バナナ などが先に出ないように） */
 const DISH_FIRST = new Set(['スープ', '豚汁', 'とん汁', 'とんじる', 'ぶたじる', 'ぶた汁', '刺身', 'さしみ', 'お刺身', '和え物', 'あえもの', '寿司', 'すし', 'お寿司', 'おすし', '鮨', '回転寿司', '軍艦', '巻き寿司', '巻寿司', 'まきずし', 'のり巻き', '細巻き', 'ちらし', '焼き鳥', 'やきとり', '焼鳥', '串焼き', 'くしやき', 'ハツ', 'はつ', '砂肝', 'すなぎも', '砂ずり', 'なんこつ', '軟骨', '鶏皮', 'とり皮', 'とりかわ', '鳥皮', 'サプリ', 'サプリメント', 'ビタミン剤'].map(norm));
@@ -2617,7 +2618,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.6.32'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.6.33'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3910,7 +3911,7 @@ function afterSave(data) {
 function openMealPicker() {
   // 朝食・昼食・夕食・間食のいつもの順番で並べる（色は食事カードの見出しと同じ）
   openSheet(`${esc(dateLabel(viewDate))}　どの食事に追加？`, `
-    <div class="meal-pick">${MEALS.map(([m, label]) => `<button class="btn ghost block mp mp-${m}" data-add="${m}">${label}</button>`).join('')}</div>`);
+    <div class="meal-pick mp-list">${MEALS.map(([m, label]) => `<button class="btn ghost block mp mp-${m}" data-add="${m}">${label}</button>`).join('')}</div>`);
 }
 function guessMeal() {
   const h = new Date().getHours();
@@ -4378,12 +4379,16 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
     }));
   }, { editing: !!entry });
 }
+/* 具の見出しの絵（言葉で判断。上にあるものほど優先） */
+const GU_ICO = [[/鶏/, '🍗'], [/豚|牛|肉|ハム|ウインナー/, '🥩'], [/魚|えび|かに|貝|いか|海鮮/, '🐟'], [/卵|豆腐/, '🥚'], [/きのこ/, '🍄'], [/根菜/, '🥕'],
+  [/野菜|葉/, '🥬'], [/めん|麺/, '🍜'], [/ごはん|ご飯/, '🍚'], [/しめ/, '🍲'], [/足した/, '➕'], [/天ぷら|天/, '🍤']];
+function guIco(title) { const m = GU_ICO.find(([re]) => re.test(title || '')); return m ? `<span class="gu-ico" aria-hidden="true">${m[1]}</span>` : ''; }
 /* 具のボタン。guGroups があれば「肉」「魚介」などの見出しごとに分けて並べる */
 function guChipsHtml(d, sel) {
   const chip = ([k, l]) => `<button class="chip ${sel.includes(k) ? 'on' : ''}" data-gu="${k}">${l}</button>`;
   if (!d.guGroups) return `<div class="gu-head">具（タップで選ぶ）</div><div class="chips gu">${d.gu.map(chip).join('')}</div>`;
   return `<div class="gu-head">具（タップで選ぶ）</div>` + d.guGroups.map(([title, keys]) =>
-    `<div class="gu-sub">${esc(title)}</div><div class="chips gu">${d.gu.filter(g => keys.includes(g[0])).map(chip).join('')}</div>`).join('');
+    `<div class="gu-sub">${guIco(title)}${esc(title)}</div><div class="chips gu">${d.gu.filter(g => keys.includes(g[0])).map(chip).join('')}</div>`).join('');
 }
 /* 具の欄：味 → 具のボタン → 選んだ具と量の一覧（タップで量を直す） */
 function guBoxHtml() {
@@ -4399,7 +4404,7 @@ function guBoxHtml() {
   // 固定の材料（ソース・油・味付け）も1行で見せる（名前に出ないので「何が入っているか」が分かるように）
   const fixed = (d.items || []).map(([code, g, lab]) => `${lab || dispName((foodByCode.get(code) || {}).name || '').name} ${fmt(g)}g`).filter(Boolean);
   if (fixed.length) h += `<div class="tiny muted gu-fixed">いつも入っているもの：${esc(fixed.join('・'))}</div>`;
-  h += `<div class="gu-sec"><div class="gu-sec-h">具<span>${it.sel.length}品えらんでいます</span></div>${guChipsHtml(d, it.sel).replace('<div class="gu-head">具（タップで選ぶ）</div>', '<div class="tiny muted" style="margin:-2px 0 4px">タップで入れる・外す</div>')}
+  h += `<div class="gu-sec${it.sel.length ? '' : ' gu-empty'}"><div class="gu-sec-h">具<span>${it.sel.length ? it.sel.length + '品えらんでいます' : 'まだ選んでいません'}</span></div>${it.sel.length ? '' : '<div class="gu-hint">👇 食べた肉や野菜をタップして選んでください</div>'}${guChipsHtml(d, it.sel).replace('<div class="gu-head">具（タップで選ぶ）</div>', '<div class="tiny muted" style="margin:-2px 0 4px">タップで入れる・外す</div>')}
     ${c.guAdd ? guAddHtml() : `<button class="btn ghost small gu-addbtn" data-guadd="1">＋ ほかの具を足す</button>`}</div>`;
   const gus = d.gu.filter(g => it.sel.includes(g[0]));
   if (gus.length) {
@@ -4409,7 +4414,7 @@ function guBoxHtml() {
     // 「肉」「魚介」などの見出しごとに分けて並べる
     const groups = d.guGroups ? d.guGroups.map(([t, keys]) => [t, gus.filter(g => keys.includes(g[0]))]).filter(([, l]) => l.length) : [['', gus]];
     h += `<div class="gu-sec gu-sec-amt"><div class="gu-sec-h">量<span>${esc(fmt(v) + d.unit.replace(/^1/, ''))}分・タップで直せます</span></div>` +
-      groups.map(([t, l]) => `${t ? `<div class="gu-grp">${esc(t)}</div>` : ''}<div class="gu-list">${l.map(line).join('')}</div>`).join('') + '</div>';
+      groups.map(([t, l]) => `${t ? `<div class="gu-grp">${guIco(t)}${esc(t)}</div>` : ''}<div class="gu-list">${l.map(line).join('')}</div>`).join('') + '</div>';
   }
   return h;
 }
@@ -4488,14 +4493,20 @@ function guAmtText(g, ga, v) {
   if (sp.t === 'pc') return `${fmt(a)}${sp.u}（${fmt(grams)}g）`;
   const lv = GU_LVL.find(x => x[0] === guAmt(g, ga));
   const hh = guHH(g[2], grams);
-  if (hh) return lv && lv[0] === 1 ? hh : `${lv ? lv[1] : '×' + fmt(guAmt(g, ga))}・${hh}`; // ふつうのときは「1/10本くらい」だけ
+  if (hh) return !lv || lv[0] === 1 ? hh : `${lv[1]}・${hh}`; // ふつう・gで入れたときは「1/10本くらい」「1袋くらい」だけ
   return `${lv ? lv[1] : '×' + fmt(guAmt(g, ga))}（${fmt(grams)}g）`;
 }
 function guEditorHtml(g, ga, v) {
   const sp = guSpec(g), a = guAmt(g, ga);
   if (sp.t === 'lvl') {
     const hh = GU_HH[g[2]];
-    return `<div class="gu-ed"><div class="chips gu-lv">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}${hh ? `<small>${esc(guHH(g[2], g[3] * m * v))}</small>` : ''}</button>`).join('')}</div>${hh ? `<div class="tiny muted">ふつう＝約${fmt(g[3] * v)}g。大きさは一般的な目安です</div>` : ''}</div>`;
+    // 「たっぷり」より多い量：袋・パック・束などで数える野菜は「1袋」「2袋」も選べるように（もやし1袋 など）
+    const h1 = hh && !Array.isArray(hh[0]) ? hh : null;
+    const whole = h1 && /袋|パック|束|株|本|個/.test(h1[1]) ? [1, 2].map(n => h1[0] * n).filter(x => x > g[3] * 2 * v + 0.1) : [];
+    return `<div class="gu-ed"><div class="chips gu-lv">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}${hh ? `<small>${esc(guHH(g[2], g[3] * m * v))}</small>` : ''}</button>`).join('')}</div>
+    ${whole.length ? `<div class="chips gu-lv gu-whole">${whole.map(x => `<button class="chip ${Math.abs(g[3] * a * v - x) < 0.5 ? 'on' : ''}" data-gulvg="${x}">${esc(h1[1].replace('{n}', String(x / h1[0])))}<small>約${fmt(x)}g</small></button>`).join('')}</div>` : ''}
+    <label class="gu-gin">gで入れる <input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(r1(g[3] * a * v))}"> g</label>
+    ${hh ? `<div class="tiny muted">ふつう＝約${fmt(g[3] * v)}g。大きさは一般的な目安です</div>` : ''}</div>`;
   }
   if (sp.pseudo) return `<div class="gu-ed">
     <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div></div>`;
@@ -4546,7 +4557,7 @@ function bindGuBox() {
     const x = Number(inp.value), v = Number(c.val) || 1;
     if (!g || !(x > 0)) return;
     const sp = guSpec(g);
-    it.ga = Object.assign({}, it.ga, { [k]: sp.t === 'pc' ? x / v / sp.w : x / v });
+    it.ga = Object.assign({}, it.ga, { [k]: sp.t === 'pc' ? x / v / sp.w : sp.t === 'lvl' ? x / v / g[3] : x / v });
     guRecalc(false);
     const t = $('#gua-' + k); if (t) t.textContent = guAmtText(g, sheetCtx.item.ga, v);
     const cnt = $('#guCnt'); if (cnt) cnt.textContent = fmt(guAmt(g, sheetCtx.item.ga) * v);
@@ -5250,7 +5261,7 @@ document.addEventListener('click', ev => {
   }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guxpick) { guAddPick(ds.guxpick); return; }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guman) { guAddManual(); return; }
-  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && (ds.gu || ds.dashi || ds.gued || ds.gug || ds.gupc || ds.gulv)) { // 具を選べる料理
+  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && (ds.gu || ds.dashi || ds.gued || ds.gug || ds.gupc || ds.gulv || ds.gulvg)) { // 具を選べる料理
     const it = sheetCtx.item;
     const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
     const v = Number(sheetCtx.val) || 1;
@@ -5266,6 +5277,7 @@ document.addEventListener('click', ev => {
       const sp = guSpec(g);
       let a;
       if (ds.gulv) a = Number(ds.gulv);
+      else if (ds.gulvg) a = Number(ds.gulvg) / v / g[3]; // 「1袋」など g で決まる量 → ふつうの何倍か
       else if (ds.gug) a = Number(ds.gug) / v;
       else { // 個数の ＋・−（見えている個数で1つずつ。1より少ないときは 0.5 刻み）
         const shown = r1(guAmt(g, it.ga) * v);
