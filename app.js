@@ -2617,6 +2617,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
+const APP_VERSION = '1.6.32'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2975,7 +2976,7 @@ function renderSettings() {
     <h3>カロリーの目安・BMI・体重</h3>
     <p>同 各論 1-1 エネルギー：推定エネルギー必要量（参考表2、p.78）、目標とするBMIの範囲（表1、p.58）、エネルギーの過不足は体重の変化又はBMIで評価する（p.76、参考表2の注）。たんぱく質の目標量の上限20%エネルギー：各論 1-2 たんぱく質（p.95〜96）。</p>
     </details>
-    <p class="tiny muted">たんぱく質ノート v1.6.31</p>
+    <p class="tiny muted">たんぱく質ノート v${APP_VERSION}</p>
   </div>`;
 }
 
@@ -3015,6 +3016,8 @@ function openSheet(title, bodyHtml, onMount, opts = {}) {
   fitSheet();
   if (onMount) onMount(sh);
 }
+/* 新しい版が入ったときに入力中だったら、シートを閉じたときに読み込み直す */
+let swUpdatePending = false, swReloadNow = null;
 function closeSheet() {
   const sh = $('#sheet');
   if (state.mlDraft && sh.querySelector('#mlForm')) { delete state.mlDraft; saveState(); } // 登録画面を自分で閉じたら下書きは捨てる
@@ -3028,6 +3031,7 @@ function closeSheet() {
   $('#sheetBackdrop').hidden = true;
   document.body.style.overflow = '';
   sheetCtx = null;
+  if (swUpdatePending && swReloadNow) setTimeout(swReloadNow, 300);
 }
 
 /* =========================================================
@@ -5488,15 +5492,36 @@ loadFoods();
 if (state.showNutri) loadNutri();
 cleanupPhotos();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  // 新しい版が入ったら自動で読み込み直す（入力中のシートが開いていたら次回起動に回す）
+  // 新しい版が入ったら自動で読み込み直す（入力中のシートが開いていたら、閉じたときに読み込み直す）
   const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;
+  const doReload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    try { sessionStorage.setItem('pnm-updated', '1'); } catch (e) { /* 保存できなくても読み込み直しはする */ }
+    location.reload();
+  };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     const sheet = document.getElementById('sheet');
-    if (sheet && !sheet.hidden) return;
-    reloaded = true;
-    location.reload();
+    if (sheet && !sheet.hidden) { swUpdatePending = true; return; }
+    doReload();
   });
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  swReloadNow = doReload;
+  // 新しい版があるかどうかを確かめる。ホーム画面のアプリは閉じずに戻ってくることが多く、そのままだと
+  // 起動し直すまで確かめないので、画面に戻ってきたとき・つながったとき・開いている間30分ごとにも確かめる
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    let last = Date.now();
+    const check = () => {
+      if (Date.now() - last < 60 * 1000) return; // 続けて何度も確かめない
+      last = Date.now();
+      reg.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    window.addEventListener('online', check);
+    setInterval(() => { if (document.visibilityState === 'visible') check(); }, 30 * 60 * 1000);
+  }).catch(() => {}));
 }
+try {
+  if (sessionStorage.getItem('pnm-updated')) { sessionStorage.removeItem('pnm-updated'); setTimeout(() => toast(`最新版（v${APP_VERSION}）になりました`), 600); }
+} catch (e) { /* sessionStorage が使えないときは出さない */ }
