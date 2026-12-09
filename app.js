@@ -882,12 +882,12 @@ const DISHES = [
   // 炒めもの（v1.6.31）：肉・野菜・味付けを選べる。量は炒める前（生）の重さ。「野菜炒め」の guDef は v1.6.30 までの材料と同じ（古い記録の計算用）
   // guStart：はじめて開いたときに選んでおく具（空＝自分で選ぶ）。2回目からは前回の具が入る
   { id: 'yasaiitame', name: '野菜炒め', unit: '1人前', keys: 'やさいいため 肉野菜炒め にくやさいいため 炒め物 いためもの 具を選ぶ', items: [['14006', 8, '油']], itame: true,
-    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butabara', 'kyabetsu', 'moyashi', 'ninjin', 'tamanegi'], guGroups: ITAME_GROUPS,
+    dashiLabel: '味付け', dashiMulti: true, dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butabara', 'kyabetsu', 'moyashi', 'ninjin', 'tamanegi'], guGroups: ITAME_GROUPS,
     gu: itameGu({ butabara: 50, tamanegi: 20 }) },
   { id: 'itame-buta', name: '豚肉と野菜の炒めもの', unit: '1人前', keys: 'ぶたにく 豚肉 豚 ぶた 豚こま 豚肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
-    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butakoma', 'kyabetsu', 'tamanegi', 'ninjin', 'piman'], guGroups: ITAME_GROUPS, gu: itameGu() },
+    dashiLabel: '味付け', dashiMulti: true, dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butakoma', 'kyabetsu', 'tamanegi', 'ninjin', 'piman'], guGroups: ITAME_GROUPS, gu: itameGu() },
   { id: 'itame-tori', name: '鶏肉と野菜の炒めもの', unit: '1人前', keys: 'とりにく 鶏肉 鶏 とり チキン 鶏もも 鶏むね 鶏肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
-    dashiLabel: '味付け', dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['torimomo', 'kyabetsu', 'tamanegi', 'piman', 'shimeji'], guGroups: ITAME_GROUPS, gu: itameGu() },
+    dashiLabel: '味付け', dashiMulti: true, dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['torimomo', 'kyabetsu', 'tamanegi', 'piman', 'shimeji'], guGroups: ITAME_GROUPS, gu: itameGu() },
   { id: 'chawanmushi', name: '茶碗蒸し', unit: '1個', keys: 'ちゃわんむし', items: [['12004', 25, '卵1/2個'], ['11227', 10, '鶏ささみ'], ['10415', 10, 'えび'], ['10379', 5, 'かまぼこ'], ['08039', 5, 'しいたけ'], ['17021', 75, 'だし'], ['17007', 2, 'しょうゆ'], ['17012', 0.3, '塩']] },
   { id: 'agedashi', name: '揚げ出し豆腐', unit: '1人前', keys: 'あげだしどうふ とうふ', items: [['04032', 150, '木綿豆腐1/2丁'], ['06367', 20, '大根おろし'], ['14006', 10, '揚げ油（吸油）'], ['17021', 40, 'だし'], ['17007', 8, 'しょうゆ'], ['16025', 8, 'みりん']] },
   // 鍋（1人前の目安。スープは飲み切らない前提で、味付けは少なめに見ている）
@@ -1616,7 +1616,9 @@ function guDishItem(d, sel, opt) {
   else { ga = (opt && opt.ga) || {}; dashi = opt && opt.dashi; gx = opt && opt.gx; }
   gx = (gx || []).filter(g => getFood(g[2]));
   d = guFull(d, gx);
-  if (d.dashi) { // v1.4.38 までは キムチ・豆乳 が具だった
+  if (d.dashi && d.dashiMulti) { // 味付けを複数選べる料理（炒めもの）：'shio+oyster' のように + でつなぐ。'' は味付けなし
+    dashi = dashi == null ? d.dashiDef : d.dashi.filter(x => String(dashi).split('+').includes(x[0])).map(x => x[0]).join('+');
+  } else if (d.dashi) { // v1.4.38 までは キムチ・豆乳 が具だった
     for (const k of ['kimchi', 'tonyu']) if (sel.includes(k) && !dashi) dashi = k;
     if (!d.dashi.some(x => x[0] === dashi)) dashi = d.dashiDef;
   } else dashi = undefined;
@@ -1624,7 +1626,7 @@ function guDishItem(d, sel, opt) {
   const gus = d.gu.filter(g => sel.includes(g[0]));
   const ga2 = {};
   for (const g of gus) if (ga[g[0]] != null && ga[g[0]] > 0) ga2[g[0]] = ga[g[0]];
-  const dsh = d.dashi ? d.dashi.find(x => x[0] === dashi) : null;
+  const dsh = !d.dashi ? null : d.dashiMulti ? dashiMultiOf(d, dashi) : d.dashi.find(x => x[0] === dashi);
   const base = d.items.concat(dsh ? dsh[2] : []);
   // g[4]（mix）がある具は、材料ごとに分けて入れる（かき揚げ＝玉ねぎ・にんじん・衣 など）
   const items = base.concat(gus.flatMap(g => g[4] ? g[4].map(([c, r, l]) => [c, r1(guGrams(g, ga2) * r), `${g[1]}（${l}）`]) : [[g[2], guGrams(g, ga2), g[1]]]));
@@ -1635,6 +1637,12 @@ function guDishItem(d, sel, opt) {
   const base0 = dsh && dsh[3] ? dsh[3] : d.name; // スープは味で名前が変わる（豆乳スープ など）
   return Object.assign(it, { name: `${base0}（${head}${labels.length ? labels.join('・') : '具なし'}）`, title: base0, sel, ga: ga2, dashi, gx: gx.length ? gx : undefined, guBase: base, guItems: items });
 }
+/* 複数選んだ味付けを1つにまとめる：[key, 名前（・でつなぐ）, 材料] */
+function dashiMultiOf(d, key) {
+  const ls = d.dashi.filter(x => String(key || '').split('+').includes(x[0]));
+  return ls.length ? [key, ls.map(x => x[1]).join('・'), ls.flatMap(x => x[2])] : null;
+}
+function dashiName(d, key) { const x = d.dashiMulti ? dashiMultiOf(d, key) : d.dashi.find(y => y[0] === key); return x ? x[1] : ''; }
 function guOpt(e) { return { ga: e.ga, dashi: e.dashi, gx: e.gx }; }
 function dishNote(id, item) {
   const d0 = DISHES.find(x => x.id === id);
@@ -2618,7 +2626,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.6.33'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.6.34'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3301,7 +3309,7 @@ function guRow(cand, e, nut) {
   const d = DISHES.find(x => x.id === cand.id);
   if (!d || !d.gu) return '';
   const labels = guFull(d, e.gx).gu.filter(g => (e.gu || []).includes(g[0])).map(g => g[1]);
-  const dsh = d.dashi && e.dashi ? (d.dashi.find(x => x[0] === e.dashi) || [])[1] : '';
+  const dsh = d.dashi && e.dashi ? dashiName(d, e.dashi) : '';
   return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">${d.sashimi ? '魚を選ぶ' : '具を選ぶ'} ›</span></div><div class="sub">${dsh ? '味：' + esc(dsh) + '・' : ''}${labels.length ? (d.sashimi ? '' : '具：') + esc(labels.join('・')) : d.sashimi ? 'タップして魚を選んでください' : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
 }
 function multiCandAt(key) {
@@ -3772,9 +3780,9 @@ function openAmount(code, opts = {}) {
       ${f.rate ? `<button data-amode="raw">調理前の重さで</button>` : ''}
     </div>
     <div id="amodeBody"></div>
-    <div class="result"><span>たんぱく質 <span class="tiny muted" id="gramsLabel"></span></span><b id="calc">0g</b></div>
-    <div class="calc-more tiny muted" id="calcMore"></div>
+    <div class="sheet-foot"><div class="result"><span>たんぱく質 <span class="tiny muted" id="gramsLabel"></span></span><b id="calc">0g</b></div>
     <button class="btn block" id="saveAmt">${reg ? 'マイリストに登録' : editing ? '修正する' : '記録する'}</button>
+    <div class="calc-more tiny muted" id="calcMore"></div></div>
     <div class="meal-actions" ${reg ? 'hidden' : ''}><button class="btn ghost small block" id="starBtn">☆ この量でマイリストへ</button></div>
     ${editing ? '<div class="meal-actions"><button class="btn danger small block" id="delEntry">この記録を削除</button></div>' : ''}
   `, () => renderAmountBody(), { editing: !!editing });
@@ -3877,7 +3885,7 @@ function itemEntryData(it, v, meal, mlId) {
     meal, mlId: mlId || undefined, kind: it.kind, refId: it.id, name: it.name, unit: it.unit, basis: is100 ? '100g' : 'unit',
     perUnit: it.protein, qty: is100 ? null : v, grams: is100 ? v : null, protein: itemProtein(it, v),
     perKcal: it.kcal ?? null, perFat: it.fat ?? null, perCarb: it.carb ?? null, ...itemNut(it, v),
-    ...(it.sel ? { gu: it.sel.slice(), ga: Object.assign({}, it.ga), ...(it.dashi ? { dashi: it.dashi } : {}), ...(it.gx ? { gx: it.gx.map(g => g.slice()) } : {}) } : {}),
+    ...(it.sel ? { gu: it.sel.slice(), ga: Object.assign({}, it.ga), ...(it.dashi != null ? { dashi: it.dashi } : {}), ...(it.gx ? { gx: it.gx.map(g => g.slice()) } : {}) } : {}),
   };
 }
 /* 内訳から記録の編集を開いていたら、内訳へ戻る（数字は直したあとの値で出し直す） */
@@ -3944,7 +3952,7 @@ function mlSameItem(a, b) {
 }
 function mlFromItem(item, v) {
   return Object.assign({ kind: item.kind === 'gen' ? 'gen' : 'dish', refId: item.id, name: item.name, qty: v },
-    item.sel ? { gu: item.sel.slice(), ga: Object.assign({}, item.ga), ...(item.dashi ? { dashi: item.dashi } : {}), ...(item.gx ? { gx: item.gx.map(g => g.slice()) } : {}) } : {});
+    item.sel ? { gu: item.sel.slice(), ga: Object.assign({}, item.ga), ...(item.dashi != null ? { dashi: item.dashi } : {}), ...(item.gx ? { gx: item.gx.map(g => g.slice()) } : {}) } : {});
 }
 function starCurrentItem() {
   const item = sheetCtx && sheetCtx.item, v = Number(sheetCtx && sheetCtx.val);
@@ -4343,9 +4351,9 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
     ${item.kind === 'gen' ? `<div class="note">${esc((GENERIC_ITEMS.find(g => g.id === item.id) || {}).note || '')}</div>` : ''}
     ${item.kind === 'dish' ? `<div class="note" id="dishNote">${esc(dishNote(item.id, item))}</div>` : ''}
     ${item.kind === 'dish' ? dishNutBoxHtml(item.id) : ''}
-    <div class="result"><span>たんぱく質</span><b id="calc">0g</b></div>
-    <div class="calc-more tiny muted" id="calcMore"></div>
+    <div class="sheet-foot"><div class="result"><span>たんぱく質</span><b id="calc">0g</b></div>
     <button class="btn block" id="${reg ? 'regItem' : mlSave ? 'saveMlItem' : 'saveMy'}">${mainLabel}</button>
+    <div class="calc-more tiny muted" id="calcMore"></div></div>
     ${star ? '<div class="meal-actions"><button class="btn ghost small block" id="starItem">☆ この内容でマイリストへ</button></div>' : ''}
     ${entry ? '<div class="meal-actions"><button class="btn danger small block" id="delEntry">この記録を削除</button></div>' : ''}
   `, sh => {
@@ -4397,9 +4405,11 @@ function guBoxHtml() {
   const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
   let h = '';
   if (d.dashi) {
-    const cur = d.dashi.find(x => x[0] === it.dashi);
-    h += `<div class="gu-sec"><div class="gu-sec-h">${esc(d.dashiLabel || '味（だし・たれ）')}<span>${esc(cur ? cur[1] : '')}</span></div>
-      <div class="chips gu">${d.dashi.map(([k, l]) => `<button class="chip ${k === it.dashi ? 'on' : ''}" data-dashi="${k}">${esc(l)}</button>`).join('')}</div></div>`;
+    const ons = d.dashiMulti ? String(it.dashi || '').split('+') : [it.dashi];
+    const cur = dashiName(d, it.dashi);
+    h += `<div class="gu-sec"><div class="gu-sec-h">${esc(d.dashiLabel || '味（だし・たれ）')}<span>${esc(cur || (d.dashiMulti ? 'なし（油だけ）' : ''))}</span></div>
+      ${d.dashiMulti ? '<div class="tiny muted" style="margin:-2px 0 4px">いくつでも選べます（タップで入れる・外す）</div>' : ''}
+      <div class="chips gu">${d.dashi.map(([k, l]) => `<button class="chip ${ons.includes(k) ? 'on' : ''}" data-dashi="${k}">${esc(l)}</button>`).join('')}</div></div>`;
   }
   // 固定の材料（ソース・油・味付け）も1行で見せる（名前に出ないので「何が入っているか」が分かるように）
   const fixed = (d.items || []).map(([code, g, lab]) => `${lab || dispName((foodByCode.get(code) || {}).name || '').name} ${fmt(g)}g`).filter(Boolean);
@@ -5269,7 +5279,13 @@ document.addEventListener('click', ev => {
       const on = it.sel.includes(ds.gu);
       it.sel = on ? it.sel.filter(k => k !== ds.gu) : it.sel.concat(ds.gu);
       if (on && sheetCtx.guEdit === ds.gu) sheetCtx.guEdit = null;
-    } else if (ds.dashi) it.dashi = ds.dashi;
+    } else if (ds.dashi) {
+      if (d.dashiMulti) { // 入れる・外すを切り替える（並びは一覧の順）
+        const cur = String(it.dashi || '').split('+').filter(Boolean);
+        const nx = cur.includes(ds.dashi) ? cur.filter(k => k !== ds.dashi) : cur.concat(ds.dashi);
+        it.dashi = d.dashi.filter(x => nx.includes(x[0])).map(x => x[0]).join('+');
+      } else it.dashi = ds.dashi;
+    }
     else if (ds.gued) sheetCtx.guEdit = sheetCtx.guEdit === ds.gued ? null : ds.gued;
     else {
       const g = d.gu.find(x => x[0] === sheetCtx.guEdit);
