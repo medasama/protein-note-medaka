@@ -2527,7 +2527,40 @@ function zukanEntryHtml() {
 /* きょうの画面のひとことの下に置く図鑑の入口（v1.7.0） */
 function zukanChipHtml() {
   const isNew = zukanHasNew();
-  return `<button class="zk-chip" id="zukanChip" aria-label="めだかさま図鑑${isNew ? '（新しいめだかさまが来ているよ）' : ''}"><img src="characters/zukan/${ZUKAN_BASE.img}" alt="">めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}<span class="zk-chip-arr" aria-hidden="true">›</span></button>`;
+  // v1.9.0：ひとことの右はしに、本の形のアイコン＋「図鑑」
+  return `<button class="zk-book" id="zukanChip" aria-label="めだかさま図鑑${isNew ? '（新しいめだかさまが来ているよ）' : ''}"><i class="zk-cv"><img src="characters/zukan/${ZUKAN_BASE.img}" alt=""></i><b>図鑑</b>${isNew ? '<i class="zk-dot"></i>' : ''}</button>`;
+}
+/* 図鑑を開く：本がアイコンの場所から真ん中へ大きくなり、表紙が開いて、中へズームする（v1.9.0） */
+function openZukanBook(from) {
+  if (openZukanBook.busy) return;
+  const reduce = !document.body.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduce || !from || !from.getBoundingClientRect) { openZukan(); return; }
+  openZukanBook.busy = true;
+  const r = from.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+  const W = Math.min(300, vw * 0.76), H = W * 4 / 3;
+  const bd = document.createElement('div'); bd.className = 'zkb-bd';
+  const bk = document.createElement('div'); bk.className = 'zkb';
+  Object.assign(bk.style, { width: W + 'px', height: H + 'px', left: (vw - W) / 2 + 'px', top: (vh - H) / 2 + 'px' });
+  bk.innerHTML = `<div class="zkb-page"><img src="characters/zukan/${ZUKAN_BASE.img}" alt=""></div><div class="zkb-cover"><img src="characters/zukan/${ZUKAN_BASE.img}" alt=""><b>めだかさま図鑑</b></div>`;
+  document.body.append(bd, bk);
+  const dx = r.left + r.width / 2 - vw / 2, dy = r.top + r.height / 2 - vh / 2, s0 = Math.max(0.08, r.width / W);
+  const D = 1350;
+  bd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
+  const a = bk.animate([
+    { transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(-6deg)` },
+    { transform: 'translate(0,0) scale(1) rotate(0)', offset: 0.38 },
+    { transform: 'translate(0,0) scale(1)', opacity: 1, offset: 0.78 },
+    { transform: 'translate(0,0) scale(1.9)', opacity: 0 }
+  ], { duration: D, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  bk.querySelector('.zkb-cover').animate([
+    { transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: 0.36 },
+    { transform: 'rotateY(-168deg)', offset: 0.74 }, { transform: 'rotateY(-168deg)' }
+  ], { duration: D, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+  setTimeout(() => openZukan(), D - 250); // 中へズームしているあいだに、図鑑の画面を下に出しておく
+  a.onfinish = () => {
+    const f = bd.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+    f.onfinish = () => { bd.remove(); bk.remove(); openZukanBook.busy = false; };
+  };
 }
 function zukanCardHtml(c, hide) {
   const rec = (state.zukan.cards || {})[c.id];
@@ -2654,14 +2687,14 @@ function hitokoto(ratio) {
       if (st !== 5) { img = c.img; cls = 'hito-zk'; m = c.msg; } // きらきらの日は、きらきらを優先
     }
   }
-  return `<div class="hito ${cls}"><button class="hop" data-hop="1" aria-label="めだか"><img src="characters/${img}" alt=""></button><span>${m}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+  return `<div class="hito ${cls}"><button class="hop" data-hop="1" aria-label="めだか"><img src="characters/${img}" alt=""></button><span>${m}${sub ? `<small>${sub}</small>` : ''}</span>${zukanChipHtml()}</div>`;
 }
 hitokoto.seen = {};
 
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.8.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.9.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2725,7 +2758,6 @@ function renderToday() {
       <div class="bar"><div class="fill" style="width:${(total / maxV) * 100}%"></div>${marks}</div>
       <div style="height:14px"></div>
       ${hitokoto(total / target)}
-      <div class="zk-chip-row">${zukanChipHtml()}</div>
       ${remain > 0
         ? `<div class="remain">推奨量まで あと <span style="color:var(--accent)">${fmt(remain)}g</span></div>`
         : `<div class="remain done">推奨量に届きました（+${fmt(-remain)}g）</div>`}
@@ -5530,7 +5562,7 @@ document.addEventListener('click', ev => {
     case 'regNum': openMlForm(null, { kind: 'menu' }); break;
     case 'mlRegMenu': openMlSearch(); break;
     case 'zukanBtn':
-    case 'zukanChip': openZukan(); break;
+    case 'zukanChip': openZukanBook(b); break;
     case 'photoAddBtn': $('#photoInput').click(); break;
     case 'pvDelete': deleteViewedPhoto(); break;
     case 'pvClose': closePhotoViewer(); break;
