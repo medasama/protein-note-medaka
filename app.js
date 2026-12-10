@@ -2727,7 +2727,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.13.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.13.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2948,12 +2948,28 @@ function weightCard() {
   }).join('');
   return `<div class="card daylist">
     <h2>体重</h2>
-    <div class="amount-box" style="margin-top:4px"><input id="wInput" type="number" inputmode="decimal" step="0.1" min="10" max="250" value="${esc(pre)}" placeholder="例：55.0"><span class="u">kg</span>
-      <button class="btn small" id="wSave" style="flex:none">きょうの体重を記録</button></div>
+    <div class="w-open"><button class="w-now" id="wOpen" aria-label="きょうの体重を入れる"><b>${pre !== '' ? esc(fmt(pre)) : '—'}</b><span>kg</span></button>
+      <button class="btn small" id="wOpen2" style="flex:none">きょうの体重を記録</button></div>
     ${spark}
     ${rows || '<div class="empty small">週に1回くらい記録すると、増えているか減っているかがわかります</div>'}
     <div class="tiny muted" style="margin-top:6px">食べた量が足りているかは、体重の変化で見るのが確実です（食事摂取基準）。記録すると「設定」の体重も書きかわります。行をタップすると削除できます。</div>
   </div>`;
+}
+/* 体重の入力：数字の欄・「きょうの体重を記録」のどちらを押しても、入力の画面を開く（v1.13.1。
+   前は欄に前回の体重が入ったまま記録ボタンを押すと、そのまま記録されてしまっていた） */
+function openWeightSheet() {
+  const ws = (state.weights || []).slice().sort((a, b) => a.d < b.d ? -1 : 1);
+  const last = ws[ws.length - 1];
+  const pre = (last && last.d === todayStr() ? last.kg : null) ?? (state.profile && state.profile.weight) ?? '';
+  openSheet('きょうの体重', `
+    <div class="amount-box" style="margin-top:4px"><input id="wInput" type="number" inputmode="decimal" step="0.1" min="10" max="250" value="${esc(pre)}" placeholder="例：55.0" aria-label="体重（kg）"><span class="u">kg</span></div>
+    <div class="tiny muted" style="margin:6px 2px 0">${last ? `前回：${dateLabel(last.d)} ${fmt(last.kg)}kg。` : ''}数字を押すと、そのまま打ち直せます</div>
+    <div class="sheet-foot" style="grid-template-columns:1fr"><button class="btn block" id="wSave">記録する</button></div>
+  `, () => {
+    const i = $('#wInput'); if (!i) return;
+    i.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); saveWeight(); } });
+    i.focus(); setTimeout(() => { try { i.select(); } catch (e) {} }, 60);
+  });
 }
 function saveWeight() {
   const kg = Number($('#wInput').value);
@@ -2966,6 +2982,7 @@ function saveWeight() {
   state.weights.push({ d: todayStr(), kg: r1(kg) });
   if (state.profile) state.profile.weight = r1(kg);
   saveState();
+  if (!$('#sheet').hidden) closeSheet();
   toast(`${fmt(kg)}kg を記録しました`);
   render();
 }
@@ -5615,6 +5632,8 @@ document.addEventListener('click', ev => {
       }
       break;
     case 'wSave': saveWeight(); break;
+    case 'wOpen':
+    case 'wOpen2': openWeightSheet(); break;
     case 'exportBtn': exportData(); break;
     case 'importBtn': $('#importFile').click(); break;
     case 'starBtn': starCurrentFood(); break;
