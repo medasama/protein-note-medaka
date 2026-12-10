@@ -903,3 +903,6 @@ body.not-today .dn-pill{background:var(--accent)}
 .cal-d img{width:38px;height:27px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .cal-k.ok{width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center}
 .cal-k.ok img{width:20px;height:16px;object-fit:contain}
+
+/* v1.10.4 ナイトモードでも図鑑の文字が読めるように（図鑑は昼も夜も明るい水色なので、文字はいつも濃い色） */
+#sheet.zukan,#sheet.zukan .sheet-head h3,#sheet.zukan .zk-card b{color:#163a4d}
