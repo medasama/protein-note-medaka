@@ -2727,7 +2727,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.12.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.13.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -4550,7 +4550,7 @@ function guBoxHtml() {
   const gus = d.gu.filter(g => it.sel.includes(g[0]));
   if (gus.length) {
     const v = Number(c.val) || 1;
-    const line = g => `<button class="gu-line ${c.guEdit === g[0] ? 'open' : ''}" data-gued="${g[0]}"><span class="gu-name">${esc(g[1])}</span><b class="gu-amt" id="gua-${g[0]}">${esc(guAmtText(g, it.ga, v))}</b><span class="gu-arrow">${c.guEdit === g[0] ? '閉じる' : '直す'}</span></button>` +
+    const line = g => `<button class="gu-line ${c.guEdit === g[0] ? 'open' : ''}" data-gued="${g[0]}"><span class="gu-name">${esc(g[1])}</span><b class="gu-amt" id="gua-${g[0]}">${esc(guAmtText(g, it.ga, v))}</b><span class="gu-arrow">${c.guEdit === g[0] ? '閉じる' : '量を直す'}</span></button>` +
       (c.guEdit === g[0] ? guEditorHtml(g, it.ga, v) : '');
     // 「肉」「魚介」などの見出しごとに分けて並べる
     const groups = d.guGroups ? d.guGroups.map(([t, keys]) => [t, gus.filter(g => keys.includes(g[0]))]).filter(([, l]) => l.length) : [['', gus]];
@@ -4637,6 +4637,13 @@ function guAmtText(g, ga, v) {
   if (hh) return !lv || lv[0] === 1 ? hh : `${lv[1]}・${hh}`; // ふつう・gで入れたときは「1/10本くらい」「1袋くらい」だけ
   return `${lv ? lv[1] : '×' + fmt(guAmt(g, ga))}（${fmt(grams)}g）`;
 }
+/* 具の量を g で入れる欄（v1.13.0：魚介などは「直す」を開いたらいちばん上に、よく使う g のボタンと一緒に） */
+function guGramRow(g, cur, v) {
+  const base = g[3] * v;
+  const set = (base <= 30 ? [10, 20, 30, 50, 80] : base <= 60 ? [30, 50, 80, 100, 150] : [50, 80, 100, 150, 200]);
+  return `<div class="gu-grow"><label class="gu-gin"><span>重さで入れる</span><input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(cur)}" aria-label="${esc(g[1])}の重さ（g）"><b>g</b></label>
+    <div class="chips gu-gchips">${set.map(x => `<button class="chip ${Math.abs(cur - x) < 0.5 ? 'on' : ''}" data-gugg="${x}">${x}g</button>`).join('')}</div></div>`;
+}
 function guEditorHtml(g, ga, v) {
   const sp = guSpec(g), a = guAmt(g, ga);
   if (sp.t === 'lvl') {
@@ -4644,17 +4651,16 @@ function guEditorHtml(g, ga, v) {
     // 「たっぷり」より多い量：袋・パック・束などで数える野菜は「1袋」「2袋」も選べるように（もやし1袋 など）
     const h1 = hh && !Array.isArray(hh[0]) ? hh : null;
     const whole = h1 && /袋|パック|束|株|本|個/.test(h1[1]) ? [1, 2].map(n => h1[0] * n).filter(x => x > g[3] * 2 * v + 0.1) : [];
-    return `<div class="gu-ed"><div class="chips gu-lv">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}${hh ? `<small>${esc(guHH(g[2], g[3] * m * v))}</small>` : ''}</button>`).join('')}</div>
+    return `<div class="gu-ed">${guGramRow(g, r1(g[3] * a * v), v)}<div class="chips gu-lv">${GU_LVL.map(([m, l]) => `<button class="chip ${m === a ? 'on' : ''}" data-gulv="${m}">${l}<small>${hh ? esc(guHH(g[2], g[3] * m * v)) : `約${fmt(r1(g[3] * m * v))}g`}</small></button>`).join('')}</div>
     ${whole.length ? `<div class="chips gu-lv gu-whole">${whole.map(x => `<button class="chip ${Math.abs(g[3] * a * v - x) < 0.5 ? 'on' : ''}" data-gulvg="${x}">${esc(h1[1].replace('{n}', String(x / h1[0])))}<small>約${fmt(x)}g</small></button>`).join('')}</div>` : ''}
-    <label class="gu-gin">gで入れる <input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(r1(g[3] * a * v))}"> g</label>
     ${hh ? `<div class="tiny muted">ふつう＝約${fmt(g[3] * v)}g。大きさは一般的な目安です</div>` : ''}</div>`;
   }
   if (sp.pseudo) return `<div class="gu-ed">
     <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div></div>`;
   if (sp.t === 'pc') return `<div class="gu-ed">
-    <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div>
-    <label class="gu-gin">gで入れる <input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(a * v * sp.w)}"> g</label>
-    <div class="tiny muted">1${esc(sp.u)}＝約${fmt(sp.w)}gの目安</div></div>`;
+    ${guGramRow(g, r1(a * v * sp.w), v)}
+    <div class="gu-or">または ${esc(sp.u)}で数える（1${esc(sp.u)}＝約${fmt(sp.w)}g）</div>
+    <div class="gu-cnt"><button class="btn ghost small" data-gupc="-1" aria-label="減らす">−</button><b id="guCnt">${fmt(a * v)}</b><span>${esc(sp.u)}</span><button class="btn ghost small" data-gupc="1" aria-label="増やす">＋</button></div></div>`;
   if (g[2] === '01064') return `<div class="gu-ed">
     <label class="gu-gin">ゆでたあと <input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(a * v)}"> g</label>
     <div class="chips">${PASTA_DRY.map(([dry, x]) => `<button class="chip" data-gug="${x * v}">乾${dry}g</button>`).join('')}</div>
@@ -4681,6 +4687,31 @@ function renderGuBox() {
   if (!box) return;
   box.innerHTML = guBoxHtml();
   bindGuBox();
+  guJumpPill();
+}
+/* 具を選んだあと、量の欄が画面の外にあるときに「○○の量を入れる ↓」を出す。押すとその欄へ（v1.13.0） */
+function guJumpPill() {
+  const k = sheetCtx && sheetCtx.guJump;
+  const old = $('#guJump'); if (old) old.remove();
+  if (!k) return;
+  sheetCtx.guJump = null;
+  const line = document.querySelector(`#sheet [data-gued="${k}"]`);
+  const sh = $('#sheet');
+  if (!line || !sh) return;
+  const r = line.getBoundingClientRect(), sr = sh.getBoundingClientRect();
+  if (r.top > sr.top + 60 && r.bottom < sr.bottom - 120) { line.classList.add('gu-flash'); return; } // 見えているなら光らせるだけ
+  const name = (line.querySelector('.gu-name') || {}).textContent || '';
+  const b = document.createElement('button');
+  b.id = 'guJump'; b.className = 'gu-jump';
+  b.textContent = `${name}の量を入れる ↓`;
+  b.addEventListener('click', ev => {
+    ev.stopPropagation(); b.remove();
+    const l = document.querySelector(`#sheet [data-gued="${k}"]`);
+    if (l) { l.scrollIntoView({ behavior: 'smooth', block: 'start' }); l.classList.add('gu-flash'); }
+  });
+  sh.appendChild(b);
+  clearTimeout(guJumpPill._t);
+  guJumpPill._t = setTimeout(() => { const x = $('#guJump'); if (x) x.remove(); }, 6000);
 }
 function bindGuBox() {
   const q = $('#guQ');
@@ -5408,7 +5439,7 @@ document.addEventListener('click', ev => {
   }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guxpick) { guAddPick(ds.guxpick); return; }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guman) { guAddManual(); return; }
-  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && (ds.gu || ds.dashi || ds.gued || ds.gug || ds.gupc || ds.gulv || ds.gulvg)) { // 具を選べる料理
+  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && (ds.gu || ds.dashi || ds.gued || ds.gug || ds.gugg || ds.gupc || ds.gulv || ds.gulvg)) { // 具を選べる料理
     const it = sheetCtx.item;
     const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
     const v = Number(sheetCtx.val) || 1;
@@ -5416,6 +5447,8 @@ document.addEventListener('click', ev => {
       const on = it.sel.includes(ds.gu);
       it.sel = on ? it.sel.filter(k => k !== ds.gu) : it.sel.concat(ds.gu);
       if (on && sheetCtx.guEdit === ds.gu) sheetCtx.guEdit = null;
+      // 肉・魚介など量でたんぱく質が大きく変わる具は、選んだらすぐ量の欄を開き、「量を入れる」案内を出す（v1.13.0）
+      if (!on) { const g0 = d.gu.find(x => x[0] === ds.gu); if (g0 && guSpec(g0).t !== 'lvl' || (g0 && /^10/.test(g0[2]))) { sheetCtx.guEdit = ds.gu; sheetCtx.guJump = ds.gu; } }
     } else if (ds.dashi) {
       if (d.dashiMulti) { // 入れる・外すを切り替える（並びは一覧の順）
         const cur = String(it.dashi || '').split('+').filter(Boolean);
@@ -5432,6 +5465,7 @@ document.addEventListener('click', ev => {
       if (ds.gulv) a = Number(ds.gulv);
       else if (ds.gulvg) a = Number(ds.gulvg) / v / g[3]; // 「1袋」など g で決まる量 → ふつうの何倍か
       else if (ds.gug) a = Number(ds.gug) / v;
+      else if (ds.gugg) { const x = Number(ds.gugg); a = sp.t === 'pc' ? x / v / sp.w : sp.t === 'lvl' ? x / v / g[3] : x / v; }
       else { // 個数の ＋・−（見えている個数で1つずつ。1より少ないときは 0.5 刻み）
         const shown = r1(guAmt(g, it.ga) * v);
         const next = Number(ds.gupc) > 0 ? (shown < 1 ? shown + 0.5 : Math.floor(shown) + 1) : (shown <= 1 ? 0.5 : Math.ceil(shown) - 1);
@@ -5676,6 +5710,13 @@ if (!state.profile && !Object.keys(state.days).length && NEWS[0]) state.newsSeen
   }
   if (state.zukan) { state.zukan.mig180 = true; saveState(); }
 })();
+// 数字の欄を押したら、入っている数字を全部選んだ状態にする（そのまま打てば置きかわる。消してから打たなくてよい）（v1.13.0）
+document.addEventListener('focusin', ev => {
+  const el = ev.target;
+  if (!(el instanceof HTMLInputElement) || !(el.type === 'number' || /^(decimal|numeric)$/.test(el.inputMode))) return;
+  const sel = () => { try { if (document.activeElement === el) el.select(); } catch (e) { /* 選べない欄は何もしない */ } };
+  setTimeout(sel, 30); setTimeout(sel, 120); // iPhone は押した直後に選択が外れることがあるので、少しあとにもう一度
+});
 // 過去の日の帯（きょうに戻る）を、上の帯のすぐ下に固定するため、上の帯の高さを測っておく（v1.7.2）
 (() => {
   const ab = document.querySelector('.appbar');

@@ -916,3 +916,17 @@ body.not-today .dn-pill{background:var(--accent)}
 .fab-photo:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btn-edge)}
 .fab-photo[hidden]{display:none}
 #tab-today{padding-bottom:136px} /* いちばん下の内容が、右下の＋と写真のボタンに隠れないように */
+
+/* v1.13.0 鍋などの具の量：重さで入れる欄を上に大きく・よく使うgのボタン・選んだあとの案内 */
+.gu-grow{display:flex;flex-direction:column;gap:8px}
+.gu-ed .gu-gin{font-size:.95rem;font-weight:700;gap:8px}
+.gu-ed .gu-gin input{width:6em;font-size:1.25rem;font-weight:700;padding:8px 10px;background:var(--input-bg,#fff)}
+.gu-ed .gu-gin b{font-size:1.05rem}
+.gu-gchips{margin:0}
+.gu-or{font-size:.78rem;color:var(--muted);margin-top:2px}
+.gu-lv .chip small{display:block;font-size:.7rem;opacity:.85}
+.gu-jump{position:absolute;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;z-index:8;border:none;border-radius:999px;padding:10px 18px;background:var(--primary);color:#fff;font:inherit;font-weight:800;font-size:.9rem;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;animation:guJumpIn .25s ease-out}
+@keyframes guJumpIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes guFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--accent)}}
+.gu-flash{animation:guFlash 1.2s ease-out 2}
+@media (prefers-color-scheme:dark){.gu-jump{color:#0a1826}}
