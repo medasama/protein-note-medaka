@@ -1912,6 +1912,12 @@ function dateStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 function todayStr() { return dateStr(new Date()); }
 function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
 function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return dateStr(d); }
+// 上の日付の帯：「12月10日（木）」と「きのう」「3日前」（v1.7.0）
+function longDateLabel(s) { const d = parseDate(s); return `${d.getMonth() + 1}月${d.getDate()}日（${'日月火水木金土'[d.getDay()]}）`; }
+function relDayLabel(s) {
+  const n = Math.round((parseDate(todayStr()) - parseDate(s)) / 864e5);
+  return n === 1 ? 'きのう' : n === 2 ? 'おととい' : n > 0 ? `${n}日前` : `${-n}日後`;
+}
 function dateLabel(s) {
   const d = parseDate(s);
   const wd = '日月火水木金土'[d.getDay()];
@@ -2330,13 +2336,16 @@ function searchFoods(q) {
    ========================================================= */
 function render() {
   $('#datenav').hidden = currentTab !== 'today';
-  $('#dateLabel').textContent = dateLabel(viewDate);
-  $('#todayBtn').hidden = viewDate === todayStr();
   const past = viewDate !== todayStr();
+  $('#appTitle').hidden = currentTab === 'today';
+  $('#datePill').textContent = past ? relDayLabel(viewDate) : 'きょう';
+  $('#dateText').textContent = longDateLabel(viewDate);
+  $('#dateLabel').setAttribute('aria-label', past ? longDateLabel(viewDate) + '（タップできょうに戻る）' : 'きょう ' + longDateLabel(viewDate));
+  $('#nextDay').disabled = !past; // 明日より先には進まない
   document.body.classList.toggle('not-today', past);
   document.documentElement.classList.toggle('not-today', past);
   $('#pastBar').hidden = !past || currentTab !== 'today';
-  $('#pastBarText').textContent = dateLabel(viewDate) + ' の記録を見ています';
+  $('#pastBarText').textContent = longDateLabel(viewDate) + 'の記録を見ています';
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = past ? '#fffdf8' : '#f4fbfd';
   if (currentTab === 'today') renderToday();
   if (currentTab === 'history') renderHistory();
@@ -2344,10 +2353,10 @@ function render() {
   playPendingHop();
   tabMark();
 }
-/* 下の「設定」タブに赤い点：図鑑に新しいめだかさまが来ているとき */
+/* きょうの画面の「めだかさま図鑑」の札を描き直す（新しいめだかさまの赤い点）。v1.7.0 で設定タブの赤い点からこちらへ */
 function tabMark() {
-  const b = document.querySelector('.tabbar [data-tab="settings"]');
-  if (b) b.classList.toggle('has-new', zukanHasNew());
+  const ch = $('#zukanChip');
+  if (ch) ch.outerHTML = zukanChipHtml();
 }
 
 // めだかの筋肉段階：〜50%=1／〜85%=2／〜100%=3／達成=4
@@ -2501,6 +2510,11 @@ function zukanEntryHtml() {
   return `<button class="zk-entry" id="zukanBtn"><span class="zk-pic">${isNew ? '<span class="zk-q">？？</span>' : `<img src="characters/zukan/${latest.img}" alt="">`}</span>
     <span class="zk-et"><b>めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}</b><small>${isNew ? '新しいめだかさまが来ているよ' : `めだかさまの数　${list.length}`}</small></span><span class="zk-arr">›</span></button>`;
 }
+/* きょうの画面のひとことの下に置く図鑑の入口（v1.7.0） */
+function zukanChipHtml() {
+  const isNew = zukanHasNew();
+  return `<button class="zk-chip" id="zukanChip" aria-label="めだかさま図鑑${isNew ? '（新しいめだかさまが来ているよ）' : ''}"><img src="characters/zukan/${ZUKAN_BASE.img}" alt="">めだかさま図鑑${isNew ? '<span class="zk-dot"></span>' : ''}<span class="zk-chip-arr" aria-hidden="true">›</span></button>`;
+}
 function zukanCardHtml(c, hide) {
   const rec = (state.zukan.cards || {})[c.id];
   return `<button class="zk-card${hide ? ' hide' : ''}" data-zk="${c.id}"><span class="zk-halo"><img src="characters/zukan/${c.img}" alt=""></span><b>${c.name}</b><i>${rec ? zkDay(rec.first) + (c.repeat && rec.count > 1 ? ` ×${rec.count}` : '') : ''}</i></button>`;
@@ -2632,7 +2646,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.6.36'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.7.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2696,6 +2710,7 @@ function renderToday() {
       <div class="bar"><div class="fill" style="width:${(total / maxV) * 100}%"></div>${marks}</div>
       <div style="height:14px"></div>
       ${hitokoto(total / target)}
+      <div class="zk-chip-row">${zukanChipHtml()}</div>
       ${remain > 0
         ? `<div class="remain">推奨量まで あと <span style="color:var(--accent)">${fmt(remain)}g</span></div>`
         : `<div class="remain done">推奨量に届きました（+${fmt(-remain)}g）</div>`}
@@ -2797,11 +2812,40 @@ function renderHistory() {
   if (showNutri() && foodsReady) html += `<div class="card"><h2>ほかの栄養素</h2><p class="small muted" style="margin-top:0">食塩・食物繊維・カルシウム・鉄・ビタミンを、直近7日の平均で基準の値と比べます</p><button class="btn ghost small block" data-nutri="week">直近7日の平均を見る</button></div>`;
   html += weightCard();
 
-  const allDays = Object.keys(state.days).sort().reverse().slice(0, 60);
-  html += `<div class="card daylist"><h2>記録一覧</h2>
-    ${allDays.length ? allDays.map(d => `<button class="row" data-day="${d}"><span>${dateLabel(d)}</span><b>${fmt(dayTotal(d))}g</b></button>`).join('') : '<div class="empty">まだ記録がありません</div>'}
-  </div>`;
+  html += calendarHtml(target);
   el.innerHTML = html;
+}
+
+/* ---------- ふりかえりのカレンダー（v1.7.0。記録一覧の代わり）
+   記録した日は薄い色、推奨量に届いた日は濃い色。明日より先は押せない ---------- */
+let calMonth = null; // 'YYYY-MM'。null は今月
+function calendarHtml(target) {
+  const t = todayStr(), thisM = t.slice(0, 7);
+  const ym = calMonth && calMonth <= thisM ? calMonth : thisM;
+  const [y, m] = ym.split('-').map(Number);
+  const recDays = Object.keys(state.days).filter(d => dayEntries(d).length).sort();
+  const firstM = recDays.length && recDays[0].slice(0, 7) < thisM ? recDays[0].slice(0, 7) : thisM;
+  const lead = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < lead; i++) cells += '<span></span>';
+  for (let k = 1; k <= dim; k++) {
+    const ds = `${y}-${pad(m)}-${pad(k)}`;
+    const fut = ds > t, has = !fut && dayEntries(ds).length > 0;
+    const ok = has && target && dayTotal(ds) >= target;
+    const cls = ['cal-d', ok ? 'ok' : has ? 'rec' : '', ds === t ? 'today' : ''].filter(Boolean).join(' ');
+    cells += `<button class="${cls}" data-day="${ds}"${fut ? ' disabled' : ''} aria-label="${m}月${k}日${ok ? '・推奨量に届いた日' : has ? '・記録した日' : ''}">${k}</button>`;
+  }
+  return `<div class="card cal">
+    <div class="cal-head">
+      <button class="btn ghost small" data-calm="-1"${ym <= firstM ? ' disabled' : ''}>‹ 前の月</button>
+      <h2>${y}年${m}月</h2>
+      <button class="btn ghost small" data-calm="1"${ym >= thisM ? ' disabled' : ''}>次の月 ›</button>
+    </div>
+    <div class="cal-grid cal-wd" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-key"><span><i class="cal-k rec"></i>記録した日</span>${target ? '<span><i class="cal-k ok"></i>推奨量に届いた日</span>' : ''}</div>
+    <p class="tiny muted" style="margin:6px 0 0">日付をタップすると、その日の記録を開きます</p>
+  </div>`;
 }
 
 /* ---------- 体重メモ（食事摂取基準：カロリーの過不足は体重の変化で見る） ---------- */
@@ -5266,6 +5310,12 @@ document.addEventListener('click', ev => {
   if (ds.photo) { openPhotoViewer(ds.photo); return; }
   if (ds.pmove) { movePhoto(ds.pmove); return; }
   if (ds.day) { viewDate = ds.day; switchTab('today'); return; }
+  if (ds.calm) {
+    const [y, m] = (calMonth || todayStr().slice(0, 7)).split('-').map(Number);
+    const d = new Date(y, m - 1 + Number(ds.calm), 1);
+    calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    render(); return;
+  }
   if (ds.wdel) {
     if (confirm(`${dateLabel(ds.wdel)}の体重の記録を削除しますか？`)) { state.weights = (state.weights || []).filter(x => x.d !== ds.wdel); saveState(); render(); }
     return;
@@ -5420,10 +5470,9 @@ document.addEventListener('click', ev => {
 
   switch (b.id) {
     case 'prevDay': viewDate = addDays(viewDate, -1); render(); break;
-    case 'nextDay': viewDate = addDays(viewDate, 1); render(); break;
+    case 'nextDay': if (viewDate < todayStr()) { viewDate = addDays(viewDate, 1); render(); } break;
     case 'dateLabel': viewDate = todayStr(); render(); break;
-    case 'pastTodayBtn':
-    case 'todayBtn': viewDate = todayStr(); render(); window.scrollTo(0, 0); break;
+    case 'pastTodayBtn': viewDate = todayStr(); render(); window.scrollTo(0, 0); break;
     case 'mGo': runMulti(); break;
     case 'saveAmt': {
       if (sheetCtx.reg) { if (starCurrentFood()) finishReg(); break; }
@@ -5459,7 +5508,8 @@ document.addEventListener('click', ev => {
     case 'regGo': runRegSearch(); break;
     case 'regNum': openMlForm(null, { kind: 'menu' }); break;
     case 'mlRegMenu': openMlSearch(); break;
-    case 'zukanBtn': openZukan(); break;
+    case 'zukanBtn':
+    case 'zukanChip': openZukan(); break;
     case 'photoAddBtn': $('#photoInput').click(); break;
     case 'pvDelete': deleteViewedPhoto(); break;
     case 'pvClose': closePhotoViewer(); break;
