@@ -883,3 +883,9 @@ body.not-today .dn-pill{background:var(--accent)}
 .hito .zk-book:active .zk-cv{transform:translate(2px,2px);box-shadow:inset 7px 0 0 #133149,2px 2px 0 #fbf6ea,3px 3px 0 #d9ccaa,4px 4px 0 #fbf6ea,5px 5px 0 #b8a77c}
 .hito .zk-book b{font-size:.8rem}
 .hito .zk-book .zk-dot{top:-5px;right:2px}
+
+/* v1.10.1 図鑑の見出し：真ん中・太字（右の✕と同じ幅を左にあけて、ちょうど真ん中に） */
+.sheet.zukan .sheet-head{gap:8px}
+.sheet.zukan .sheet-head::before{content:'';flex:none;width:44px}
+.sheet.zukan .sheet-head h3{flex:1;text-align:center;font-weight:800;font-size:1.25rem;letter-spacing:.06em}
+.sheet.zukan .sheet-head .close-x{flex:none;width:44px;height:44px}
