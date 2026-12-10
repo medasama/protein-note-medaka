@@ -2341,7 +2341,9 @@ function render() {
   $('#datePill').textContent = past ? relDayLabel(viewDate) : 'きょう';
   $('#dateText').textContent = longDateLabel(viewDate);
   $('#dateLabel').setAttribute('aria-label', past ? longDateLabel(viewDate) + '（タップできょうに戻る）' : 'きょう ' + longDateLabel(viewDate));
-  $('#nextDay').disabled = !past; // 明日より先には進まない
+  // 今日のときは「次の日」の代わりに、めだかさま（12番）が1体いる（v1.7.1）。過去の日では「次の日」
+  $('#nextDay').hidden = !past;
+  $('#dnMedaka').hidden = past;
   document.body.classList.toggle('not-today', past);
   document.documentElement.classList.toggle('not-today', past);
   $('#pastBar').hidden = !past || currentTab !== 'today';
@@ -2646,7 +2648,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.7.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.7.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -5472,6 +5474,12 @@ document.addEventListener('click', ev => {
     case 'prevDay': viewDate = addDays(viewDate, -1); render(); break;
     case 'nextDay': if (viewDate < todayStr()) { viewDate = addDays(viewDate, 1); render(); } break;
     case 'dateLabel': viewDate = todayStr(); render(); break;
+    case 'dnMedaka': { // その場でぴょんと跳ねるだけ（ほかの画面には行かない）
+      const im = $('#dnMedaka img');
+      if (im && im.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
+        im.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-16px) rotate(-10deg)', offset: .35 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'translateY(-5px) rotate(0)', offset: .85 }, { transform: 'translateY(0) rotate(0)' }], { duration: 650, easing: 'ease-out' });
+      break;
+    }
     case 'pastTodayBtn': viewDate = todayStr(); render(); window.scrollTo(0, 0); break;
     case 'mGo': runMulti(); break;
     case 'saveAmt': {
