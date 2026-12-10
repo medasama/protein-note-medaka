@@ -2570,24 +2570,30 @@ function openZukanBook(from) {
     f.onfinish = () => { bd.remove(); bk.remove(); openZukanBook.busy = false; };
   };
 }
-/* 半分・80%・1日の目標達成の回数（v1.11.0）：その日の最後にどこまで届いたかで、1日1枚だけ数える。
-   数え始めは z.lvStart（この版を初めて開いた日）から。記録からその都度数え直すので、足したり消したりしてもずれない。
-   それより前に出会っていた分は1回として足す。2回目からは NEW・赤い点・跳ねる演出なし（図鑑の回数だけ） */
+/* 半分・80%・1日の目標達成の回数（v1.11.1）：1日1枚だけ数える。数え始めは図鑑を入れた日（z.start）。
+   1日の目標達成 ＝ 「合計○日達成」と同じ数（z.ach：推奨量に届いた日。一度数えたら減らない）。
+   半分・80% ＝ 推奨量に届いていない日を、その日の最後にどこまで届いたかで数える（記録から数え直す）。
+   2回目からは NEW・赤い点・跳ねる演出なし（図鑑の回数だけ） */
 function zukanStepRec(id) {
   const z = state.zukan, rec = z && z.cards[id];
   if (!rec || !ZUKAN_STEPS.includes(id)) return rec;
+  const ach = z.ach || [];
+  if (id === 'goal') {
+    const last = ach.reduce((a, d) => (d > a ? d : a), rec.first);
+    const first = ach.reduce((a, d) => (d < a ? d : a), rec.first); // 数えている日のうち、いちばん早い日を「はじめて」に
+    return Object.assign({}, rec, { count: Math.max(1, ach.length), first, last });
+  }
   const t = computeTargets(state.profile);
   const goal = t && !t.unsupported ? t.goal : 0;
-  const from = z.lvStart || todayStr(), today = todayStr();
-  let n = 0, last = rec.first;
+  const from = z.start || todayStr(), today = todayStr();
+  let n = 0, last = rec.first, first = rec.first;
   if (goal) for (const d of Object.keys(state.days).sort()) {
-    if (d < from || d > today || !dayEntries(d).length) continue;
+    if (d < from || d > today || ach.includes(d) || !dayEntries(d).length) continue;
     const r = dayTotal(d) / goal;
-    const lv = r >= 1 ? 'goal' : r >= 0.8 ? 'p80' : r >= 0.5 ? 'half' : '';
-    if (lv === id) { n++; if (d > last) last = d; }
+    const lv = r >= 0.8 ? 'p80' : r >= 0.5 ? 'half' : '';
+    if (r < 1 && lv === id) { n++; if (d > last) last = d; if (d < first) first = d; }
   }
-  const count = Math.max(1, n + (rec.first < from ? 1 : 0));
-  return Object.assign({}, rec, { count, last });
+  return Object.assign({}, rec, { count: Math.max(1, n), first, last });
 }
 function zukanCardHtml(c, hide) {
   const rec = zukanStepRec(c.id);
@@ -2721,7 +2727,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.11.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.11.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',

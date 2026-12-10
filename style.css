@@ -906,3 +906,6 @@ body.not-today .dn-pill{background:var(--accent)}
 
 /* v1.10.4 ナイトモードでも図鑑の文字が読めるように（図鑑は昼も夜も明るい水色なので、文字はいつも濃い色） */
 #sheet.zukan,#sheet.zukan .sheet-head h3,#sheet.zukan .zk-card b{color:#163a4d}
+
+/* v1.11.1 図鑑の✕：図鑑は昼も夜も明るいので、✕もいつも白地に濃い色 */
+#sheet.zukan .close-x{background:#ffffff;color:#163a4d;box-shadow:0 3px 0 rgba(20,70,100,.25),0 5px 10px rgba(20,70,100,.15)}
