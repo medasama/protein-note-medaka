@@ -2648,7 +2648,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.7.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.7.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -5584,6 +5584,14 @@ function switchTab(tab) {
 /* ---------- 起動 ---------- */
 if (!state.profile) currentTab = 'today';
 if (!state.profile && !Object.keys(state.days).length && NEWS[0]) state.newsSeen = NEWS[0].id; // はじめて使う人にはお知らせを出さない（保存は最初の操作のときでよい）
+// 過去の日の帯（きょうに戻る）を、上の帯のすぐ下に固定するため、上の帯の高さを測っておく（v1.7.2）
+(() => {
+  const ab = document.querySelector('.appbar');
+  if (!ab) return;
+  const setH = () => document.documentElement.style.setProperty('--appbar-h', ab.offsetHeight + 'px');
+  setH();
+  if (window.ResizeObserver) new ResizeObserver(setH).observe(ab); else window.addEventListener('resize', setH);
+})();
 render();
 loadFoods();
 if (state.showNutri) loadNutri();

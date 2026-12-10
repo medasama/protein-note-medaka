@@ -851,3 +851,6 @@ body.not-today .dn-pill{background:var(--accent)}
 .dn-medaka{flex:none;width:68px;min-height:52px;border:none;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:visible}
 .dn-medaka img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(20,70,100,.2))}
 @media (max-width:350px){.dn-medaka{width:56px}.dn-medaka img{width:52px;height:52px}}
+
+/* v1.7.2 下にスクロールしても「きょうに戻る」が見えるよう、過去の日の帯も上の帯の下に固定 */
+.past-bar{position:sticky;top:var(--appbar-h,92px);z-index:9}
