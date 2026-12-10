@@ -897,3 +897,9 @@ body.not-today .dn-pill{background:var(--accent)}
     box-shadow:inset 7px 0 0 #24597f,inset 8px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.35),2px 2px 0 #fbf6ea,3px 3px 0 #d9ccaa,4px 4px 0 #fbf6ea,5px 5px 0 #cdbf98,6px 6px 0 #fbf6ea,7px 7px 0 #b8a77c,0 9px 12px rgba(0,0,0,.45)}
   .hito .zk-cv::before{background:rgba(255,255,255,.4)}
 }
+
+/* v1.10.3 カレンダー：推奨量に届いた日は、日付の下に1日の目標達成めだかの小さな絵 */
+.cal-d{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.cal-d img{width:38px;height:27px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.cal-k.ok{width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.cal-k.ok img{width:20px;height:16px;object-fit:contain}

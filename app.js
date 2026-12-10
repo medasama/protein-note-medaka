@@ -2701,7 +2701,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.10.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.10.3'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2887,7 +2887,8 @@ function calendarHtml(target) {
     const fut = ds > t, has = !fut && dayEntries(ds).length > 0;
     const ok = has && target && dayTotal(ds) >= target;
     const cls = ['cal-d', ok ? 'ok' : has ? 'rec' : '', ds === t ? 'today' : ''].filter(Boolean).join(' ');
-    cells += `<button class="${cls}" data-day="${ds}"${fut ? ' disabled' : ''} aria-label="${m}月${k}日${ok ? '・推奨量に届いた日' : has ? '・記録した日' : ''}">${k}</button>`;
+    // 推奨量に届いた日は、1日の目標達成めだか（22番）の小さな絵を日付の下に（v1.10.3）
+    cells += `<button class="${cls}" data-day="${ds}"${fut ? ' disabled' : ''} aria-label="${m}月${k}日${ok ? '・推奨量に届いた日' : has ? '・記録した日' : ''}"><span>${k}</span>${ok ? '<img src="characters/medaka-c22.png" alt="">' : ''}</button>`;
   }
   return `<div class="card cal">
     <div class="cal-head">
@@ -2897,7 +2898,7 @@ function calendarHtml(target) {
     </div>
     <div class="cal-grid cal-wd" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
     <div class="cal-grid">${cells}</div>
-    <div class="cal-key"><span><i class="cal-k rec"></i>記録した日</span>${target ? '<span><i class="cal-k ok"></i>推奨量に届いた日</span>' : ''}</div>
+    <div class="cal-key"><span><i class="cal-k rec"></i>記録した日</span>${target ? '<span><i class="cal-k ok"><img src="characters/medaka-c22.png" alt=""></i>推奨量に届いた日</span>' : ''}</div>
     <p class="tiny muted" style="margin:6px 0 0">日付をタップすると、その日の記録を開きます</p>
   </div>`;
 }
