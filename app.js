@@ -2361,8 +2361,8 @@ function tabMark() {
   if (ch) ch.outerHTML = zukanChipHtml();
 }
 
-// めだかの筋肉段階：〜50%=1／〜85%=2／〜100%=3／達成=4
-function stageOf(r) { return r < 0.5 ? 1 : r < 0.85 ? 2 : r < 1 ? 3 : 4; }
+// めだかの筋肉段階：〜50%=1／〜80%=2／〜100%=3／達成=4（v1.8.0 で 85%→80%）
+function stageOf(r) { return r < 0.5 ? 1 : r < 0.8 ? 2 : r < 1 ? 3 : 4; }
 /* 達成（4）で、さらに美容ビタミンが全部そろった日は、きらきらのめだか（5）
    美容ビタミン：C・A・B2・B6・E（推奨量・目安量以上）。「ほかの栄養素」をオンにしている人だけ */
 const BEAUTY_VIT = ['vc', 'va', 'b2', 'b6', 've'];
@@ -2439,6 +2439,10 @@ function ringSvg(ratio, st) {
    美容ビタミン満タンだけは何度でももらえて、回数を数える。絵の番号と割り当ては、プロジェクトの文書「めだかさまキャラ一覧」「めだか図鑑の割り当て」 */
 const ZUKAN = [
   { id: 'first', group: 'はじめて', name: 'はじめての達成めだか', img: 'medaka-c09.png', how: 'はじめて達成した日に会える', msg: 'はじめての達成！おめでとう！' },
+  // 半分・80%・1日の目標達成（v1.8.0）。どれも1回だけ。1日の目標達成は、はじめての達成と同じ日にもらう
+  { id: 'half', group: 'はじめて', name: '半分達成めだか', img: 'medaka-c20.png', how: 'たんぱく質が推奨量の半分に届いた日に会える', msg: '半分達成！いい調子！', min: 0.5 },
+  { id: 'p80', group: 'はじめて', name: '80%達成めだか', img: 'medaka-c21.png', how: 'たんぱく質が推奨量の80%に届いた日に会える', msg: '80%達成！あと少し！', min: 0.8 },
+  { id: 'goal', group: 'はじめて', name: '1日の目標達成めだか', img: 'medaka-c22.png', how: 'たんぱく質が推奨量に届いた日に会える', msg: '1日の目標達成！' },
   { id: 'beauty', group: 'はじめて', name: '美容ビタミン満タンめだか', img: 'medaka-m5.png', how: '美容ビタミンが全部そろった日に会える', repeat: true },
   // 3食とも：朝・昼・夕それぞれで、推奨量の3分の1以上（間食・飲み物は数えない）。何度でも。2回目からはNEWや赤い点を付けず、跳ねて見せるだけ（v1.6.18）
   { id: 'meals3', group: 'はじめて', name: '3食とも達成めだか', img: 'medaka-c07.png', how: '朝・昼・夕の3食とも、1食分（推奨量の3分の1）をとれた日に会える', msg: '3食ともばっちり！！', repeat: true, quiet: true },
@@ -2451,28 +2455,36 @@ const ZUKAN = [
 ];
 ZUKAN.forEach(c => { if (c.need) { c.how = c.how || `合計${c.need}日達成した日に会える`; c.msg = c.msg || `合計${c.need}日達成！！すごいね！！`; } });
 function zk() {
-  if (!state.zukan) { state.zukan = { start: todayStr(), ach: [], beauty: [], cards: {}, show: null }; saveState(); }
+  if (!state.zukan) { state.zukan = { start: todayStr(), ach: [], beauty: [], cards: {}, show: null, mig180: true }; saveState(); }
   return state.zukan;
 }
 function zkDay(d) { const p = d.split('-'); return `${Number(p[1])}月${Number(p[2])}日`; }
 /* その日の達成・きらきらを数えて、新しくもらったカードのidを返す（今日なら、今日の画面のひとことに出す） */
 function zukanCheck(date, ratio, st) {
   const z = zk();
-  if (date < z.start || ratio < 1) return [];
+  if (date < z.start || ratio < 0.5) return [];
   const got = [];
   const give = id => {
     const c = z.cards[id];
     if (c) { c.count++; c.last = date; if (!(ZUKAN.find(x => x.id === id) || {}).quiet) c.seen = false; } else z.cards[id] = { first: date, last: date, count: 1, seen: false };
     got.push(id);
   };
+  // 半分・80%は、届いた日に1回だけ（v1.8.0）
+  if (!z.cards.half) give('half');
+  if (ratio >= 0.8 && !z.cards.p80) give('p80');
+  if (ratio < 1) { if (got.length) finishCheck(); return got; }
   z.meals3 = z.meals3 || [];
   if (!z.meals3.includes(date) && meals3Done(date)) { z.meals3.push(date); give('meals3'); }
   if (!z.ach.includes(date)) {
     z.ach.push(date);
+    if (!z.cards.goal) give('goal'); // はじめての達成と同じ日。今日の画面には、あとに入れた「はじめての達成」を出す
     if (!z.cards.first) give('first');
     for (const c of ZUKAN) if (c.need && z.ach.length >= c.need && !z.cards[c.id]) give(c.id);
   }
   if (st === 5 && !z.beauty.includes(date)) { z.beauty.push(date); give('beauty'); }
+  finishCheck();
+  return got;
+  function finishCheck() {
   if (got.length) {
     if (date === todayStr()) {
       // 今日の画面にその日ずっと出すのは、はじめて会えたカード（2回目からの3食ともは跳ねて見せるだけ）
@@ -2482,7 +2494,7 @@ function zukanCheck(date, ratio, st) {
     }
     saveState();
   }
-  return got;
+  }
 }
 /* 朝・昼・夕の3食とも、推奨量の3分の1以上とれたか */
 function meals3Done(date) {
@@ -2603,14 +2615,14 @@ function hitokoto(ratio) {
   if (past) {
     if (ratio <= 0) m = `${day}の記録だよ。`;
     else if (ratio < 0.5) m = `${day}の記録だよ。もう一歩だったね。`;
-    else if (ratio < 0.85) m = `${day}の記録だよ。いい調子だったね！`;
+    else if (ratio < 0.8) m = `${day}の記録だよ。いい調子だったね！`;
     else if (ratio < 1) m = `${day}の記録だよ。もう少しだったね！`;
     else if (st === 5) m = `${day}は美容ビタミンも満タンだったよ！`;
     else m = `${day}は達成していたよ！おつかれさま！`;
   }
   else if (ratio <= 0) m = '今日もよろしくね。';
   else if (ratio < 0.5) m = 'まずは一歩。いいね！';
-  else if (ratio < 0.85) m = 'いい調子！！';
+  else if (ratio < 0.8) m = 'いい調子！！';
   else if (ratio < 1) m = 'もう少し！';
   else if (st === 5) m = '美容ビタミンも満タン！！';
   else m = '達成！！おつかれさま！';
@@ -2635,7 +2647,8 @@ function hitokoto(ratio) {
     const c = ZUKAN.find(x => x.id === fl.id);
     if (c) { img = c.img; cls = 'hito-zk'; m = c.msg; fl.shown = true; }
   }
-  else if (!past && st >= 4 && z && z.show && z.show.date === viewDate) {
+  else if (!past && z && z.show && z.show.date === viewDate && ratio >= ((ZUKAN.find(x => x.id === z.show.id) || {}).min || 1)) {
+    // 半分・80%のカード（v1.8.0）は、その割合に届いているあいだ出す。ほかのカードは達成しているあいだ
     const c = ZUKAN.find(x => x.id === z.show.id);
     if (c) {
       if (st !== 5) { img = c.img; cls = 'hito-zk'; m = c.msg; } // きらきらの日は、きらきらを優先
@@ -2648,7 +2661,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.7.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.8.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -5584,6 +5597,22 @@ function switchTab(tab) {
 /* ---------- 起動 ---------- */
 if (!state.profile) currentTab = 'today';
 if (!state.profile && !Object.keys(state.days).length && NEWS[0]) state.newsSeen = NEWS[0].id; // はじめて使う人にはお知らせを出さない（保存は最初の操作のときでよい）
+// v1.8.0：半分・80%・1日の目標達成のカードを、もう使っている人には更新したときにすぐ入れる（過去の記録で届いたことがあるもの）
+(() => {
+  const z = state.zukan;
+  if (z && z.mig180) return;
+  const t = computeTargets(state.profile);
+  const goal = t && !t.unsupported ? t.goal : 0;
+  if (goal && Object.keys(state.days).some(d => dayEntries(d).length)) {
+    const zz = zk(), today = todayStr();
+    const best = Math.max(0, ...Object.keys(state.days).map(d => dayTotal(d) / goal));
+    const put = id => { if (!zz.cards[id]) zz.cards[id] = { first: today, last: today, count: 1, seen: false }; };
+    if (best >= 0.5) put('half');
+    if (best >= 0.8) put('p80');
+    if (best >= 1 || zz.cards.first) put('goal');
+  }
+  if (state.zukan) { state.zukan.mig180 = true; saveState(); }
+})();
 // 過去の日の帯（きょうに戻る）を、上の帯のすぐ下に固定するため、上の帯の高さを測っておく（v1.7.2）
 (() => {
   const ab = document.querySelector('.appbar');

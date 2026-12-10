@@ -29,3 +29,6 @@
 | 17 | ジャンプ（旧・未使用） | medaka-jump.png |
 | 18 | にっこり（旧・未使用） | medaka-smile.png |
 | 19 | ありがとう（旧・未使用） | medaka-thanks2.png |
+| 20 | 半分達成 | medaka-c20.png |
+| 21 | 80%達成 | medaka-c21.png |
+| 22 | 1日の目標達成（仮の名前） | medaka-c22.png |
