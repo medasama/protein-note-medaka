@@ -2440,9 +2440,9 @@ function ringSvg(ratio, st) {
 const ZUKAN = [
   { id: 'first', group: 'はじめて', name: 'はじめての達成めだか', img: 'medaka-c09.png', how: 'はじめて達成した日に会える', msg: 'はじめての達成！おめでとう！' },
   // 半分・80%・1日の目標達成（v1.8.0）。どれも1回だけ。1日の目標達成は、はじめての達成と同じ日にもらう
-  { id: 'half', group: 'はじめて', name: '半分達成めだか', img: 'medaka-c20.png', how: 'たんぱく質が推奨量の半分に届いた日に会える', msg: '半分達成！いい調子！', min: 0.5 },
-  { id: 'p80', group: 'はじめて', name: '80%達成めだか', img: 'medaka-c21.png', how: 'たんぱく質が推奨量の80%に届いた日に会える', msg: '80%達成！あと少し！', min: 0.8 },
-  { id: 'goal', group: 'はじめて', name: '1日の目標達成めだか', img: 'medaka-c22.png', how: 'たんぱく質が推奨量に届いた日に会える', msg: '1日の目標達成！' },
+  { id: 'half', group: 'はじめて', name: '半分達成めだか', img: 'medaka-c20.png', how: 'たんぱく質が推奨量の半分に届いた日に会える', msg: '半分達成！いい調子！', min: 0.5, repeat: true },
+  { id: 'p80', group: 'はじめて', name: '80%達成めだか', img: 'medaka-c21.png', how: 'たんぱく質が推奨量の80%に届いた日に会える', msg: '80%達成！あと少し！', min: 0.8, repeat: true },
+  { id: 'goal', group: 'はじめて', name: '1日の目標達成めだか', img: 'medaka-c22.png', how: 'たんぱく質が推奨量に届いた日に会える', msg: '1日の目標達成！', repeat: true },
   { id: 'beauty', group: 'はじめて', name: '美容ビタミン満タンめだか', img: 'medaka-m5.png', how: '美容ビタミンが全部そろった日に会える', repeat: true },
   // 3食とも：朝・昼・夕それぞれで、推奨量の3分の1以上（間食・飲み物は数えない）。何度でも。2回目からはNEWや赤い点を付けず、跳ねて見せるだけ（v1.6.18）
   { id: 'meals3', group: 'はじめて', name: '3食とも達成めだか', img: 'medaka-c07.png', how: '朝・昼・夕の3食とも、1食分（推奨量の3分の1）をとれた日に会える', msg: '3食ともばっちり！！', repeat: true, quiet: true },
@@ -2456,6 +2456,7 @@ const ZUKAN = [
 ZUKAN.forEach(c => { if (c.need) { c.how = c.how || `合計${c.need}日達成した日に会える`; c.msg = c.msg || `合計${c.need}日達成！！すごいね！！`; } });
 function zk() {
   if (!state.zukan) { state.zukan = { start: todayStr(), ach: [], beauty: [], cards: {}, show: null, mig180: true }; saveState(); }
+  if (!state.zukan.lvStart) { state.zukan.lvStart = todayStr(); saveState(); } // 半分・80%・目標達成の回数の数え始め（v1.11.0）
   return state.zukan;
 }
 function zkDay(d) { const p = d.split('-'); return `${Number(p[1])}月${Number(p[2])}日`; }
@@ -2569,15 +2570,34 @@ function openZukanBook(from) {
     f.onfinish = () => { bd.remove(); bk.remove(); openZukanBook.busy = false; };
   };
 }
+/* 半分・80%・1日の目標達成の回数（v1.11.0）：その日の最後にどこまで届いたかで、1日1枚だけ数える。
+   数え始めは z.lvStart（この版を初めて開いた日）から。記録からその都度数え直すので、足したり消したりしてもずれない。
+   それより前に出会っていた分は1回として足す。2回目からは NEW・赤い点・跳ねる演出なし（図鑑の回数だけ） */
+function zukanStepRec(id) {
+  const z = state.zukan, rec = z && z.cards[id];
+  if (!rec || !ZUKAN_STEPS.includes(id)) return rec;
+  const t = computeTargets(state.profile);
+  const goal = t && !t.unsupported ? t.goal : 0;
+  const from = z.lvStart || todayStr(), today = todayStr();
+  let n = 0, last = rec.first;
+  if (goal) for (const d of Object.keys(state.days).sort()) {
+    if (d < from || d > today || !dayEntries(d).length) continue;
+    const r = dayTotal(d) / goal;
+    const lv = r >= 1 ? 'goal' : r >= 0.8 ? 'p80' : r >= 0.5 ? 'half' : '';
+    if (lv === id) { n++; if (d > last) last = d; }
+  }
+  const count = Math.max(1, n + (rec.first < from ? 1 : 0));
+  return Object.assign({}, rec, { count, last });
+}
 function zukanCardHtml(c, hide) {
-  const rec = (state.zukan.cards || {})[c.id];
+  const rec = zukanStepRec(c.id);
   return `<button class="zk-card${hide ? ' hide' : ''}" data-zk="${c.id}"><span class="zk-halo"><img src="characters/zukan/${c.img}" alt=""></span><b>${c.name}</b><i>${rec ? zkDay(rec.first) + (c.repeat && rec.count > 1 ? ` ×${rec.count}` : '') : ''}</i></button>`;
 }
 /* タップで大きく見る */
 function zukanZoom(id) {
   const c = id === 'base' ? ZUKAN_BASE : ZUKAN.find(x => x.id === id);
   if (!c) return;
-  const rec = state.zukan.cards[id];
+  const rec = zukanStepRec(id);
   const date = rec ? (c.repeat && rec.count > 1 ? `はじめて：${zkDay(rec.first)}・さいご：${zkDay(rec.last)}・×${rec.count}` : `出会った日：${zkDay(rec.first)}`) : ''; // 1回だけのカードは「出会った日」（v1.6.28）
   const z = document.createElement('div');
   z.className = 'zk-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', c.name);
@@ -2701,7 +2721,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.10.4'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.11.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
