@@ -2727,7 +2727,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.11.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.12.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2802,11 +2802,7 @@ function renderToday() {
     if (remain > 0 && foodsReady) suggestHtml = renderSuggestions(remain);
   }
 
-  // 写真
-  html += `<div class="photo-bar">
-    <button class="btn ghost small" id="photoAddBtn" aria-label="食べたものの写真を入れる">📷 写真</button>
-    <span class="tiny muted">撮った日時で朝・昼・夕・間食に振り分けます</span>
-  </div>`;
+  // 写真の追加は、右下の＋の上の丸いボタン（v1.12.0）
 
   // 食事
   for (const [m, label] of MEALS) {
@@ -5596,7 +5592,8 @@ document.addEventListener('click', ev => {
     case 'mlRegMenu': openMlSearch(); break;
     case 'zukanBtn':
     case 'zukanChip': openZukanBook(b); break;
-    case 'photoAddBtn': $('#photoInput').click(); break;
+    case 'photoAddBtn':
+    case 'photoFab': $('#photoInput').click(); break;
     case 'pvDelete': deleteViewedPhoto(); break;
     case 'pvClose': closePhotoViewer(); break;
     case 'wipeBtn':
@@ -5655,6 +5652,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab').forEach(s => { s.hidden = s.id !== 'tab-' + tab; });
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const fab = $('#fabAdd'); if (fab) fab.hidden = tab !== 'today';
+  const pf = $('#photoFab'); if (pf) pf.hidden = tab !== 'today';
   window.scrollTo(0, 0);
   render();
 }

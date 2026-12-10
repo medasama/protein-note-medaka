@@ -159,6 +159,8 @@ async function addPhotos(files) {
     msgs.push(`${ok}枚入れました`);
     if (other.length) msgs.push(`${other.map(d => dateLabel(d).replace(/^(きょう|きのう) /, '')).join('・')}の分はその日に入っています`);
   }
+  // 写真のボタンには説明がないので、はじめて入れたときだけ振り分けのしかたを伝える（v1.12.0）
+  if (ok && !state.photoHintSeen) { msgs.unshift('撮った時間で朝・昼・夕・間食に振り分けたよ'); state.photoHintSeen = true; saveState(); }
   if (unknown) msgs.push(`${unknown}枚は撮った時間がわからないため今の時間帯に入れました（タップで移せます）`);
   if (fail) msgs.push(`${fail}枚は読み込めませんでした`);
   toast(msgs.join('。'));

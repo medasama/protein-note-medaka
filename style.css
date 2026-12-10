@@ -909,3 +909,10 @@ body.not-today .dn-pill{background:var(--accent)}
 
 /* v1.11.1 図鑑の✕：図鑑は昼も夜も明るいので、✕もいつも白地に濃い色 */
 #sheet.zukan .close-x{background:#ffffff;color:#163a4d;box-shadow:0 3px 0 rgba(20,70,100,.25),0 5px 10px rgba(20,70,100,.15)}
+
+/* v1.12.0 写真の追加：右下の＋の上に固定した、一回り小さい白い丸のボタン */
+.fab-photo{position:fixed;right:21px;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 84px);z-index:21;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 var(--btn-edge),0 6px 14px var(--raise-shadow)}
+.fab-photo svg{width:26px;height:26px}
+.fab-photo:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btn-edge)}
+.fab-photo[hidden]{display:none}
+#tab-today{padding-bottom:136px} /* いちばん下の内容が、右下の＋と写真のボタンに隠れないように */
