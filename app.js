@@ -2727,7 +2727,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.11.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.11.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2890,9 +2890,8 @@ function renderHistory() {
   </div>`;
 
   if (showNutri() && foodsReady) html += `<div class="card"><h2>ほかの栄養素</h2><p class="small muted" style="margin-top:0">食塩・食物繊維・カルシウム・鉄・ビタミンを、直近7日の平均で基準の値と比べます</p><button class="btn ghost small block" data-nutri="week">直近7日の平均を見る</button></div>`;
+  html += calendarHtml(target); // v1.11.2：カレンダーは「ほかの栄養素」の下、体重の上
   html += weightCard();
-
-  html += calendarHtml(target);
   el.innerHTML = html;
 }
 
