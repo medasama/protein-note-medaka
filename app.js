@@ -884,9 +884,9 @@ const DISHES = [
   { id: 'yasaiitame', name: '野菜炒め', unit: '1人前', keys: 'やさいいため 肉野菜炒め にくやさいいため 炒め物 いためもの 具を選ぶ', items: [['14006', 8, '油']], itame: true,
     dashiLabel: '味付け', dashiMulti: true, dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butabara', 'kyabetsu', 'moyashi', 'ninjin', 'tamanegi'], guGroups: ITAME_GROUPS,
     gu: itameGu({ butabara: 50, tamanegi: 20 }) },
-  { id: 'itame-buta', name: '豚肉と野菜の炒めもの', unit: '1人前', keys: 'ぶたにく 豚肉 豚 ぶた 豚こま 豚肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
+  { id: 'itame-buta', name: '豚肉と野菜の炒めもの', unit: '1人前', pinFor: ['豚肉','豚','ぶた','ぶたにく','ポーク'].map(norm), keys: 'ぶたにく 豚肉 豚 ぶた 豚こま 豚肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
     dashiLabel: '味付け', dashiMulti: true, dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['butakoma', 'kyabetsu', 'tamanegi', 'ninjin', 'piman'], guGroups: ITAME_GROUPS, gu: itameGu() },
-  { id: 'itame-tori', name: '鶏肉と野菜の炒めもの', unit: '1人前', keys: 'とりにく 鶏肉 鶏 とり チキン 鶏もも 鶏むね 鶏肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
+  { id: 'itame-tori', name: '鶏肉と野菜の炒めもの', unit: '1人前', pinFor: ['鶏肉','鶏','とり','とりにく','チキン','鶏もも','鶏むね'].map(norm), keys: 'とりにく 鶏肉 鶏 とり チキン 鶏もも 鶏むね 鶏肉炒め 肉野菜炒め にくやさいいため やさいいため 炒め物 いためもの 炒め 具を選ぶ', items: [['14006', 8, '油']], itame: true,
     dashiLabel: '味付け', dashiMulti: true, dashiDef: 'shio', dashi: ITAME_DASHI, guStart: [], guDef: ['torimomo', 'kyabetsu', 'tamanegi', 'piman', 'shimeji'], guGroups: ITAME_GROUPS, gu: itameGu() },
   { id: 'chawanmushi', name: '茶碗蒸し', unit: '1個', keys: 'ちゃわんむし', items: [['12004', 25, '卵1/2個'], ['11227', 10, '鶏ささみ'], ['10415', 10, 'えび'], ['10379', 5, 'かまぼこ'], ['08039', 5, 'しいたけ'], ['17021', 75, 'だし'], ['17007', 2, 'しょうゆ'], ['17012', 0.3, '塩']] },
   { id: 'agedashi', name: '揚げ出し豆腐', unit: '1人前', keys: 'あげだしどうふ とうふ', items: [['04032', 150, '木綿豆腐1/2丁'], ['06367', 20, '大根おろし'], ['14006', 10, '揚げ油（吸油）'], ['17021', 40, 'だし'], ['17007', 8, 'しょうゆ'], ['16025', 8, 'みりん']] },
@@ -1250,11 +1250,11 @@ const BEERS = [
 /* 名前のある鍋：「鍋（具を選ぶ）」と同じ具のリストで、味と具を最初から選んだ状態にしたもの（あとから自由に変えられる） */
 const NABE_PRESETS = [
   { id: 'ankonabe', name: 'あんこう鍋', keys: 'あんこうなべ あんこう 鮟鱇 あんきも あん肝 どぶ汁 どぶじる 鍋 具を選ぶ', dashiDef: 'miso', guDef: ['anko', 'ankimo', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
-  { id: 'kaninabe', name: 'かに鍋', keys: 'かになべ かにすき 蟹 かに 鍋 具を選ぶ', dashiDef: 'yose', guDef: ['kani', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake', 'enoki'] },
+  { id: 'kaninabe', name: 'かに鍋', pinFor: ['かに','蟹','カニ'].map(norm), keys: 'かになべ かにすき 蟹 かに 鍋 具を選ぶ', dashiDef: 'yose', guDef: ['kani', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake', 'enoki'] },
   { id: 'fuguchiri', name: 'ふぐちり（てっちり）', keys: 'ふぐちり てっちり ふぐなべ ふぐ鍋 河豚 ふぐ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['fugu', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
-  { id: 'taichiri', name: '鯛ちり', keys: 'たいちり たいなべ 鯛鍋 たい 鯛 ちりなべ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['tai', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
+  { id: 'taichiri', name: '鯛ちり', pinFor: ['鯛','たい','タイ'].map(norm), keys: 'たいちり たいなべ 鯛鍋 たい 鯛 ちりなべ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['tai', 'tofu', 'hakusai', 'negi', 'shungiku', 'shiitake'] },
   { id: 'burishabu', name: 'ぶりしゃぶ', keys: 'ぶりしゃぶ ぶりなべ ぶり鍋 鰤 ぶり しゃぶしゃぶ 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['buri', 'mizuna', 'negi', 'tofu', 'enoki'] },
-  { id: 'kamonabe', name: '鴨鍋', keys: 'かもなべ 鴨 かも 合鴨 あいがも 鍋 具を選ぶ', dashiDef: 'yose', guDef: ['kamo', 'negi', 'hakusai', 'tofu', 'shiitake', 'mizuna'] },
+  { id: 'kamonabe', name: '鴨鍋', pinFor: ['鴨','かも','カモ','合鴨','あいがも'].map(norm), keys: 'かもなべ 鴨 かも 合鴨 あいがも 鍋 具を選ぶ', dashiDef: 'yose', guDef: ['kamo', 'negi', 'hakusai', 'tofu', 'shiitake', 'mizuna'] },
   { id: 'shirakonabe', name: 'たら白子鍋', keys: 'しらこなべ 白子 しらこ たち たら 鱈 鍋 具を選ぶ', dashiDef: 'ponzu', guDef: ['tara', 'shirako', 'tofu', 'hakusai', 'negi', 'shungiku'] },
 ];
 /* 具の野菜を増やす（v1.6.22）：[料理, 欄の名前, 具]。欄が無ければ作る。量は1人前の目安 */
@@ -2626,7 +2626,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.6.34'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.6.35'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3159,6 +3159,11 @@ function multiCands(term) {
     ...dLow.map(d => ({ k: 'dish', id: d.id })),
     ...res.slice(5, 40).map(f => ({ k: 'food', id: f.code, q: term })),
   ];
+  // 食材の名前で探したとき、その食材が主役の「具を選ぶ料理」（鶏肉→鶏肉と野菜の炒めもの など）は、
+  // 先頭にはしないが、まとめて入力で畳んだ4件にも入るよう4番目に（pinFor に書いた言葉のときだけ）
+  const PIN_AT = 3;
+  const pk = out.findIndex(c => c.k === 'dish' && (srcD(c).pinFor || []).includes(nq));
+  if (pk > PIN_AT) out.splice(PIN_AT, 0, out.splice(pk, 1)[0]);
   // 飲み物・サプリの欄から探したとき：飲み物・サプリの候補を先に（ほかの候補も後ろに残す）
   const list = multiCtx && multiCtx.meal === 'w' ? out.filter(isDrinkCand).concat(out.filter(c => !isDrinkCand(c))) : out;
   cache[term] = { list, widened: widened ? terms : null, ing };
