@@ -2508,13 +2508,20 @@ function zukanHasNew() { const z = state.zukan; return !!z && Object.values(z.ca
 // はじめからいる「めだかさま」（12番）。図鑑はこの1匹から始まる（v1.6.3）
 const ZUKAN_BASE = { id: 'base', name: 'めだかさま', img: 'medaka-m1.png', how: 'たんぱく質いっぱい取るぞ！' };
 // 図鑑に並べる順：新しく会えた順。はじめからいるめだかさまは最後
-function zukanList() {
+/* 並び順（v1.10.0）：いちばん下から、はじめからいるめだかさま→半分達成→80%達成→1日の目標達成。
+   その上に、ほかのカードを出会った順に積む（新しいものほど上）。
+   fresh（まだ見ていない新しいめだかさま）を渡すと、それを一番上にまとめる（開いたときだけ） */
+const ZUKAN_STEPS = ['half', 'p80', 'goal'];
+function zukanList(fresh = []) {
   const z = zk();
-  const got = ZUKAN.filter(c => z.cards[c.id]).sort((a, b) => {
+  const got = ZUKAN.filter(c => z.cards[c.id]);
+  const rest = got.filter(c => !ZUKAN_STEPS.includes(c.id)).sort((a, b) => {
     const fa = z.cards[a.id].first, fb = z.cards[b.id].first;
     return fa === fb ? ZUKAN.indexOf(b) - ZUKAN.indexOf(a) : (fa < fb ? 1 : -1);
   });
-  return got.concat([ZUKAN_BASE]);
+  const steps = ZUKAN_STEPS.slice().reverse().map(id => got.find(c => c.id === id)).filter(Boolean);
+  const list = rest.concat(steps, [ZUKAN_BASE]);
+  return fresh.length ? list.filter(c => fresh.includes(c.id)).concat(list.filter(c => !fresh.includes(c.id))) : list;
 }
 function zukanEntryHtml() {
   const z = zk();
@@ -2612,8 +2619,8 @@ function zukanReveal(ids) {
 }
 function openZukan() {
   const z = zk();
-  const list = zukanList();
-  const fresh = list.filter(c => z.cards[c.id] && !z.cards[c.id].seen).map(c => c.id);
+  const fresh = zukanList().filter(c => z.cards[c.id] && !z.cards[c.id].seen).map(c => c.id);
+  const list = zukanList(fresh);
   const bubs = [[10, 0, 8], [28, 2.5, 12], [52, 1.2, 7], [72, 4, 10], [88, 5.5, 8], [40, 3.3, 6]].map(([x, d, w]) => `<i class="zk-bub" style="left:${x}%;animation-delay:${d}s;width:${w}px;height:${w}px"></i>`).join('');
   const body = `<div class="zk-bubs" aria-hidden="true">${bubs}</div><p class="zk-sub">めだかさまの数　${list.length}</p>
     <div class="zk-grid">${list.map(c => zukanCardHtml(c, fresh.includes(c.id))).join('')}</div>
@@ -2694,7 +2701,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.9.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.10.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
