@@ -889,3 +889,11 @@ body.not-today .dn-pill{background:var(--accent)}
 .sheet.zukan .sheet-head::before{content:'';flex:none;width:44px}
 .sheet.zukan .sheet-head h3{flex:1;text-align:center;font-weight:800;font-size:1.25rem;letter-spacing:.06em}
 .sheet.zukan .sheet-head .close-x{flex:none;width:44px;height:44px}
+
+/* v1.10.2 本のアイコン：もう少し下へ（下の「推奨量まで」の行の右の空きに少しはみ出す）／深海モードでは表紙を明るい青にして背景と分ける */
+.hito .zk-book{margin-bottom:-26px}
+@media (prefers-color-scheme:dark){
+  .hito .zk-cv{background:linear-gradient(135deg,#5fb0dd 0%,#3a86b8 55%,#2c6f9d 100%);
+    box-shadow:inset 7px 0 0 #24597f,inset 8px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.35),2px 2px 0 #fbf6ea,3px 3px 0 #d9ccaa,4px 4px 0 #fbf6ea,5px 5px 0 #cdbf98,6px 6px 0 #fbf6ea,7px 7px 0 #b8a77c,0 9px 12px rgba(0,0,0,.45)}
+  .hito .zk-cv::before{background:rgba(255,255,255,.4)}
+}
