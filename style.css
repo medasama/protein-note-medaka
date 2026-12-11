@@ -611,7 +611,7 @@ html.not-today{--muted2:#74574f}
 .toast-undo{margin-left:10px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
 
 /* めだかさま図鑑（v1.6.0〜。v1.6.3 で水の中のデザインに） */
-.hito-zk img{width:82px}
+.hito-zk img{width:auto;max-width:82px;max-height:100px}
 .hito span small{display:block;font-size:.72rem;font-weight:400;color:var(--muted);margin-top:2px}
 .zk-entry{display:flex;align-items:center;gap:12px;width:100%;border:none;font:inherit;text-align:left;cursor:pointer;border-radius:16px;padding:12px 14px;margin-bottom:12px;color:#fff;background:linear-gradient(160deg,#6cc6e2 0%,#2f8fbf 100%)}
 .zk-pic{width:60px;height:60px;flex:none;display:grid;place-items:center}
@@ -936,3 +936,65 @@ body.not-today .dn-pill{background:var(--accent)}
 .w-now{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:flex-end;gap:6px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card-soft);color:var(--ink);font:inherit;cursor:pointer;box-shadow:inset 0 2px 5px var(--inset)}
 .w-now b{font-size:1.6rem;font-weight:700}
 .w-now span{font-size:1rem;color:var(--muted)}
+
+/* ===== クリスマス2026（12/24・25だけ。body.xmas）v1.14.0 ===== */
+
+body.xmas .news-band{display:none}
+/* 降る雪＋きらきら */
+body.xmas::after{content:"";position:fixed;inset:-40px 0 0;pointer-events:none;z-index:25;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 2.2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.85) 0 1.6px,transparent 2.4px),radial-gradient(circle,rgba(230,240,252,.95) 0 3px,transparent 3.8px);background-size:120px 120px,80px 90px,170px 160px;background-position:10px 0,50px 30px,90px 60px;filter:drop-shadow(0 0 1.5px rgba(70,110,160,.75));animation:mx-snow 14s linear infinite}
+@keyframes mx-snow{to{background-position:40px 120px,30px 270px,130px 320px}}
+body.xmas::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:24;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='200'%3E%3Cpath transform='translate(20 40) scale(0.8571428571428571)' d='M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6Z' fill='%23f2c14e'/%3E%3Cpath transform='translate(110 150) scale(0.6428571428571429)' d='M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6Z' fill='%23e0464f'/%3E%3Cpath transform='translate(70 110) scale(0.5)' d='M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6Z' fill='%23ffe08a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='150'%3E%3Cpath transform='translate(50 20) scale(0.5714285714285714)' d='M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6Z' fill='%23f2c14e'/%3E%3Cpath transform='translate(100 90) scale(0.42857142857142855)' d='M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6Z' fill='%23ffffff'/%3E%3C/svg%3E");animation:mx-tw 2.2s ease-in-out infinite alternate}
+@keyframes mx-tw{from{opacity:.15}to{opacity:.95}}
+/* ヘッダー：夜空＋電飾 */
+body.xmas .appbar{background:linear-gradient(#0f1d38,#1b2f55);padding-bottom:38px;position:sticky}
+body.xmas .appbar::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:34px;pointer-events:none;background:url(characters/xmas-bells.svg) 0 0/192px 34px repeat-x}
+@keyframes mx-blink{50%{filter:brightness(.5) saturate(.8)}}
+body.xmas .datenav.dn2{background:#245637;border:2px solid #e0b043;box-shadow:0 0 16px rgba(242,193,78,.35);position:relative}
+body.xmas .datenav.dn2::before{content:"";position:absolute;left:14px;right:14px;top:-7px;height:12px;border-radius:12px 12px 6px 6px;background:radial-gradient(circle at 10% 70%,#fff 6px,transparent 7px),radial-gradient(circle at 35% 50%,#fff 8px,transparent 9px),radial-gradient(circle at 62% 65%,#fff 7px,transparent 8px),radial-gradient(circle at 88% 55%,#fff 8px,transparent 9px),#fff;filter:drop-shadow(0 -1px 1px rgba(0,0,0,.2))}
+body.xmas .dn-btn{background:#fffdf6;color:#245637}
+body.xmas .dn-pill{background:#d6323e;color:#fff}
+body.xmas .dn-date{color:#fff8e3}
+/* カード：雪が積もる */
+body.xmas .card{position:relative}
+body.xmas .card::before{content:"";position:absolute;left:10px;right:10px;top:-6px;height:12px;border-radius:12px 12px 6px 6px;background:radial-gradient(circle at 10% 70%,#fff 6px,transparent 7px),radial-gradient(circle at 35% 50%,#fff 8px,transparent 9px),radial-gradient(circle at 62% 65%,#fff 7px,transparent 8px),radial-gradient(circle at 88% 55%,#fff 8px,transparent 9px),#fff;filter:drop-shadow(0 1px 1px rgba(90,130,170,.2));pointer-events:none;z-index:1}
+/* 一番上のカード：金の縁＋オーナメントのガーランド */
+body.xmas #tab-today>.card:not(.meal-card){border:2px solid #e0b043;box-shadow:0 0 0 3px rgba(224,176,67,.18),0 8px 22px rgba(30,60,90,.14);padding-top:30px}
+body.xmas #tab-today>.card:not(.meal-card)::after{content:"";position:absolute;left:0;right:0;top:4px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='26'%3E%3Cpath d='M0 4 Q21 14 42 6 T84 4' fill='none' stroke='%232f7a4c' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='14' y1='9' x2='14' y2='14' stroke='%23b08a3a'/%3E%3Ccircle cx='14' cy='18' r='5' fill='%23e0464f'/%3E%3Ccircle cx='12.5' cy='16.5' r='1.5' fill='%23fff' opacity='.7'/%3E%3Cline x1='56' y1='9' x2='56' y2='12' stroke='%23b08a3a'/%3E%3Ccircle cx='56' cy='16' r='4.5' fill='%23f2c14e'/%3E%3Ccircle cx='54.6' cy='14.6' r='1.3' fill='%23fff' opacity='.7'/%3E%3Cline x1='35' y1='9' x2='35' y2='17' stroke='%23b08a3a'/%3E%3Ccircle cx='35' cy='21' r='3.8' fill='%235fb8ff'/%3E%3Cline x1='76' y1='6' x2='76' y2='10' stroke='%23b08a3a'/%3E%3Ccircle cx='76' cy='14' r='3.6' fill='%23e0464f'/%3E%3C/svg%3E") 0 0/84px 26px repeat-x;pointer-events:none}
+body.xmas .meal-card .meal-head h2::after{content:"";width:26px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'%3E%3Cpath d='M15 10 C9 2 2 4 1 9 C5 8 6 12 9 12 C11 14 13 12 15 10Z' fill='%232f7a4c'/%3E%3Cpath d='M15 10 C21 2 28 4 29 9 C25 8 24 12 21 12 C19 14 17 12 15 10Z' fill='%233b8a5a'/%3E%3Ccircle cx='13' cy='12' r='3' fill='%23d6323e'/%3E%3Ccircle cx='17.5' cy='12.5' r='3' fill='%23e0464f'/%3E%3Ccircle cx='15' cy='8.5' r='2.8' fill='%23c22a35'/%3E%3C/svg%3E") center/contain no-repeat;margin-left:2px}
+body.xmas .bar .fill{background:repeating-linear-gradient(135deg,#d6323e 0 9px,#fff 9px 13px,#2f7a4c 13px 22px,#fff 22px 26px)}
+body.xmas .btn:not(.ghost),body.xmas .fab{background:#d6323e;border-color:#d6323e;color:#fff}
+body.xmas .fab{box-shadow:0 0 0 3px #fff,0 0 0 5px #e0b043,0 6px 14px rgba(0,0,0,.25)}
+/* 下：雪の丘とツリー */
+body.xmas .tabbar{border-top:3px solid #2f7a4c}
+body.xmas .tabbar::before{content:"";position:absolute;left:0;right:0;top:-44px;height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='44'%3E%3Cpath d='M30 6 L40.54 21.3 L36.324 21.3 L42.647999999999996 34.9 L17.352000000000004 34.9 L23.676000000000002 21.3 L19.46 21.3Z' fill='%232f7a4c'/%3E%3Crect x='28' y='34.9' width='4' height='5.1' fill='%237a4d2a'/%3E%3Ccircle cx='30' cy='6' r='2.4' fill='%23f2c14e'/%3E%3Ccircle cx='26.2056' cy='18.92' r='1.8' fill='%23e0464f'/%3E%3Ccircle cx='34.216' cy='27.08' r='1.8' fill='%23f2c14e'/%3E%3Ccircle cx='23.676000000000002' cy='31.5' r='1.8' fill='%235fb8ff'/%3E%3Cpath d='M58 16 L65.44 26.8 L62.464 26.8 L66.928 36.4 L49.072 36.4 L53.536 26.8 L50.56 26.8Z' fill='%233b8a5a'/%3E%3Crect x='56' y='36.4' width='4' height='3.5999999999999996' fill='%237a4d2a'/%3E%3Ccircle cx='58' cy='16' r='2.4' fill='%23f2c14e'/%3E%3Ccircle cx='55.321600000000004' cy='25.12' r='1.8' fill='%23e0464f'/%3E%3Ccircle cx='60.976' cy='30.88' r='1.8' fill='%23f2c14e'/%3E%3Ccircle cx='53.536' cy='34.0' r='1.8' fill='%235fb8ff'/%3E%3Cpath d='M170 10 L179.3 23.5 L175.58 23.5 L181.16 35.5 L158.84 35.5 L164.42 23.5 L160.7 23.5Z' fill='%232f7a4c'/%3E%3Crect x='168' y='35.5' width='4' height='4.5' fill='%237a4d2a'/%3E%3Ccircle cx='170' cy='10' r='2.4' fill='%23f2c14e'/%3E%3Ccircle cx='166.652' cy='21.4' r='1.8' fill='%23e0464f'/%3E%3Ccircle cx='173.72' cy='28.6' r='1.8' fill='%23f2c14e'/%3E%3Ccircle cx='164.42' cy='32.5' r='1.8' fill='%235fb8ff'/%3E%3Cpath d='M196 20 L202.2 29.0 L199.72 29.0 L203.44 37.0 L188.56 37.0 L192.28 29.0 L189.8 29.0Z' fill='%233b8a5a'/%3E%3Crect x='194' y='37.0' width='4' height='3.0' fill='%237a4d2a'/%3E%3Ccircle cx='196' cy='20' r='2.4' fill='%23f2c14e'/%3E%3Ccircle cx='193.768' cy='27.6' r='1.8' fill='%23e0464f'/%3E%3Ccircle cx='198.48' cy='32.4' r='1.8' fill='%23f2c14e'/%3E%3Ccircle cx='192.28' cy='35.0' r='1.8' fill='%235fb8ff'/%3E%3Cpath d='M0 44 V36 Q40 26 90 34 Q140 42 180 32 Q225 24 260 34 V44Z' fill='%23ffffff'/%3E%3C/svg%3E") 0 100%/260px 44px repeat-x;pointer-events:none}
+body.xmas .tabbar button.active{color:#d6323e}
+body.xmas{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 60px)}
+
+html:has(body.xmas){background:#eaf2fa}
+body.xmas{--bg:#eaf2fa;--card:#ffffff;--card-soft:#f5f9fc;--ink:#273a4d;--muted:#5e7489;--line:#d8e4ee;--primary:#245637;--primary-soft:#dcebdc;--accent:#d6323e;--accent-soft:#fbe3e5;--track:#e2ebf3;--seg-bg:#e6eef6;--chip-bg:#e6eef6;--wave:none;
+  background:linear-gradient(#dbe8f5,#f3f8fc 50%,#fff)}
+body.xmas .btn.ghost{color:#245637;border-color:#245637;background:#fff}
+body.xmas .hito span{background:#e3efdf}body.xmas .hito span::before{border-right-color:#e3efdf}
+body.xmas .tabbar{background:#fff}
+
+/* いちばん上の絵：ツリー・プレゼント・つり下げベル＋その日のサンタのめだかさま（きょうを見ているときだけ） */
+body.xmas:not(.not-today) #tab-today::before{content:"";display:block;height:150px;margin:-12px -14px 16px;border-radius:0 0 24px 24px;background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-day.svg) center/cover no-repeat}
+body.xmas[data-xday="24"]{--xm-top:url(characters/medaka-c29.png)}
+body.xmas[data-xday="25"]{--xm-top:url(characters/medaka-c30.png)}
+body.xmas .hito-m1 img{width:62px}body.xmas .hito-m2 img{width:72px}body.xmas .hito-m3 img{width:80px}body.xmas .hito-m4 img{width:86px}
+@media (prefers-reduced-motion:reduce){body.xmas::before,body.xmas::after{animation:none !important}}
+
+@media (prefers-color-scheme:dark){
+
+html:has(body.xmas){background:#0e1a30}
+body.xmas{--bg:#0e1a30;--card:#172846;--card-soft:#1c3052;--ink:#eef3ff;--muted:#a9b8d6;--muted2:#b9c6e0;--line:#2b416a;--primary:#f2c14e;--primary-soft:#2a3a5a;--accent:#ff9db0;--accent-soft:#3b2340;--track:#24385c;--seg-bg:#1f3358;--chip-bg:#1f3358;--wave:none;
+  background:radial-gradient(circle at 12% 18%,rgba(255,214,120,.18) 0 28px,transparent 30px),radial-gradient(circle at 85% 40%,rgba(255,150,180,.14) 0 36px,transparent 38px),radial-gradient(circle at 70% 75%,rgba(140,200,255,.14) 0 30px,transparent 32px),#0e1a30;background-attachment:fixed}
+body.xmas .card::before{background:radial-gradient(circle at 10% 70%,#eef4ff 6px,transparent 7px),radial-gradient(circle at 35% 50%,#eef4ff 8px,transparent 9px),radial-gradient(circle at 62% 65%,#eef4ff 7px,transparent 8px),radial-gradient(circle at 88% 55%,#eef4ff 8px,transparent 9px),#eef4ff}
+body.xmas .btn.ghost{color:#f2c14e;border-color:#f2c14e;background:transparent !important}
+body.xmas .hito span{background:#24385c;color:#fff}body.xmas .hito span::before{border-right-color:#24385c}
+body.xmas .ring .big{color:#fff}body.xmas .ring .unit{color:#c9d6ee}
+body.xmas .meal-card .meal-head{background:rgba(255,255,255,.06)}
+body.xmas .tabbar{background:#13223d}
+body.xmas .tabbar button{color:#a9b8d6}
+body.xmas:not(.not-today) #tab-today::before{background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-night.svg) center/cover no-repeat}
+}

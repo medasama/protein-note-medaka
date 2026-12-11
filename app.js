@@ -2344,6 +2344,11 @@ function render() {
   // 今日のときは「次の日」の代わりに、めだかさま（12番）が1体いる（v1.7.1）。過去の日では「次の日」
   $('#nextDay').hidden = !past;
   $('#dnMedaka').hidden = past;
+  const xd = xmasDay();
+  document.body.classList.toggle('xmas', !!xd);
+  if (xd) document.body.dataset.xday = xd; else delete document.body.dataset.xday;
+  const dnImg = $('#dnMedaka img'), dnSrc = xd ? `characters/medaka-c${xd === '24' ? 31 : 32}.png` : 'characters/zukan/medaka-m1.png';
+  if (dnImg.getAttribute('src') !== dnSrc) dnImg.setAttribute('src', dnSrc);
   document.body.classList.toggle('not-today', past);
   document.documentElement.classList.toggle('not-today', past);
   $('#pastBar').hidden = !past || currentTab !== 'today';
@@ -2374,6 +2379,17 @@ function beautyFull(list) {
     return ref && s.total[i] >= ref.v;
   });
 }
+/* ===== クリスマス2026（v1.14.0） =====
+   見た目（サイト全体・ひとことのめだか・いちばん上の絵・右上のめだか）は 12/24・25 だけ。図鑑の期間限定カード2枚は 12/21〜24。
+   どれもスマホの日付で決まり、26日からは自動で元に戻る。?xmas=24 / ?xmas=25 で見た目だけ試し見できる */
+const XMAS = { cardFrom: '2026-12-21', cardTo: '2026-12-24', look: ['2026-12-24', '2026-12-25'] };
+function xmasDay() {
+  const q = new URLSearchParams(location.search).get('xmas');
+  if (q === '24' || q === '25') return q;
+  const t = todayStr();
+  return XMAS.look.includes(t) ? t.slice(8) : '';
+}
+function xmasCardDay(date) { return date === todayStr() && date >= XMAS.cardFrom && date <= XMAS.cardTo; }
 function medakaStage(ratio) {
   const st = ratio <= 0 ? 1 : stageOf(ratio);
   return st === 4 && beautyFull(dayEntries(viewDate)) ? 5 : st;
@@ -2446,6 +2462,9 @@ const ZUKAN = [
   { id: 'beauty', group: 'はじめて', name: '美容ビタミン満タンめだか', img: 'medaka-m5.png', how: '美容ビタミンが全部そろった日に会える', repeat: true },
   // 3食とも：朝・昼・夕それぞれで、推奨量の3分の1以上（間食・飲み物は数えない）。何度でも。2回目からはNEWや赤い点を付けず、跳ねて見せるだけ（v1.6.18）
   { id: 'meals3', group: 'はじめて', name: '3食とも達成めだか', img: 'medaka-c07.png', how: '朝・昼・夕の3食とも、1食分（推奨量の3分の1）をとれた日に会える', msg: '3食ともばっちり！！', repeat: true, quiet: true },
+  // クリスマス2026（v1.14.0）：12/21〜24だけ。開いたら会える／達成したら会える。どちらも1回だけ
+  { id: 'xmas26', group: 'クリスマス', name: '2026クリスマスめだか', img: 'medaka-c27.png', how: '2026年12月21日〜24日にひらいたら会える', msg: 'ことしのクリスマスは、もりもりだ〜♪', min: 0, untilUp: true },
+  { id: 'xmas26a', group: 'クリスマス', name: '2026クリスマス達成めだか', img: 'medaka-c28.png', how: '2026年12月21日〜24日に推奨量に届いたら会える', msg: 'ジングルベ〜ル、たんぱく質〜♪' },
   { id: 't3', group: '合計', name: '合計3日達成めだか', img: 'medaka-c03.png', need: 3, msg: '合計3日達成！すごいね！' },
   { id: 't7', group: '合計', name: '合計7日達成めだか', img: 'medaka-c04.png', need: 7, msg: '合計7日達成！！おめでとう！' },
   { id: 't14', group: '合計', name: '合計14日達成めだか', img: 'medaka-c05.png', need: 14 },
@@ -2463,13 +2482,16 @@ function zkDay(d) { const p = d.split('-'); return `${Number(p[1])}月${Number(p
 /* その日の達成・きらきらを数えて、新しくもらったカードのidを返す（今日なら、今日の画面のひとことに出す） */
 function zukanCheck(date, ratio, st) {
   const z = zk();
-  if (date < z.start || ratio < 0.5) return [];
   const got = [];
+  const xmasOpen = xmasCardDay(date) && !z.cards.xmas26;
+  if (!xmasOpen && (date < z.start || ratio < 0.5)) return [];
   const give = id => {
     const c = z.cards[id];
     if (c) { c.count++; c.last = date; if (!(ZUKAN.find(x => x.id === id) || {}).quiet) c.seen = false; } else z.cards[id] = { first: date, last: date, count: 1, seen: false };
     got.push(id);
   };
+  if (xmasOpen) give('xmas26');
+  if (date < z.start || ratio < 0.5) { finishCheck(); return got; }
   // 半分・80%は、届いた日に1回だけ（v1.8.0）
   if (!z.cards.half) give('half');
   if (ratio >= 0.8 && !z.cards.p80) give('p80');
@@ -2482,6 +2504,7 @@ function zukanCheck(date, ratio, st) {
     if (!z.cards.first) give('first');
     for (const c of ZUKAN) if (c.need && z.ach.length >= c.need && !z.cards[c.id]) give(c.id);
   }
+  if (xmasCardDay(date) && !z.cards.xmas26a) give('xmas26a'); // クリスマスの達成カード（今日の画面にはこれを出す）
   if (st === 5 && !z.beauty.includes(date)) { z.beauty.push(date); give('beauty'); }
   finishCheck();
   return got;
@@ -2490,7 +2513,7 @@ function zukanCheck(date, ratio, st) {
     if (date === todayStr()) {
       // 今日の画面にその日ずっと出すのは、はじめて会えたカード（2回目からの3食ともは跳ねて見せるだけ）
       const main = got.filter(id => id !== 'beauty' && z.cards[id].count === 1).pop();
-      if (main) z.show = { date, id: main };
+      if (main) z.show = { date, id: main, st };
       else if (got.includes('meals3')) hitokoto.flash = { date, id: 'meals3' };
     }
     saveState();
@@ -2702,6 +2725,7 @@ function hitokoto(ratio) {
   }
   // 図鑑：達成した日を数える（栄養素の読み込み中は、きらきらの判定を待つ）
   let img = `medaka-m${st}.png`, cls = `hito-m${st}`, sub = '';
+  if (!past && st <= 4 && xmasDay()) img = `medaka-c${22 + st}.png`; // 12/24・25はクリスマスのめだか（きらきらの日はそのまま）
   if (!(showNutri() && !nutriByCode)) {
     const got = zukanCheck(viewDate, ratio, st);
     if (got.length) { if (!past) hitokoto.pending = true; else if (got.some(id => !zk().cards[id].seen)) toast('めだかさま図鑑に入ったよ'); }
@@ -2713,7 +2737,9 @@ function hitokoto(ratio) {
     const c = ZUKAN.find(x => x.id === fl.id);
     if (c) { img = c.img; cls = 'hito-zk'; m = c.msg; fl.shown = true; }
   }
-  else if (!past && z && z.show && z.show.date === viewDate && ratio >= ((ZUKAN.find(x => x.id === z.show.id) || {}).min || 1)) {
+  else if (!past && z && z.show && z.show.date === viewDate && ratio >= ((ZUKAN.find(x => x.id === z.show.id) || {}).min ?? 1)
+    && !((ZUKAN.find(x => x.id === z.show.id) || {}).untilUp && st > (z.show.st || 1))) {
+    // 開いたら会えるクリスマスのカードは、達成率の段階が上がるまで出す（v1.14.0）
     // 半分・80%のカード（v1.8.0）は、その割合に届いているあいだ出す。ほかのカードは達成しているあいだ
     const c = ZUKAN.find(x => x.id === z.show.id);
     if (c) {
@@ -2727,7 +2753,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.13.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.14.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
