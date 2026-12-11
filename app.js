@@ -2256,6 +2256,9 @@ function tokenize(q) {
   return out;
 }
 const STAPLE_CODES = new Set(STAPLES.map(s => s.code));
+// 料理の名前だけで探したとき、ふつうの形を先に（点数が同じだと名前の短い順になり、「ハンバーグ」で豆腐ハンバーグが先頭になっていた）。並べたい順にコードを書く
+const STD_FIRST = { 'ハンバーグ': ['18050', '18051'] };
+const STD_FIRST_N = new Map(Object.entries(STD_FIRST).map(([k, v]) => [norm(k), v]));
 /* 並び順の考え方（小さいほど上）
    1. 最近使った食材（よく使う食材は少しだけ優先）
    2. 探した語が成分表の分類名（「（かつお類）」「（いか類）」など）に入っている → その仲間を優先
@@ -2285,6 +2288,7 @@ function searchFoods(q) {
     // よく使う食材は少しだけ上に（生と加工品の並びは崩さない）。最近自分で記録したものはしっかり上に
     if (STAPLE_CODES.has(f.code)) sc -= 20;
     if (rec[f.code]) sc -= 25;
+    { const sf = STD_FIRST_N.get(nq); const k = sf ? sf.indexOf(f.code) : -1; if (k >= 0) sc -= 12 - k; }
     const parts = f.parts || []; // 分類名（「いか・たこ類」「たこ類」など、名前の区切りどおり）
     const cat = norm((f.sub || '') + ((f.main || '').match(/［([^］]*)］/) || [])[1] || '');
     const last = norm(parts[parts.length - 1] || ''); // いちばん細かい分類（例：「たこ類」）
@@ -2778,7 +2782,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.16.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.16.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
