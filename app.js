@@ -2778,7 +2778,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.16.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.16.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -5998,3 +5998,37 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 try {
   if (sessionStorage.getItem('pnm-updated')) { sessionStorage.removeItem('pnm-updated'); setTimeout(() => toast(`最新版（v${APP_VERSION}）になりました`), 600); }
 } catch (e) { /* sessionStorage が使えないときは出さない */ }
+
+/* ---------- スタート画面（v1.16.1・試し見中）：?splash=a / b / c で見られる。普段の起動にはまだ出さない。タップで飛ばせる ---------- */
+const SPLASH_DEFAULT = null; // 決まったら 'a' などにすると、アプリを開いたとき（その起動で1回）に出る
+function showSplash(kind) {
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const title = 'たんぱく質ノート'.split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('');
+  const bub = n => Array.from({ length: n }, (_, i) => `<i class="sp-bub" style="--x:${(i * 37) % 100}%;--d:${(i % 5) * 0.22}s;--s:${6 + (i * 7) % 12}px"></i>`).join('');
+  const body = {
+    a: `<div class="sp-water">${bub(14)}<div class="sp-surface"></div></div>
+        <div class="sp-splash"><i></i><i></i><i></i><i></i><i></i></div>
+        <img class="sp-a-fish" src="characters/medaka-jump.png" alt="">
+        <h1 class="sp-title">${title}</h1>`,
+    b: `${bub(10)}<div class="sp-b-row"><img class="sp-b-swim" src="characters/medaka-swim.png" alt=""><div class="sp-b-banner">${title}</div></div>
+        <img class="sp-b-bow" src="characters/medaka-ojigi.png" alt=""><p class="sp-b-msg">きょうもよろしくね</p>`,
+    c: `<div class="sp-tank"><div class="sp-tank-water">${bub(8)}</div></div>
+        <img class="sp-c-macho" src="characters/medaka-m4.png" alt=""><div class="sp-kira"><i></i><i></i><i></i><i></i></div>
+        <h1 class="sp-title">${title}</h1>`,
+  }[kind];
+  if (!body) return;
+  const el = document.createElement('div');
+  el.className = `splash sp-${kind}${reduce ? ' sp-reduce' : ''}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = body + '<div class="sp-skip">タップでとばす</div>';
+  document.body.appendChild(el);
+  let done = false;
+  const end = () => { if (done) return; done = true; el.classList.add('sp-out'); setTimeout(() => el.remove(), 450); };
+  el.addEventListener('click', end);
+  setTimeout(end, reduce ? 900 : 2900);
+}
+try {
+  const q = new URLSearchParams(location.search).get('splash');
+  if (q) showSplash(q);
+  else if (SPLASH_DEFAULT && !sessionStorage.getItem('pnm-splash')) { sessionStorage.setItem('pnm-splash', '1'); showSplash(SPLASH_DEFAULT); }
+} catch (e) { /* 出せないときは出さない */ }
