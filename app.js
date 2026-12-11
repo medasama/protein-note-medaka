@@ -2346,6 +2346,7 @@ function render() {
   $('#dnMedaka').hidden = past;
   const xd = xmasDay();
   document.body.classList.toggle('xmas', !!xd);
+  xmasNight();
   if (xd) document.body.dataset.xday = xd; else delete document.body.dataset.xday;
   const dnImg = $('#dnMedaka img'), dnSrc = xd ? `characters/medaka-c${xd === '24' ? 31 : 32}.png` : 'characters/zukan/medaka-m1.png';
   if (dnImg.getAttribute('src') !== dnSrc) dnImg.setAttribute('src', dnSrc);
@@ -2387,10 +2388,17 @@ const XMAS = { cardFrom: '2026-12-21', cardTo: '2026-12-25', medakaTo: '2026-12-
 function xmasMedaka() { const t = todayStr(); return !!xmasDay() || (t >= XMAS.cardFrom && t <= XMAS.medakaTo); }
 function xmasDay() {
   const q = new URLSearchParams(location.search).get('xmas');
-  if (q === '24' || q === '25') return q;
+  if (q && /^2[45]n?$/.test(q)) return q.slice(0, 2);
   const t = todayStr();
   return XMAS.look.includes(t) ? t.slice(8) : '';
 }
+// 24・25日の夜（17時〜翌6時）は「聖夜の紺」、それ以外は「雪の白」。スマホのダークモードではなく時刻で決める（v1.15.3）。?xmas=24n で夜を試し見
+function xmasNight() {
+  const q = new URLSearchParams(location.search).get('xmas') || '';
+  const h = new Date().getHours();
+  document.body.classList.toggle('xm-night', !!xmasDay() && (q.endsWith('n') || h >= 17 || h < 6));
+}
+setInterval(xmasNight, 60000);
 function xmasCardDay(date) { return date === todayStr() && date >= XMAS.cardFrom && date <= XMAS.cardTo; }
 function medakaStage(ratio) {
   const st = ratio <= 0 ? 1 : stageOf(ratio);
@@ -2770,7 +2778,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.15.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.15.3'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',

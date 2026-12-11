@@ -984,20 +984,19 @@ body.xmas[data-xday="25"]{--xm-top:url(characters/medaka-c30.png)}
 .hito-xm.hito-m1 img{width:62px}.hito-xm.hito-m2 img{width:72px}.hito-xm.hito-m3 img{width:80px}.hito-xm.hito-m4 img{width:86px}
 @media (prefers-reduced-motion:reduce){body.xmas::before,body.xmas::after{animation:none !important}}
 
-@media (prefers-color-scheme:dark){
+/* 夜（12/24・25の17時〜翌6時、v1.15.3。スマホのダークモードには関係なく時刻で切り替える） */
 
-html:has(body.xmas){background:#0e1a30}
-body.xmas{--bg:#0e1a30;--card:#172846;--card-soft:#1c3052;--ink:#eef3ff;--muted:#a9b8d6;--muted2:#b9c6e0;--line:#2b416a;--primary:#f2c14e;--primary-soft:#2a3a5a;--accent:#ff9db0;--accent-soft:#3b2340;--track:#24385c;--seg-bg:#1f3358;--chip-bg:#1f3358;--wave:none;
+html:has(body.xmas.xm-night.xm-night){background:#0e1a30}
+body.xmas.xm-night{--bg:#0e1a30;--card:#172846;--card-soft:#1c3052;--ink:#eef3ff;--muted:#a9b8d6;--muted2:#b9c6e0;--line:#2b416a;--primary:#f2c14e;--primary-soft:#2a3a5a;--accent:#ff9db0;--accent-soft:#3b2340;--track:#24385c;--seg-bg:#1f3358;--chip-bg:#1f3358;--wave:none;
   background:radial-gradient(circle at 12% 18%,rgba(255,214,120,.18) 0 28px,transparent 30px),radial-gradient(circle at 85% 40%,rgba(255,150,180,.14) 0 36px,transparent 38px),radial-gradient(circle at 70% 75%,rgba(140,200,255,.14) 0 30px,transparent 32px),#0e1a30;background-attachment:fixed}
-body.xmas .card::before{background:radial-gradient(circle at 10% 70%,#eef4ff 6px,transparent 7px),radial-gradient(circle at 35% 50%,#eef4ff 8px,transparent 9px),radial-gradient(circle at 62% 65%,#eef4ff 7px,transparent 8px),radial-gradient(circle at 88% 55%,#eef4ff 8px,transparent 9px),#eef4ff}
-body.xmas .btn.ghost{color:#f2c14e;border-color:#f2c14e;background:transparent !important}
-body.xmas .hito span{background:#24385c;color:#fff}body.xmas .hito span::before{border-right-color:#24385c}
-body.xmas .ring .big{color:#fff}body.xmas .ring .unit{color:#c9d6ee}
-body.xmas .meal-card .meal-head{background:rgba(255,255,255,.06)}
-body.xmas .tabbar{background:#13223d}
-body.xmas .tabbar button{color:#a9b8d6}
-body.xmas:not(.not-today) #tab-today::before{background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-night.svg) center/cover no-repeat}
-}
+body.xmas.xm-night .card::before{background:radial-gradient(circle at 10% 70%,#eef4ff 6px,transparent 7px),radial-gradient(circle at 35% 50%,#eef4ff 8px,transparent 9px),radial-gradient(circle at 62% 65%,#eef4ff 7px,transparent 8px),radial-gradient(circle at 88% 55%,#eef4ff 8px,transparent 9px),#eef4ff}
+body.xmas.xm-night .btn.ghost{color:#f2c14e;border-color:#f2c14e;background:transparent !important}
+body.xmas.xm-night .hito span{background:#24385c;color:#fff}body.xmas.xm-night .hito span::before{border-right-color:#24385c}
+body.xmas.xm-night .ring .big{color:#fff}body.xmas.xm-night .ring .unit{color:#c9d6ee}
+body.xmas.xm-night .meal-card .meal-head{background:rgba(255,255,255,.06)}
+body.xmas.xm-night .tabbar{background:#13223d}
+body.xmas.xm-night .tabbar button{color:#a9b8d6}
+body.xmas.xm-night:not(.not-today) #tab-today::before{background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-night.svg) center/cover no-repeat}
 
 /* クリスマスイベントの帯（v1.15.2） */
 .xm-band{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 8px 8px 12px;border-radius:12px;background:linear-gradient(90deg,#c62f3b,#a8222c);color:#fff;font-size:.86rem;font-weight:700;line-height:1.45;border:2px solid #2f7a4c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
