@@ -2770,7 +2770,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.15.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.15.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2782,6 +2782,29 @@ const NEWS = [
       '市販品は「Webで調べる」と「栄養成分表示を貼り付け」で、かんたんに登録できます',
       '魚の名前で探すと刺身も出るようになりました。KFCのメニューを最新にしました'] },
 ];
+/* クリスマスイベントの帯（v1.15.2）：12/20〜25の今日の画面だけ。23日は✕なしで常時、ほかの日は✕でその日だけ閉じる。
+   20日はタップしても何もしない（予告）、21〜25日は文字をタップすると図鑑。いつものお知らせの帯より優先。?xmas=20〜25 で試し見 */
+const XMAS_BAND = {
+  '20': '明日12/21からクリスマスイベント！！たんぱく質をいっぱい食べて、いろんなめだかさまに会おう！',
+  '21': 'クリスマスイベント開催中！たんぱく質をいっぱい食べて、いろんなめだかさまに会おう！24日と25日は特別バージョン！',
+  '22': 'クリスマスイベント開催中！たんぱく質をいっぱい食べて、いろんなめだかさまに会おう！24日と25日は特別バージョン！',
+  '23': '明日はクリスマスイブ！24日と25日は特別バージョン！会いに来てね。',
+  '24': 'メリークリスマス！今日は特別バージョン！',
+  '25': 'メリークリスマス！今日は特別バージョン！',
+};
+function xmasBandDay() {
+  if (viewDate !== todayStr() || currentTab !== 'today') return '';
+  const q = new URLSearchParams(location.search).get('xmas');
+  if (q && XMAS_BAND[q]) return q;
+  const t = todayStr();
+  return t >= '2026-12-20' && t <= '2026-12-25' ? t.slice(8) : '';
+}
+function xmasBand() {
+  const d = xmasBandDay();
+  if (!d || (d !== '23' && state.xmasBandX === todayStr())) return '';
+  const go = d !== '20';
+  return `<div class="xm-band${go ? ' go' : ''}" role="status">${go ? `<button type="button" class="xm-band-t" data-xmgo="1">${esc(XMAS_BAND[d])}</button>` : `<span class="xm-band-t">${esc(XMAS_BAND[d])}</span>`}${d !== '23' ? '<button class="news-x" data-xmx="1" aria-label="今日はこのお知らせを閉じる">✕</button>' : ''}</div>`;
+}
 function newsBanner() {
   const n = NEWS[0];
   if (!n || currentTab !== 'today' || state.newsSeen === n.id) return '';
@@ -2798,7 +2821,7 @@ function renderToday() {
   const el = $('#tab-today');
   const t = computeTargets(state.profile);
   const total = dayTotal(viewDate);
-  let html = newsBanner();
+  let html = xmasBand() || newsBanner();
   let suggestHtml = '';
 
   if (!t) {
@@ -5554,6 +5577,8 @@ document.addEventListener('click', ev => {
     const wb = $('#mlWeb'); if (wb) wb.click(); else openWebSearch(ds.web); // 登録画面のボタンと同じ動き（下書きも保存）
     return;
   }
+  if (ds.xmx) { state.xmasBandX = todayStr(); saveState(); render(); return; }
+  if (ds.xmgo) { switchTab('settings'); openZukan(); return; }
   if (ds.newsx) { markNewsSeen(); render(); return; }
   if (ds.newsgo) {
     markNewsSeen();
