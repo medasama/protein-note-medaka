@@ -731,6 +731,10 @@ const DISHES = [
   // お酒（成分表に項目がないものは近いお酒の値で）
   { id: 'sparkling', cat: 'お酒（目安）', name: 'スパークリングワイン', unit: '1杯（100mL）', keys: 'すぱーくりんぐ スパークリング シャンパン シャンパーニュ カヴァ カバ プロセッコ 泡 ワイン わいん', items: [['16010', 99.8, '白ワイン100mL（成分表にスパークリングワインがないため白ワインの値）']] },
   { id: 'highball', cat: 'お酒（目安）', name: 'ハイボール', unit: '1杯', keys: 'はいぼーる ハイボール ウイスキー 炭酸', items: [['16016', 28.6, 'ウイスキー30mL（炭酸水は0）']] },
+  // 外で飲む生ビール（v1.16.4）：量は自治体などのドリンク換算表の目安（コップ180mL、中ジョッキ320〜400mL→350mL、大ジョッキ600mL）。ビール（淡色）100mL＝100.8g
+  { id: 'namabeer-chu', cat: 'お酒（目安）', name: '生ビール 中ジョッキ（お店）', unit: '1杯（約350mL）', keys: 'なまびーる 生ビール 生 ビール びーる ジョッキ じょっき 外食 外 お店 店 居酒屋 いざかや ビアガーデン 酒 中ジョッキ ちゅうじょっき 中 中生 ちゅうなま', items: [['16006', 352.8, '生ビール（ビール 淡色）350mL（店により320〜400mLくらい）']] },
+  { id: 'namabeer-glass', cat: 'お酒（目安）', name: '生ビール グラス（お店）', unit: '1杯（約180mL）', keys: 'なまびーる 生ビール 生 ビール びーる ジョッキ じょっき 外食 外 お店 店 居酒屋 いざかや ビアガーデン 酒 グラス コップ', items: [['16006', 181.4, '生ビール（ビール 淡色）180mL']] },
+  { id: 'namabeer-dai', cat: 'お酒（目安）', name: '生ビール 大ジョッキ（お店）', unit: '1杯（約600mL）', keys: 'なまびーる 生ビール 生 ビール びーる ジョッキ じょっき 外食 外 お店 店 居酒屋 いざかや ビアガーデン 酒 大ジョッキ だいじょっき 大 大生 だいなま', items: [['16006', 604.8, '生ビール（ビール 淡色）600mL']] },
   { id: 'shochumizu', cat: 'お酒（目安）', name: '焼酎の水割り・お湯割り', unit: '1杯', keys: 'しょうちゅう 焼酎 水割り お湯割り みずわり おゆわり', items: [['16015', 58.2, '本格焼酎60mL（水・お湯は0）']] },
   { id: 'caprese', name: 'カプレーゼ', unit: '1人前', keys: 'かぷれーぜ モッツァレラ トマト チーズ', items: [['13056', 50, 'モッツァレラ'], ['06182', 100, 'トマト'], ['14001', 5, 'オリーブ油'], ['06238', 1, 'バジル'], ['17012', 0.5, '塩']] },
   { id: 'cheesetoast', name: 'チーズトースト', unit: '1枚', keys: 'ちーずとーすと チーズ トースト', items: [['01026', 60, '食パン6枚切'], ['13040', 20, 'チーズ']] },
@@ -2257,7 +2261,7 @@ function tokenize(q) {
 }
 const STAPLE_CODES = new Set(STAPLES.map(s => s.code));
 // 料理の名前だけで探したとき、ふつうの形を先に（点数が同じだと名前の短い順になり、「ハンバーグ」で豆腐ハンバーグが先頭になっていた）。並べたい順にコードを書く
-const STD_FIRST = { 'ハンバーグ': ['18050', '18051'] };
+const STD_FIRST = { 'ハンバーグ': ['18050', '18051'], 'ビール': ['16006'] }; // 言葉を広げたとき（「黒ビール」→「ビール」）は使わない
 const STD_FIRST_N = new Map(Object.entries(STD_FIRST).map(([k, v]) => [norm(k), v]));
 // 同じく、料理（具を選ぶ料理など）を先頭にしたいもの：探した言葉 → 料理のid（「グラタン」でえびグラタンより先にマカロニグラタン）
 const STD_DISH = { 'グラタン': 'gratin' };
@@ -2269,7 +2273,7 @@ const STD_DISH_N = new Map(Object.entries(STD_DISH).map(([k, v]) => [norm(k), v]
    3. 生（なま）を優先し、加工品・缶詰・干物・料理は下げる（探した語にその言葉が入っていれば下げない）
    4. 最後は名前の短い順 */
 const PROCESSED_RE = /加工品|節|缶詰|佃煮|つくだ煮|塩辛|干し|干物|煮干|燻製|くん製|フレーク|味付け|調味|角煮|でんぶ|ふりかけ|すり身|練り|フライ|天ぷら|から揚げ|唐揚げ|料理|漬け|漬物|乾燥|粉末/;
-function searchFoods(q) {
+function searchFoods(q, noStd) { // noStd：言葉を広げて探したとき（「黒ビール」→「ビール」）は、ふつうの形を先にする決まり（STD_FIRST）を使わない
   const toks = tokenize(q);
   if (!toks.length) return [];
   const alts = toks.map(t => NORM_ALIASES[t] || [t]); // 言い換えがある語は言い換え先で探す（自分自身を含めたい語は ALIASES 側に書く）
@@ -2286,12 +2290,12 @@ function searchFoods(q) {
   const nq = norm(q);
   const qProcessed = PROCESSED_RE.test(q) || PROCESSED_RE.test(nq);
   const score = f => {
-    if (f._score != null && f._q === nq) return f._score;
+    if (f._score != null && f._q === nq + (noStd ? '#' : '')) return f._score;
     let sc = 0;
     // よく使う食材は少しだけ上に（生と加工品の並びは崩さない）。最近自分で記録したものはしっかり上に
     if (STAPLE_CODES.has(f.code)) sc -= 20;
     if (rec[f.code]) sc -= 25;
-    { const sf = STD_FIRST_N.get(nq); const k = sf ? sf.indexOf(f.code) : -1; if (k >= 0) sc -= 12 - k; }
+    { const sf = noStd ? null : STD_FIRST_N.get(nq); const k = sf ? sf.indexOf(f.code) : -1; if (k >= 0) sc -= 12 - k; }
     const parts = f.parts || []; // 分類名（「いか・たこ類」「たこ類」など、名前の区切りどおり）
     const cat = norm((f.sub || '') + ((f.main || '').match(/［([^］]*)］/) || [])[1] || '');
     const last = norm(parts[parts.length - 1] || ''); // いちばん細かい分類（例：「たこ類」）
@@ -2331,7 +2335,7 @@ function searchFoods(q) {
     if (/コーンフレーク/.test(f.main || '') && !/コーン|シリアル/.test(q)) sc += 30; // 「ツナ」（フレーク）で出ないように
     // 皮だけの食品（「あひる 皮」など）は、皮と探したとき以外は少し下げる
     if (/(^|\s)皮(\s|$)/.test(f.main || '') && !/皮/.test(q)) sc += 8;
-    f._q = nq; f._score = sc;
+    f._q = nq + (noStd ? '#' : ''); f._score = sc;
     return sc;
   };
   res.sort((a, b) => (score(a) - score(b)) || (a.name.length - b.name.length));
@@ -2785,7 +2789,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.16.3'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.16.4'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3338,7 +3342,7 @@ function multiCands(term) {
   const terms = widenTerms(term);
   const widened = terms.join(' ') !== term.trim();
   const q = terms[0], extra = widened ? terms.slice(1) : [];
-  let res = searchFoods(q);
+  let res = searchFoods(q, widened);
   if (extra.length) {
     const groups = [res].concat(extra.map(t => searchFoods(t)));
     const merged = [];
@@ -3840,7 +3844,7 @@ function renderResults() {
   const widened = terms.join(' ') !== orig;
   q = terms[0];
   const extra = widened ? terms.slice(1) : [];
-  let res = searchFoods(q);
+  let res = searchFoods(q, widened);
   if (extra.length) {
     // 2つの言葉で探したときは、それぞれの上位3件を先に並べる（「納豆」「ごはん」が両方すぐ見えるように）
     const groups = [res].concat(extra.map(t => searchFoods(t)));
@@ -4685,7 +4689,7 @@ function guAddResults(q) {
   let res = searchFoods(q), widened = null;
   if (!res.length) {
     const t = widenTerms(q);
-    if (t.join(' ') !== q) { widened = t; res = t.flatMap(x => searchFoods(x).slice(0, 4)).filter((f, i, a) => a.indexOf(f) === i); }
+    if (t.join(' ') !== q) { widened = t; res = t.flatMap(x => searchFoods(x, true).slice(0, 4)).filter((f, i, a) => a.indexOf(f) === i); }
   }
   res = res.slice(0, 8);
   const row = (code, name, sub) => `<button class="gu-res" data-guxpick="${esc(code)}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="gu-res-plus">＋</span></button>`;
