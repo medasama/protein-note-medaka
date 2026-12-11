@@ -1005,3 +1005,6 @@ body.xmas.xm-night:not(.not-today) #tab-today::before{background:var(--xm-top) l
 button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left}
 .xm-band.go .xm-band-t{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:3px}
 .xm-band .news-x{background:rgba(255,255,255,.2);color:#fff;border:none}
+/* マイセット（v1.16.0） */
+.mlrow .set-star{font-size:1.05rem;color:var(--accent);min-width:40px;text-align:center}
+.mlrow .set-star.on{border-color:transparent;background:transparent}
