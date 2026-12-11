@@ -2470,7 +2470,7 @@ const ZUKAN = [
   { id: 'xmasS2', group: 'クリスマス', name: '2026クリスマス 半分めだか', img: 'medaka-c24.png', how: '2026年12月21日〜25日にたんぱく質が推奨量の半分に届いたら会える', msg: '半分達成！いい調子！', min: 0.5 },
   { id: 'xmasS3', group: 'クリスマス', name: '2026クリスマス 80%めだか', img: 'medaka-c25.png', how: '2026年12月21日〜25日にたんぱく質が推奨量の80%に届いたら会える', msg: '80%達成！あと少し！', min: 0.8 },
   { id: 'xmasS4', group: 'クリスマス', name: '2026クリスマス 達成マッチョめだか', img: 'medaka-c26.png', how: '2026年12月21日〜25日に推奨量に届いたら会える', msg: '達成！！おつかれさま！' },
-  { id: 'xmas26a', group: 'クリスマス', name: '2026クリスマス達成めだか', img: 'medaka-c28.png', how: '2026年12月21日〜25日に推奨量に届いたら会える', msg: 'ジングルベ〜ル、たんぱく質〜♪' },
+  { id: 'xmas26a', group: 'クリスマス', name: '2026クリスマス達成めだか', img: 'medaka-c28.png', how: '2026年12月24日か25日に推奨量に届いたら会える', msg: 'ジングルベ〜ル、たんぱく質〜♪' }, // v1.15.1：24・25日だけのごほうび（期間で初めての達成は達成マッチョめだか）
   { id: 'xmasT24', group: 'クリスマス', name: '2026クリスマスイブの煙突めだか', img: 'medaka-c29.png', how: '2026年12月24日にひらいたら会える', silent: true },
   { id: 'xmasH24', group: 'クリスマス', name: '2026クリスマスイブのトナカイめだか', img: 'medaka-c31.png', how: '2026年12月24日にひらいたら会える', silent: true },
   { id: 'xmasT25', group: 'クリスマス', name: '2026クリスマスの袋めだか', img: 'medaka-c30.png', how: '2026年12月25日にひらいたら会える', silent: true },
@@ -2521,7 +2521,7 @@ function zukanCheck(date, ratio, st) {
     if (!z.cards.first) give('first');
     for (const c of ZUKAN) if (c.need && z.ach.length >= c.need && !z.cards[c.id]) give(c.id);
   }
-  if (xmas) { xg('xmasS4'); xg('xmas26a'); } // クリスマスの達成カード（今日の画面にはひげのサンタを出す）
+  if (xmas) { xg('xmasS4'); if (date.endsWith('-24') || date.endsWith('-25')) xg('xmas26a'); } // 24・25日の達成はひげのサンタ（同じ日に両方なら、今日の画面にはひげのサンタ）
   if (st === 5 && !z.beauty.includes(date)) { z.beauty.push(date); give('beauty'); }
   finishCheck();
   return got;
@@ -2770,7 +2770,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.15.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.15.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
