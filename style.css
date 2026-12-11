@@ -981,7 +981,7 @@ body.xmas .tabbar{background:#fff}
 body.xmas:not(.not-today) #tab-today::before{content:"";display:block;height:150px;margin:-12px -14px 16px;border-radius:0 0 24px 24px;background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-day.svg) center/cover no-repeat}
 body.xmas[data-xday="24"]{--xm-top:url(characters/medaka-c29.png)}
 body.xmas[data-xday="25"]{--xm-top:url(characters/medaka-c30.png)}
-body.xmas .hito-m1 img{width:62px}body.xmas .hito-m2 img{width:72px}body.xmas .hito-m3 img{width:80px}body.xmas .hito-m4 img{width:86px}
+.hito-xm.hito-m1 img{width:62px}.hito-xm.hito-m2 img{width:72px}.hito-xm.hito-m3 img{width:80px}.hito-xm.hito-m4 img{width:86px}
 @media (prefers-reduced-motion:reduce){body.xmas::before,body.xmas::after{animation:none !important}}
 
 @media (prefers-color-scheme:dark){

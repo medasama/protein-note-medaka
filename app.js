@@ -2380,9 +2380,11 @@ function beautyFull(list) {
   });
 }
 /* ===== クリスマス2026（v1.14.0） =====
-   見た目（サイト全体・ひとことのめだか・いちばん上の絵・右上のめだか）は 12/24・25 だけ。図鑑の期間限定カード2枚は 12/21〜24。
+   見た目（サイト全体・いちばん上の絵・右上のめだか）は 12/24・25 だけ。ひとことのめだかのクリスマス版は 12/21〜25。図鑑の期間限定カード2枚は 12/21〜24。
    どれもスマホの日付で決まり、26日からは自動で元に戻る。?xmas=24 / ?xmas=25 で見た目だけ試し見できる */
-const XMAS = { cardFrom: '2026-12-21', cardTo: '2026-12-24', look: ['2026-12-24', '2026-12-25'] };
+const XMAS = { cardFrom: '2026-12-21', cardTo: '2026-12-24', medakaTo: '2026-12-25', look: ['2026-12-24', '2026-12-25'] };
+// ひとことのめだかのクリスマス版は 12/21〜25（v1.14.2）
+function xmasMedaka() { const t = todayStr(); return !!xmasDay() || (t >= XMAS.cardFrom && t <= XMAS.medakaTo); }
 function xmasDay() {
   const q = new URLSearchParams(location.search).get('xmas');
   if (q === '24' || q === '25') return q;
@@ -2725,7 +2727,7 @@ function hitokoto(ratio) {
   }
   // 図鑑：達成した日を数える（栄養素の読み込み中は、きらきらの判定を待つ）
   let img = `medaka-m${st}.png`, cls = `hito-m${st}`, sub = '';
-  if (!past && st <= 4 && xmasDay()) img = `medaka-c${22 + st}.png`; // 12/24・25はクリスマスのめだか（きらきらの日はそのまま）
+  if (!past && st <= 4 && xmasMedaka()) { img = `medaka-c${22 + st}.png`; cls += ' hito-xm'; } // 12/21〜25はクリスマスのめだか（きらきらの日はそのまま）
   if (!(showNutri() && !nutriByCode)) {
     const got = zukanCheck(viewDate, ratio, st);
     if (got.length) { if (!past) hitokoto.pending = true; else if (got.some(id => !zk().cards[id].seen)) toast('めだかさま図鑑に入ったよ'); }
@@ -2753,7 +2755,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.14.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.14.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
