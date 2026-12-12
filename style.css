@@ -978,9 +978,11 @@ body.xmas .hito span{background:#e3efdf}body.xmas .hito span::before{border-righ
 body.xmas .tabbar{background:#fff}
 
 /* いちばん上の絵：ツリー・プレゼント・つり下げベル＋その日のサンタのめだかさま（きょうを見ているときだけ） */
-body.xmas:not(.not-today) #tab-today::before{content:"";display:block;height:150px;margin:-12px -14px 16px;border-radius:0 0 24px 24px;background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-day.svg) center/cover no-repeat}
-body.xmas[data-xday="24"]{--xm-top:url(characters/medaka-c29.png)}
-body.xmas[data-xday="25"]{--xm-top:url(characters/medaka-c30.png)}
+/* いちばん上の絵（v1.16.6）：背景はツリー・プレゼント・つり下げベル、左のめだかさまはボタン */
+.xm-top{position:relative;height:150px;margin:-12px -14px 16px;border-radius:0 0 24px 24px;background:url(characters/xmas-bn-day.svg) center/cover no-repeat}
+body.xmas.xm-night .xm-top{background-image:url(characters/xmas-bn-night.svg)}
+.xm-top-m{position:absolute;left:14px;bottom:6px}
+.xm-top-m img{height:132px;width:auto}
 .hito-xm.hito-m1 img{width:62px}.hito-xm.hito-m2 img{width:72px}.hito-xm.hito-m3 img{width:80px}.hito-xm.hito-m4 img{width:86px}
 @media (prefers-reduced-motion:reduce){body.xmas::before,body.xmas::after{animation:none !important}}
 
@@ -996,7 +998,6 @@ body.xmas.xm-night .ring .big{color:#fff}body.xmas.xm-night .ring .unit{color:#c
 body.xmas.xm-night .meal-card .meal-head{background:rgba(255,255,255,.06)}
 body.xmas.xm-night .tabbar{background:#13223d}
 body.xmas.xm-night .tabbar button{color:#a9b8d6}
-body.xmas.xm-night:not(.not-today) #tab-today::before{background:var(--xm-top) left 14px bottom 6px/auto 132px no-repeat,url(characters/xmas-bn-night.svg) center/cover no-repeat}
 
 /* クリスマスイベントの帯（v1.15.2） */
 .xm-band{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 8px 8px 12px;border-radius:12px;background:linear-gradient(90deg,#c62f3b,#a8222c);color:#fff;font-size:.86rem;font-weight:700;line-height:1.45;border:2px solid #2f7a4c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}

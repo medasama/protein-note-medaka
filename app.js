@@ -2514,6 +2514,12 @@ function xmasNight() {
   document.body.classList.toggle('xm-night', !!xmasDay() && (q.endsWith('n') || h >= 17 || h < 6));
 }
 setInterval(xmasNight, 60000);
+// 24・25日のいちばん上の絵（v1.16.6）：左のサンタのめだかさまはボタン。触ると、ひとことのめだかと同じ動きで真ん中に大きく跳ねて戻る
+function xmasTopHtml() {
+  const xd = xmasDay();
+  if (!xd || viewDate !== todayStr()) return '';
+  return `<div class="xm-top"><button class="hop xm-top-m" data-hop="1" aria-label="サンタのめだかさま"><img src="characters/medaka-c${xd === '24' ? 29 : 30}.png" alt=""></button></div>`;
+}
 function xmasCardDay(date) { return date === todayStr() && date >= XMAS.cardFrom && date <= XMAS.cardTo; }
 function medakaStage(ratio) {
   const st = ratio <= 0 ? 1 : stageOf(ratio);
@@ -2893,7 +2899,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.16.5'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.16.6'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -2944,7 +2950,7 @@ function renderToday() {
   const el = $('#tab-today');
   const t = computeTargets(state.profile);
   const total = dayTotal(viewDate);
-  let html = xmasBand() || newsBanner();
+  let html = xmasTopHtml() + (xmasBand() || newsBanner());
   let suggestHtml = '';
 
   if (!t) {
@@ -5936,8 +5942,9 @@ document.addEventListener('click', ev => {
     case 'prevDay': viewDate = addDays(viewDate, -1); render(); break;
     case 'nextDay': if (viewDate < todayStr()) { viewDate = addDays(viewDate, 1); render(); } break;
     case 'dateLabel': viewDate = todayStr(); render(); break;
-    case 'dnMedaka': { // その場でぴょんと跳ねるだけ（ほかの画面には行かない）
+    case 'dnMedaka': { // その場でぴょんと跳ねるだけ（ほかの画面には行かない）。24・25日のトナカイは、ひとことのめだかと同じ動き（v1.16.6）
       const im = $('#dnMedaka img');
+      if (xmasDay()) { hopMedaka(im); break; }
       if (im && im.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
         im.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-16px) rotate(-10deg)', offset: .35 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'translateY(-5px) rotate(0)', offset: .85 }, { transform: 'translateY(0) rotate(0)' }], { duration: 650, easing: 'ease-out' });
       break;
