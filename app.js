@@ -2925,7 +2925,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.17.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.17.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3764,15 +3764,15 @@ function hopMedaka(img, after) {
   const at = (x, y, s, rot = 0) => `translate(${x}px, ${y}px) scale(${s}) rotate(${rot}deg)`;
   const a = fly.animate([
     { transform: at(0, 0, 1), offset: 0 },
-    { transform: at(0, 6, 1.08, 0), offset: 0.06 },                                  // ちょっとしゃがんで
-    { transform: at(dx * 0.45, dy * 0.45 - 90, big * 0.6, -12), offset: 0.24 },      // ぴょん
-    { transform: at(dx, dy, big * 1.06, 4), offset: 0.38 },                           // 真ん中に着地
-    { transform: at(dx, dy, big * 0.97, -2), offset: 0.46 },
-    { transform: at(dx, dy, big, 0), offset: 0.54 },
-    { transform: at(dx, dy, big, 0), offset: 0.70 },                                  // 少し止まって見せる
-    { transform: at(dx * 0.5, dy * 0.5 - 60, big * 0.55, 10), offset: 0.86 },        // ぴょんと戻る
+    { transform: at(0, 6, 1.08, 0), offset: 0.039 }, // ちょっとしゃがんで
+    { transform: at(dx * 0.45, dy * 0.45 - 90, big * 0.6, -12), offset: 0.158 }, // ぴょん
+    { transform: at(dx, dy, big * 1.06, 4), offset: 0.25 }, // 真ん中に着地
+    { transform: at(dx, dy, big * 0.97, -2), offset: 0.302 },
+    { transform: at(dx, dy, big, 0), offset: 0.355 },
+    { transform: at(dx, dy, big, 0), offset: 0.803 }, // 真ん中で見せる時間（v1.17.2で約0.35秒→約1.5秒）
+    { transform: at(dx * 0.5, dy * 0.5 - 60, big * 0.55, 10), offset: 0.908 }, // ぴょんと戻る
     { transform: at(0, 0, 1, 0), offset: 1 },
-  ], { duration: 2200, easing: 'ease-in-out' });
+  ], { duration: 3350, easing: 'ease-in-out' });
   const done = () => { fly.remove(); img.style.visibility = ''; hopMedaka.busy = false; if (after) after(); };
   a.onfinish = done; a.oncancel = done;
 }
