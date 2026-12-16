@@ -2476,6 +2476,8 @@ function searchFoods(q, noStd) { // noStd：言葉を広げて探したとき（
    描画
    ========================================================= */
 function render() {
+  ageTick();
+  if (needFirstRun()) showFirstRun();
   $('#datenav').hidden = currentTab !== 'today';
   const past = viewDate !== todayStr();
   $('#appTitle').hidden = currentTab === 'today';
@@ -2925,7 +2927,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.17.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.18.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -6053,8 +6055,10 @@ document.addEventListener('submit', ev => {
     return;
   }
   if (warn) warn.hidden = true;
+  const prevP = state.profile;
   state.profile = {
     age: Number(fd.get('age')),
+    ageAt: prevP && prevP.ageAt && Number(prevP.age) === Number(fd.get('age')) ? prevP.ageAt : todayStr(),
     sex,
     weight: fd.get('weight') ? Number(fd.get('weight')) : null,
     height: fd.get('height') ? Number(fd.get('height')) : null,
@@ -6186,3 +6190,108 @@ try {
   if (q) showSplash(q);
   else if (SPLASH_DEFAULT && !sessionStorage.getItem('pnm-splash')) { sessionStorage.setItem('pnm-splash', '1'); showSplash(SPLASH_DEFAULT); }
 } catch (e) { /* 出せないときは出さない */ }
+
+/* ---------- 年齢の自動更新（v1.18.0） ----------
+   年齢を入れた日（ageAt）から1年たつごとに、年齢を1つ上げる。区切り（65歳・75歳など）をまたいだら推奨量も自動で変わる。
+   ageAt がない人（これまでの人）は、はじめて開いた日から数える */
+function ageTick() {
+  const p = state.profile;
+  if (!p || !p.age) return;
+  const today = todayStr();
+  if (!p.ageAt) { p.ageAt = today; saveState(); return; }
+  const [y, m, d] = p.ageAt.split('-').map(Number);
+  let n = 0;
+  while (`${y + n + 1}-${pad(m)}-${pad(d)}` <= today) n++;
+  if (!n) return;
+  p.age = Number(p.age) + n;
+  p.ageAt = `${y + n}-${pad(m)}-${pad(d)}`;
+  saveState();
+}
+
+/* ---------- はじめての人の画面（v1.18.0） ----------
+   性別と年齢が入っていないときは、真ん中に大きく「はじめに」を出す。入れて「スタート」で今日の画面へ。
+   年齢は「年代 → 歳」の2回押し（キーボードを出さない）。バックアップから戻すこともできる */
+function frBands() { return [['19歳まで', 1, 19], ['20代', 20, 29], ['30代', 30, 39], ['40代', 40, 49], ['50代', 50, 59], ['60代', 60, 69], ['70代', 70, 79], ['80代', 80, 89], ['90代〜', 90, 110]]; }
+function needFirstRun() { const p = state.profile; return !(p && p.age && p.sex); }
+function showFirstRun() {
+  if ($('#firstRun') || !needFirstRun()) return;
+  const fr = { sex: null, age: null, band: null };
+  const el = document.createElement('div');
+  el.id = 'firstRun';
+  el.className = 'fr-bd';
+  el.innerHTML = `<div class="fr-card" role="dialog" aria-modal="true" aria-labelledby="frTitle">
+    <img class="fr-fish" src="characters/zukan/${ZUKAN_BASE.img}" alt="">
+    <h2 id="frTitle">たんぱく質ノート</h2>
+    <p class="fr-lead">はじめまして！<br>あなたに合う1日の目安を出すので、<br>2つだけ教えてね</p>
+    <div class="fr-q">① 性別</div>
+    <div class="fr-sex"><button type="button" class="fr-b" data-frsex="m">男性</button><button type="button" class="fr-b" data-frsex="f">女性</button></div>
+    <div class="fr-q">② 年齢<span id="frAgeNow"></span></div>
+    <div id="frAge"></div>
+    <div class="fr-res" id="frRes">入れると、1日の目安がここに出るよ</div>
+    <div class="fr-err" id="frErr" role="alert"></div>
+    <button type="button" class="fr-go" id="frGo">スタート！</button>
+    <p class="fr-note">体重・妊娠中などは、あとから「設定」で入れられます</p>
+    <button type="button" class="fr-restore" id="frRestore">バックアップから戻す</button>
+    <input type="file" id="frFile" accept="application/json,.json" hidden>
+  </div>`;
+  document.body.appendChild(el);
+  const ageBox = $('#frAge', el);
+  const bands = () => {
+    fr.band = null;
+    ageBox.innerHTML = `<div class="fr-bands">${frBands().map((b, i) => `<button type="button" class="fr-b" data-frband="${i}">${b[0]}</button>`).join('')}</div>`;
+  };
+  const ages = i => {
+    const [lb, lo, hi] = frBands()[i];
+    fr.band = i;
+    let h = `<button type="button" class="fr-back" data-frback="1">‹ ${lb}（年代を選び直す）</button><div class="fr-ages">`;
+    for (let a = lo; a <= hi; a++) h += `<button type="button" class="fr-b${fr.age === a ? ' on' : ''}" data-frage="${a}">${a}</button>`;
+    ageBox.innerHTML = h + '</div>';
+  };
+  const upd = () => {
+    el.querySelectorAll('[data-frsex]').forEach(b => b.classList.toggle('on', b.dataset.frsex === fr.sex));
+    $('#frAgeNow', el).textContent = fr.age ? `：${fr.age}歳` : '';
+    const t = fr.sex && fr.age ? computeTargets({ age: fr.age, sex: fr.sex, status: 'none', activity: 'mid' }) : null;
+    $('#frRes', el).innerHTML = t && !t.unsupported ? `あなたの1日の目安は <b>${t.goal}g</b>` : '入れると、1日の目安がここに出るよ';
+    if (fr.sex && fr.age) $('#frErr', el).textContent = '';
+  };
+  bands();
+  el.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.frsex) { fr.sex = b.dataset.frsex; upd(); }
+    else if (b.dataset.frband) ages(Number(b.dataset.frband));
+    else if (b.dataset.frback) bands();
+    else if (b.dataset.frage) {
+      fr.age = Number(b.dataset.frage);
+      b.parentNode.querySelectorAll('.fr-b').forEach(x => x.classList.toggle('on', x === b));
+      upd();
+    } else if (b.id === 'frGo') {
+      const err = $('#frErr', el);
+      if (!fr.sex && !fr.age) { err.textContent = '性別と年齢を入れてね'; return; }
+      if (!fr.sex) { err.textContent = '性別を選んでね'; return; }
+      if (!fr.age) { err.textContent = fr.band == null ? '年齢の年代を押してね' : '何歳かを押してね'; return; }
+      state.profile = Object.assign({ weight: null, height: null, status: 'none', activity: 'mid' }, state.profile || {}, { age: fr.age, sex: fr.sex, ageAt: todayStr() });
+      if (fr.sex !== 'f') state.profile.status = 'none';
+      saveState();
+      closeFirstRun();
+      currentTab = 'today';
+      if (typeof switchTab === 'function') switchTab('today'); else render();
+    } else if (b.id === 'frRestore') $('#frFile', el).click();
+  });
+  $('#frFile', el).addEventListener('change', ev => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    importData(f);
+    ev.target.value = '';
+    // 読み込みが終わって、性別と年齢が入っていたら閉じる
+    let tries = 0;
+    const wait = setInterval(() => { tries++; if (!needFirstRun()) { clearInterval(wait); closeFirstRun(); } else if (tries > 40) clearInterval(wait); }, 250);
+  });
+}
+function closeFirstRun() {
+  const el = $('#firstRun');
+  if (!el) return;
+  el.classList.add('fr-out');
+  setTimeout(() => el.remove(), 420);
+}
+showFirstRun();
