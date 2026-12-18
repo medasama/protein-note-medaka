@@ -2957,10 +2957,10 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.20.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質的には問題なーし！！', go: 'eatout',
-    items: ['外食をざっくり入れられるようになりました。追加の画面の「外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
+    items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
       '冷凍餃子（味の素冷凍食品・大阪王将）とかつおのたたきを追加しました'] },
@@ -3072,6 +3072,7 @@ function renderToday() {
       <div class="meal-actions">
         <button class="btn small" data-usual="${m}">★ いつもの</button>
         <button class="btn ghost small" data-add="${m}">＋ 追加</button>
+        ${m === 'w' ? '' : `<button class="btn ghost small" data-eatmeal="${m}">🍽 外食</button>`}
       </div>
     </div>`;
   }
@@ -5976,6 +5977,7 @@ document.addEventListener('click', ev => {
   if (ds.fab) { openMealPicker(); return; }
   if (ds.copy) { copyPrevMeal(ds.copy); return; }
   if (ds.usual) { openUsual(ds.usual); return; }
+  if (ds.eatmeal) { openMulti(ds.eatmeal); multiCtx.mode = 'eat'; openMultiInput(); return; } // 外食の画面をすぐ開く（v1.20.2）
   if (ds.useset) { useSet(ds.useset); return; }
   if (ds.usepast) { usePast(ds.usepast); return; }
   if (ds.setadd) { addSet(ds.setadd); return; }
