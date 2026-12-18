@@ -2957,7 +2957,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.20.4'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.5'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質的には問題なーし！！', go: 'eatout',
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
@@ -5523,8 +5523,8 @@ function addEatout(id) {
   if (!it) { toast('食品データを読み込み中です'); return; }
   const e = itemEntryData(it, 1, sheetCtx.meal);
   addEntry(viewDate, e);
-  toast(`${e.name} ${fmt(e.protein)}g を${mealLabel(e.meal)}に記録しました`, [lastAddedId], `#sheet [data-eatout="${id}"]`);
-  render();
+  closeSheet(); render(); // 記録したら元の画面（トップ）へ戻る v1.20.5
+  toast(`${e.name} ${fmt(e.protein)}g を${mealLabel(e.meal)}に記録しました`, [lastAddedId]);
 }
 function addFromHistory(i) {
   const src = sheetCtx.hist && sheetCtx.hist[i];
