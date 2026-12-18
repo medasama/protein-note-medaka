@@ -2957,7 +2957,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.20.5'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.6'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質的には問題なーし！！', go: 'eatout',
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
@@ -3054,7 +3054,7 @@ function renderToday() {
       ${showNutri() && foodsReady ? nutriTodayHtml(dayEntries(viewDate)) : ''}
     </div>`;
 
-    if (remain > 0 && foodsReady) suggestHtml = renderSuggestions(remain);
+    // 「あと○gをとるなら」のカードは出さない（v1.20.6で廃止）
   }
 
   // 写真の追加は、右下の＋の上の丸いボタン（v1.12.0）
@@ -3076,7 +3076,6 @@ function renderToday() {
       </div>
     </div>`;
   }
-  html += suggestHtml; // 記録のあとに「あとなんgをとるなら」
   html += `<p class="tiny muted" style="text-align:center">食品の値：日本食品標準成分表（八訂）増補2023年から引用</p>`;
   el.innerHTML = html;
   fillPhotoStrips();
