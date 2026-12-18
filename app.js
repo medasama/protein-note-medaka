@@ -2957,10 +2957,10 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.20.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
-  { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質には問題なーし！！', go: 'eatout',
-    items: ['外食をざっくり入れられるようになりました。追加の画面の「外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください'] },
+  { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質的には問題なーし！！', go: 'eatout',
+    items: ['外食をざっくり入れられるようになりました。追加の画面の「外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
       '冷凍餃子（味の素冷凍食品・大阪王将）とかつおのたたきを追加しました'] },
@@ -5484,7 +5484,27 @@ function openEdit(id) {
 }
 
 /* --- 履歴・マイリストから1タップで記録 --- */
+/* 外食タブの下の段：よく食べる外食メニュー（既存の料理。タップで量を選んで記録）v1.20.1 */
+const EATOUT_MORE = [
+  ['🍜', '麺', [['ramen', 'ラーメン'], ['kakesoba', 'かけそば'], ['zarusoba', 'ざるそば'], ['tensoba', '天ぷらそば'], ['tenzaru', '天ざる'], ['kitsune', 'きつねうどん'], ['nikuudon', '肉うどん'], ['yakisoba', '焼きそば'], ['hiyashichuka', '冷やし中華']]],
+  ['🍚', '丼・ごはんもの', [['gyudon', '牛丼'], ['oyakodon', '親子丼'], ['katsudon', 'カツ丼'], ['tendon', '天丼'], ['kaisendon', '海鮮丼'], ['curryrice', 'カレーライス'], ['omurice', 'オムライス'], ['chukadon', '中華丼'], ['tenshinhan', '天津飯'], ['bibimbap', 'ビビンバ']]],
+  ['🐟', '定食のおかず', [['shogayaki', 'しょうが焼き'], ['teriyaki', '鶏の照り焼き'], ['chickennanban', 'チキン南蛮'], ['sabamiso', 'さばのみそ煮'], ['fish-さば-shio', 'さばの塩焼き'], ['fish-ほっけ-shio', 'ほっけの塩焼き'], ['tempura', '天ぷら盛り合わせ']]],
+  ['🍣', '寿司', [['sushi-moriawase', 'にぎり盛り合わせ（10貫）'], ['chirashi', 'ちらし寿司'], ['kaisenchirashi', '海鮮ちらし']]],
+  ['🔥', '焼肉・焼き鳥・鍋', [['yakiniku', '焼肉'], ['yakitori-mori', '焼き鳥 盛り合わせ'], ['sukiyaki', 'すき焼き'], ['shabu-gyu', '牛しゃぶ'], ['motsunabe', 'もつ鍋'], ['nabe', '鍋']]],
+  ['🐙', '粉もの', [['okonomi', 'お好み焼き'], ['modanyaki', 'モダン焼き'], ['hiroshimayaki', '広島風お好み焼き'], ['takoyaki', 'たこ焼き']]],
+  ['🍕', 'パスタ・ピザ・洋食', [['carbonara', 'カルボナーラ'], ['peperoncino', 'ペペロンチーノ'], ['bolognese', 'ボロネーゼ'], ['napolitan', 'ナポリタン'], ['pizza', 'ピザ'], ['doria', 'ドリア'], ['gratin', 'グラタン'], ['hamburger', 'ハンバーガー']]],
+  ['🍺', 'お酒', [['namabeer-chu', '生ビール 中ジョッキ'], ['namabeer-glass', '生ビール グラス'], ['highball', 'ハイボール'], ['shochumizu', '焼酎の水割り'], ['sparkling', 'スパークリングワイン']]],
+];
+const EATOUT_CHAINS = [['kfc', 'ケンタッキー'], ['mos', 'モスバーガー'], ['mcd', 'マクドナルド']];
 /* 外食（ざっくり）：ジャンルの量のボタンをタップすると、すぐ記録（v1.20.0） */
+function eatoutMoreHtml() {
+  const has = id => DISHES.some(x => x.id === id && !x.hidden);
+  const br = sheetCtx.eatBrand;
+  return `<div class="eat-sec-h">そのほかの外食<span class="tiny muted">（タップで量を選んで記録）</span></div>` +
+    EATOUT_MORE.map(([ico, title, list]) => `<div class="gu-sub">${ico} ${esc(title)}</div><div class="chips eat-chips">${list.filter(([id]) => has(id)).map(([id, l]) => `<button class="chip" data-dishpick="${esc(id)}">${esc(l)}</button>`).join('')}</div>`).join('') +
+    `<div class="gu-sub">🏪 チェーン店（公式の栄養成分の値）</div><div class="chips eat-chips">${EATOUT_CHAINS.map(([k, l]) => `<button class="chip ${br === k ? 'on' : ''}" data-eatbrand="${k}">${esc(l)}${br === k ? ' ▲' : ' ▼'}</button>`).join('')}</div>` +
+    (br ? `<div class="eat-brand">${DISHES.filter(d => d.src === br && !d.hidden).map(d => dishItem(d)).filter(Boolean).map(dishRow).join('')}</div>` : '');
+}
 function eatoutHtml() {
   return `<div class="list-label">ジャンルと量をタップすると、すぐ${mealLabel(sheetCtx.meal)}に記録します（1回分のざっくりした目安）</div>
     <div class="eat-list">${EATOUT_GENRES.map(([g, label, ico, , desc]) => `<div class="eat-card">
@@ -5493,7 +5513,8 @@ function eatoutHtml() {
       <div class="eat-btns">${EATOUT_LV.map(([lv, ll]) => { const it = dishItem(DISHES.find(x => x.id === `eatout-${g}-${lv}`));
         return `<button class="eat-btn" data-eatout="eatout-${g}-${lv}"><b>${ll}</b><small>${it ? fmt(Math.round(it.protein)) + 'g' : ''}</small></button>`; }).join('')}</div>
     </div>`).join('')}</div>
-    <div class="tiny muted" style="margin:8px 2px">お酒は入っていません。飲んだときは「生ビール」などで別に記録してください。記録したあとでタップすると、量を直せます。</div>`;
+    <div class="tiny muted" style="margin:8px 2px">お酒は入っていません。飲んだときは下の「お酒」から別に記録してください。記録したあとでタップすると、量を直せます。</div>
+    ${eatoutMoreHtml()}`;
 }
 function addEatout(id) {
   const d = DISHES.find(x => x.id === id);
@@ -5981,6 +6002,7 @@ document.addEventListener('click', ev => {
   if (ds.pick) { openAmount(ds.pick); return; }
   if (ds.hist) { addFromHistory(Number(ds.hist)); return; }
   if (ds.eatout) { addEatout(ds.eatout); return; }
+  if (ds.eatbrand) { sheetCtx.eatBrand = sheetCtx.eatBrand === ds.eatbrand ? null : ds.eatbrand; renderResults(); return; }
   if (ds.mlrec) { addFromMl(ds.mlrec); return; }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guadd != null) { // ほかの具を足す：開く・閉じる・手で入れる
     sheetCtx.guAdd = ds.guadd === '0' ? null : ds.guadd === 'manual' ? 'manual' : 'search';

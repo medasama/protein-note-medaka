@@ -1140,3 +1140,6 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .eat-btn b{font-size:.92rem}
 .eat-btn small{font-size:.74rem;color:var(--primary);font-weight:700}
 .eat-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--raise-edge),0 1px 2px var(--raise-shadow)}
+.eat-sec-h{font-weight:700;margin:18px 2px 2px;display:flex;align-items:baseline;gap:6px}
+.eat-chips{margin-bottom:4px}
+.eat-brand{margin-top:4px;border-top:1px solid var(--line)}
