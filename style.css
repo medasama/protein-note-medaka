@@ -1144,3 +1144,15 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .eat-chips{margin-bottom:4px}
 .eat-brand{margin-top:4px;border-top:1px solid var(--line)}
 .meal-actions .eat-mbtn{margin-left:auto} /* 外食は右はしに離して置く v1.20.3 */
+/* 外食のお酒（v1.20.7）：種類ごとに1行、左に種類名、右に量のボタン */
+.eat-drinks{margin-top:10px}
+.eat-drinks .eat-h .tiny{margin-left:auto}
+.drk-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line)}
+.drk-row:first-of-type{border-top:0}
+.drk-k{flex:0 0 3.6em;display:flex;flex-direction:column;align-items:center;gap:0;font-weight:700;font-size:.78rem;line-height:1.2;text-align:center}
+.drk-k span{font-size:1.15rem}
+.drk-btns{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-width:0}
+.drk-btn{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);border-radius:12px;padding:7px 2px;color:var(--ink);background:linear-gradient(180deg,var(--raise-top),var(--card-soft));box-shadow:0 2px 0 var(--raise-edge),0 3px 6px var(--raise-shadow);min-width:0}
+.drk-btn b{font-size:.82rem;line-height:1.2;text-align:center;max-width:100%;word-break:keep-all}
+.drk-btn small{font-size:.66rem;color:var(--muted);white-space:nowrap}
+.drk-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--raise-edge),0 1px 2px var(--raise-shadow)}

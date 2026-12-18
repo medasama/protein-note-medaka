@@ -737,6 +737,10 @@ const DISHES = [
   { id: 'creamstew', name: 'クリームシチュー（鶏肉）', unit: '1人前', keys: 'しちゅー シチュー クリーム ホワイトシチュー', items: [['11221', 60, '鶏もも'], ['02017', 50, 'じゃがいも'], ['06214', 30, 'にんじん'], ['06153', 50, '玉ねぎ'], ['06263', 20, 'ブロッコリー'], ['13003', 150, '牛乳'], ['14017', 8, 'バター'], ['01015', 8, '小麦粉'], ['17027', 3, '固形ブイヨン'], ['17012', 0.5, '塩']] },
   // お酒（成分表に項目がないものは近いお酒の値で）
   { id: 'sparkling', cat: 'お酒（目安）', name: 'スパークリングワイン', unit: '1杯（100mL）', keys: 'すぱーくりんぐ スパークリング シャンパン シャンパーニュ カヴァ カバ プロセッコ 泡 ワイン わいん', items: [['16010', 99.8, '白ワイン100mL（成分表にスパークリングワインがないため白ワインの値）']] },
+  // ワイン・日本酒（v1.20.7）：量は厚生労働省「飲酒量チェック」などの目安（ワイン グラス1杯120mL、日本酒1合180mL）。100mLの重さは成分表の値
+  { id: 'redwine-glass', cat: 'お酒（目安）', name: '赤ワイン グラス', unit: '1杯（約120mL）', keys: 'あかわいん 赤ワイン 赤 ワイン わいん グラスワイン ぐらすわいん 外食 お店 店 酒', items: [['16011', 119.5, '赤ワイン120mL']] },
+  { id: 'whitewine-glass', cat: 'お酒（目安）', name: '白ワイン グラス', unit: '1杯（約120mL）', keys: 'しろわいん 白ワイン 白 ワイン わいん グラスワイン ぐらすわいん 外食 お店 店 酒', items: [['16010', 119.8, '白ワイン120mL']] },
+  { id: 'sake-1go', cat: 'お酒（目安）', name: '日本酒 1合', unit: '1合（180mL）', keys: 'にほんしゅ 日本酒 清酒 せいしゅ 酒 さけ 1合 いちごう 一合 とっくり 徳利 熱燗 あつかん 冷酒 れいしゅ 冷や ひや 外食 お店 店 居酒屋', items: [['16001', 179.8, '日本酒（普通酒）180mL']] },
   { id: 'highball', cat: 'お酒（目安）', name: 'ハイボール', unit: '1杯', keys: 'はいぼーる ハイボール ウイスキー 炭酸', items: [['16016', 28.6, 'ウイスキー30mL（炭酸水は0）']] },
   // 外で飲む生ビール（v1.16.4）：量は自治体などのドリンク換算表の目安（コップ180mL、中ジョッキ320〜400mL→350mL、大ジョッキ600mL）。ビール（淡色）100mL＝100.8g
   { id: 'namabeer-chu', cat: 'お酒（目安）', name: '生ビール 中ジョッキ（お店）', unit: '1杯（約350mL）', keys: 'なまびーる 生ビール 生 ビール びーる ジョッキ じょっき 外食 外 お店 店 居酒屋 いざかや ビアガーデン 酒 中ジョッキ ちゅうじょっき 中 中生 ちゅうなま', items: [['16006', 352.8, '生ビール（ビール 淡色）350mL（店により320〜400mLくらい）']] },
@@ -1816,7 +1820,7 @@ function dishNote(id, item) {
     return (base ? `味付け（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}材料ごとに食品成分表から計算した目安です。`;
   }
   const d = d0;
-  if (d.eatout) return `外食をざっくり入れるための目安です。ふつう＝${d.eatoutDesc}くらい（大皿を分けたときは自分の分）。かるめはその7割、しっかりは1.3倍で計算しています。見本の料理を食品成分表で計算した値なので、お店や頼んだものによって変わります。お酒は入っていないので、飲んだときは別に記録してください。`;
+  if (d.eatout) return `外食をざっくり入れるための目安です。ふつう＝${d.eatoutDesc}くらい（大皿を分けたときは自分の分）。かるめはその7割、しっかりは1.3倍で計算しています。見本の料理を食品成分表で計算した値なので、お店や頼んだものによって変わります。お酒は入っていないので、飲んだときは外食の画面の「お酒」から記録してください。`;
   if (d.fixed != null && FROZEN_SRC.includes(d.src)) return `${DISH_SRC[d.src]}（${d.unit}${d.content ? '・内容量' + d.content : ''}）。スープまで全部食べた場合の値です。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.cat === 'シリアル（市販品）') return `${d.src === 'calbee' ? DISH_SRC.calbee : '日清シスコ公式サイトの栄養成分表示の値です（2026/12/1確認）'}（${d.unit}あたり）。シリアルだけの値なので、牛乳やヨーグルトは別に記録してください。書いていない栄養素はオートミールの値から推計します。`;
   if (d.fixed != null && (d.src === 'ajinomoto' || d.src === 'ohsho')) return `${DISH_SRC[d.src]}（${d.unit}${d.g}gあたり・内容量${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}餃子だけの値で、たれは入っていません。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
@@ -2957,7 +2961,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.20.6'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.7'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質的には問題なーし！！', go: 'eatout',
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
@@ -5493,8 +5497,22 @@ const EATOUT_MORE = [
   ['🔥', '焼肉・焼き鳥・鍋', [['yakiniku', '焼肉'], ['yakitori-mori', '焼き鳥 盛り合わせ'], ['sukiyaki', 'すき焼き'], ['shabu-gyu', '牛しゃぶ'], ['motsunabe', 'もつ鍋'], ['nabe', '鍋']]],
   ['🐙', '粉もの', [['okonomi', 'お好み焼き'], ['modanyaki', 'モダン焼き'], ['hiroshimayaki', '広島風お好み焼き'], ['takoyaki', 'たこ焼き']]],
   ['🍕', 'パスタ・ピザ・洋食', [['carbonara', 'カルボナーラ'], ['peperoncino', 'ペペロンチーノ'], ['bolognese', 'ボロネーゼ'], ['napolitan', 'ナポリタン'], ['pizza', 'ピザ'], ['doria', 'ドリア'], ['gratin', 'グラタン'], ['hamburger', 'ハンバーガー']]],
-  ['🍺', 'お酒', [['namabeer-chu', '生ビール 中ジョッキ'], ['namabeer-glass', '生ビール グラス'], ['highball', 'ハイボール'], ['shochumizu', '焼酎の水割り'], ['sparkling', 'スパークリングワイン']]],
 ];
+/* 外食のお酒：ジャンルの下に、種類ごとに分けて置く（v1.20.7）[絵, 種類, [[id, 名前, 量]]] */
+const EATOUT_DRINKS = [
+  ['🍺', 'ビール', [['namabeer-glass', 'グラス', '約180mL'], ['namabeer-chu', '中ジョッキ', '約350mL'], ['namabeer-dai', '大ジョッキ', '約600mL']]],
+  ['🍷', 'ワイン', [['redwine-glass', '赤', '約120mL'], ['whitewine-glass', '白', '約120mL'], ['sparkling', 'スパーク\u200bリング', '約100mL']]],
+  ['🍶', '日本酒', [['sake-1go', '1合', '180mL']]],
+  ['🥃', 'ほか', [['highball', 'ハイボール', '1杯'], ['shochumizu', '焼酎', '水割り1杯']]],
+];
+function eatoutDrinksHtml() {
+  const has = id => DISHES.some(x => x.id === id && !x.hidden);
+  return `<div class="eat-card eat-drinks">
+    <div class="eat-h"><span class="eat-ico" aria-hidden="true">🍻</span><span class="eat-t">お酒</span><span class="tiny muted">グラス・ジョッキの数で記録</span></div>
+    ${EATOUT_DRINKS.map(([ico, title, list]) => `<div class="drk-row"><div class="drk-k"><span aria-hidden="true">${ico}</span>${esc(title)}</div><div class="drk-btns">${list.filter(([id]) => has(id)).map(([id, l, v]) => `<button class="drk-btn" data-dishpick="${esc(id)}"><b>${esc(l)}</b><small>${esc(v)}</small></button>`).join('')}</div></div>`).join('')}
+    <div class="tiny muted" style="margin-top:6px">タップして杯数を選んで記録します。上の和食などの量には、お酒は入っていません。</div>
+  </div>`;
+}
 const EATOUT_CHAINS = [['kfc', 'ケンタッキー'], ['mos', 'モスバーガー'], ['mcd', 'マクドナルド']];
 /* 外食（ざっくり）：ジャンルの量のボタンをタップすると、すぐ記録（v1.20.0） */
 function eatoutMoreHtml() {
@@ -5513,7 +5531,8 @@ function eatoutHtml() {
       <div class="eat-btns">${EATOUT_LV.map(([lv, ll]) => { const it = dishItem(DISHES.find(x => x.id === `eatout-${g}-${lv}`));
         return `<button class="eat-btn" data-eatout="eatout-${g}-${lv}"><b>${ll}</b><small>${it ? fmt(Math.round(it.protein)) + 'g' : ''}</small></button>`; }).join('')}</div>
     </div>`).join('')}</div>
-    <div class="tiny muted" style="margin:8px 2px">お酒は入っていません。飲んだときは下の「お酒」から別に記録してください。記録したあとでタップすると、量を直せます。</div>
+    <div class="tiny muted" style="margin:8px 2px">記録したあとでタップすると、量を直せます。</div>
+    ${eatoutDrinksHtml()}
     ${eatoutMoreHtml()}`;
 }
 function addEatout(id) {
