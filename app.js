@@ -2927,7 +2927,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.19.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.19.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -5581,15 +5581,16 @@ function openUsual(meal, keep) {
 
   // マイセット
   if (sets.length) {
-    h += `<div class="list-label">マイセット（タップでまとめて記録）</div><div class="uset-list">` + sets.map(s => {
+    h += `<div class="list-label">マイセット（＋でまとめて記録）</div><div class="uset-list">` + sets.map(s => {
       const done = now.length && setInMeal(s, now);
       return `<div class="uset${done ? ' done' : ''}">
-        <button class="uset-main" data-useset="${s.id}">
+        <div class="uset-main">
           <span class="uset-nm">${done ? '✓ ' : '★ '}${esc(s.name)}</span>
           <span class="uset-sub">${s.meal !== meal ? esc(mealLabel(s.meal)) + '・' : ''}${s.entries.length}品：${esc(setSummary(s.entries))}</span>
           <span class="uset-p">${fmt(setTotal(s.entries))}g</span>
-        </button>
+        </div>
         <button class="uset-ed" data-setedit="${s.id}" aria-label="マイセットを編集">編集</button>
+        <button class="urow-plus uset-plus" data-useset="${s.id}" aria-label="${esc(s.name)}を記録">＋</button>
       </div>`;
     }).join('') + `</div>`;
   }
@@ -5618,10 +5619,10 @@ function openUsual(meal, keep) {
   const combos = recentMeals(meal).filter(r => r.n >= 2 && r.list.length >= 2 && !setKeys.has(r.key)).slice(0, 2);
   if (combos.length) {
     h += `<div class="list-label">よく同じ組み合わせ（☆でマイセットに）</div>` + combos.map(r => `<div class="mlrow">
-      <button class="food" data-usepast="${r.date}">
+      <div class="food" style="cursor:default">
         <span class="nm"><div>${esc(setSummary(r.list))}</div><div class="sub">最近${r.n}回・${r.list.length}品</div></span>
-        <span class="p">${fmt(setTotal(r.list))}g <span class="plus">＋</span></span>
-      </button><button class="adj set-star" data-setadd="${r.date}" aria-label="マイセットにする">☆</button></div>`).join('');
+        <span class="p">${fmt(setTotal(r.list))}g</span>
+      </div><button class="adj set-star" data-setadd="${r.date}" aria-label="マイセットにする">☆</button><button class="urow-plus" data-usepast="${r.date}" aria-label="まとめて記録">＋</button></div>`).join('');
   }
 
   if (!sets.length && !items.length) {
@@ -5660,8 +5661,15 @@ function useMealList(list, meal, msg) {
   const ids = [];
   list.forEach(e => { addEntry(viewDate, Object.assign({}, e, { meal })); ids.push(lastAddedId); });
   render();
-  if (sheetCtx && sheetCtx.usual) openUsual(meal, true); else closeSheet();
-  toast(msg, ids);
+  const inUsual = sheetCtx && sheetCtx.usual;
+  if (inUsual) openUsual(meal, true); else closeSheet();
+  // 間違えて押したときにすぐ戻せるように「元に戻す」を付ける（v1.19.1）
+  toastUndo(msg, () => {
+    ids.forEach(id => removeEntry(viewDate, id));
+    render();
+    if (inUsual && !$('#sheet').hidden && sheetCtx && sheetCtx.usual === meal) openUsual(meal, true);
+    toast('取り消しました');
+  });
 }
 function useSet(id) {
   const s = mySets().find(x => x.id === id);

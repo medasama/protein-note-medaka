@@ -1116,3 +1116,11 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .urow-c{flex:none;min-width:18px;text-align:center;font-weight:700;color:var(--primary)}
 .uset-make{margin-top:6px}
 .usual-done{margin-top:16px}
+/* v1.19.1：マイセットはカードを押しても記録しない。右の＋だけで記録 */
+.uset{align-items:center}
+.uset-main{cursor:default;align-self:stretch}
+.uset-main:active{background:transparent}
+.uset-ed{align-self:stretch}
+.uset-plus{margin:0 10px}
+.uset.done .uset-plus{background:var(--card-soft);color:var(--primary);box-shadow:0 2px 0 var(--line)}
+.mlrow .urow-plus{align-self:center}
