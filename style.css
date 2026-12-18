@@ -1124,3 +1124,7 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .uset-plus{margin:0 10px}
 .uset.done .uset-plus{background:var(--card-soft);color:var(--primary);box-shadow:0 2px 0 var(--line)}
 .mlrow .urow-plus{align-self:center}
+/* v1.19.2：いまの食事をまとめて削除 */
+.usual-now{gap:8px}
+.usual-now span{flex:1}
+.usual-clear{flex:none;border:1px solid var(--danger);background:transparent;color:var(--danger);border-radius:10px;padding:5px 10px;font-size:.78rem}

@@ -2927,7 +2927,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.19.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.19.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -5577,7 +5577,7 @@ function openUsual(meal, keep) {
   const setKeys = new Set(sets.map(s => setKey(s.entries)));
   const items = usualItems(meal);
   sheetCtx.uItems = items;
-  let h = `<div class="usual-now"><span>いまの${label}</span><b>${now.length}品・${fmt(r1(now.reduce((a, e) => a + (Number(e.protein) || 0), 0)))}g</b></div>`;
+  let h = `<div class="usual-now"><span>いまの${label}</span><b>${now.length}品・${fmt(r1(now.reduce((a, e) => a + (Number(e.protein) || 0), 0)))}g</b>${now.length ? `<button class="usual-clear" data-uclear="1">まとめて削除</button>` : ''}</div>`;
 
   // マイセット
   if (sets.length) {
@@ -5656,6 +5656,29 @@ function usualRemove(i) {
   render();
   openUsual(meal, true);
   toast(`${dispName(gone.name).name} を1つ減らしました`);
+}
+/* いまの食事をまとめて削除（v1.19.2）。確認してから消し、「元に戻す」で同じ位置に戻せる */
+function usualClear() {
+  const meal = sheetCtx && sheetCtx.usual;
+  if (!meal) return;
+  const arr = dayEntries(viewDate);
+  const gone = arr.map((e, i) => ({ e, i })).filter(x => x.e.meal === meal);
+  if (!gone.length) return;
+  if (!confirm(`${mealLabel(meal)}の${gone.length}品をまとめて削除しますか？`)) return;
+  state.days[viewDate] = arr.filter(e => e.meal !== meal);
+  if (!state.days[viewDate].length) delete state.days[viewDate];
+  saveState();
+  render();
+  openUsual(meal, true);
+  toastUndo(`${mealLabel(meal)}の${gone.length}品を削除しました`, () => {
+    const cur = dayEntries(viewDate).slice();
+    gone.forEach(x => cur.splice(Math.min(x.i, cur.length), 0, x.e));
+    state.days[viewDate] = cur;
+    saveState();
+    render();
+    if (!$('#sheet').hidden && sheetCtx && sheetCtx.usual === meal) openUsual(meal, true);
+    toast('元に戻しました');
+  });
 }
 function useMealList(list, meal, msg) {
   const ids = [];
@@ -5885,6 +5908,7 @@ document.addEventListener('click', ev => {
   if (ds.setedit) { openSetEdit(ds.setedit); return; }
   if (ds.uadd != null) { usualAdd(Number(ds.uadd)); return; }
   if (ds.urm != null) { usualRemove(Number(ds.urm)); return; }
+  if (ds.uclear) { usualClear(); return; }
   if (ds.uall) { sheetCtx.usualAll = true; openUsual(sheetCtx.usual, true); return; }
   if (ds.edit) { openEdit(ds.edit); return; }
   if (ds.quick) { sheetCtx = { meal: guessMeal() }; openAmount(ds.quick); return; }
