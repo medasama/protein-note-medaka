@@ -1143,3 +1143,4 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .eat-sec-h{font-weight:700;margin:18px 2px 2px;display:flex;align-items:baseline;gap:6px}
 .eat-chips{margin-bottom:4px}
 .eat-brand{margin-top:4px;border-top:1px solid var(--line)}
+.meal-actions .eat-mbtn{margin-left:auto} /* 外食は右はしに離して置く v1.20.3 */
