@@ -1128,3 +1128,15 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .usual-now{gap:8px}
 .usual-now span{flex:1}
 .usual-clear{flex:none;border:1px solid var(--danger);background:transparent;color:var(--danger);border-radius:10px;padding:5px 10px;font-size:.78rem}
+/* 外食（ざっくり）v1.20.0 */
+.eat-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.eat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;box-shadow:0 2px 0 var(--raise-edge),0 3px 8px var(--raise-shadow)}
+.eat-h{display:flex;align-items:center;gap:8px;font-weight:700}
+.eat-ico{font-size:1.4rem;line-height:1}
+.eat-d{margin:2px 0 8px;line-height:1.4}
+.eat-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eat-btn{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);border-radius:12px;padding:8px 4px;color:var(--ink);
+  background:linear-gradient(180deg,var(--raise-top),var(--card-soft));box-shadow:0 2px 0 var(--raise-edge),0 3px 6px var(--raise-shadow)}
+.eat-btn b{font-size:.92rem}
+.eat-btn small{font-size:.74rem;color:var(--primary);font-weight:700}
+.eat-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--raise-edge),0 1px 2px var(--raise-shadow)}

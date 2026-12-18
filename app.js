@@ -1260,6 +1260,35 @@ const DISHES = [
   { id: 'kfc-fillet-double', name: 'ケンタッキー ダブルチキンフィレバーガー', unit: '1個', keys: 'けんたっきー KFC ケンタ ばーがー バーガー', fixed: 44.6, kcal: 615, fat: 30.7, carb: 40.0, g: 248, src: 'kfc', hidden: true },
   { id: 'kfc-tatsuta', name: 'ケンタッキー ケンタの鶏竜田バーガー', unit: '1個', keys: 'けんたっきー KFC ケンタ ばーがー バーガー たつた', fixed: 18.0, kcal: 473, fat: 27.5, carb: 38.8, g: 182, src: 'kfc', hidden: true },
 ];
+/* ---------- 外食（ざっくり）v1.20.0 ----------
+   コースやアラカルトをたくさん頼んだ1回分を、ジャンルと量（かるめ・ふつう・しっかり）で1行で入れる。
+   ふつう＝ジャンルごとの見本の1人前（大皿を取り分けたときは自分の分）。かるめは0.7倍、しっかりは1.3倍。お酒は含めない（お酒は別に記録）。
+   [id, 表示名, 絵, 検索用の言葉, 見本の説明, 材料] */
+const EATOUT_GENRES = [
+  ['wa', '和食', '🍱', 'わしょく 和食 会席 懐石 かいせき かいせき 割烹 かっぽう 料亭 日本料理 にほんりょうり', '先付・お造り3種・焼魚・炊き合わせ・天ぷら・ご飯とみそ汁・果物',
+    [['02056', 50, '先付（ごま豆腐）'], ['10253', 20, 'お造り まぐろ'], ['10193', 20, 'お造り 鯛'], ['10345', 20, 'お造り いか'], ['10171', 70, '焼魚（さわら）'],
+     ['11221', 20, '炊き合わせ 鶏肉'], ['06134', 40, '大根'], ['06212', 20, 'にんじん'], ['02010', 30, '里いも'], ['17007', 8, 'しょうゆ'], ['03003', 4, '砂糖'], ['16025', 5, 'みりん'],
+     ['10416', 25, 'えび天1尾'], ['06343', 20, 'なす天'], ['02047', 20, 'さつまいも天'], ['01088', 120, 'ご飯'], ['17045', 12, 'みそ'], ['04032', 20, '豆腐'], ['09044', 1, 'わかめ'],
+     ['06138', 10, '香の物'], ['07134', 50, '果物（メロン）']]],
+  ['chu', '中華', '🥟', 'ちゅうか 中華 中華料理 ちゅうかりょうり 中国料理 町中華 大皿', '前菜盛り合わせ・スープ・えびチリ・酢豚・焼売と春巻・炒飯・杏仁豆腐',
+    [['11220', 30, '前菜 蒸し鶏'], ['11195', 20, '前菜 チャーシュー'], ['10370', 10, '前菜 くらげ'], ['12004', 15, 'スープの卵'], ['17024', 150, '鶏がらスープ'],
+     ['10415', 60, 'えびチリのえび'], ['17036', 10, 'ケチャップ'], ['14006', 8, '油'], ['02034', 6, '片栗粉'], ['11145', 60, '酢豚の豚肉'], ['06153', 30, '玉ねぎ'], ['06245', 15, 'ピーマン'],
+     ['03003', 6, '砂糖'], ['17015', 8, '酢'], ['18012', 25, '焼売1個'], ['18056', 50, '春巻1本'], ['18057', 120, '炒飯'], ['15089', 80, '杏仁豆腐（ミルクゼリーで計算）']]],
+  ['it', 'イタリアン・スペイン', '🍝', 'いたりあん イタリアン イタリア料理 イタリア いたりあ すぺいん スペイン スペイン料理 バル ばる トラットリア ピッツェリア', '前菜（生ハム・モッツァレラ・アヒージョ）・サラダ・パスタ・メインのグリル・パン・デザート',
+    [['11181', 20, '生ハム'], ['13056', 30, 'モッツァレラ'], ['06182', 40, 'トマト'], ['10415', 30, 'アヒージョのえび'], ['14001', 18, 'オリーブ油'], ['06223', 3, 'にんにく'],
+     ['06312', 30, 'サラダ'], ['17040', 8, 'ドレッシング'], ['01064', 140, 'パスタ（ゆで）'], ['06184', 60, 'トマトソース'], ['10281', 20, 'あさり'],
+     ['11221', 100, 'メインのグリル（鶏ももで計算）'], ['01031', 40, 'パン'], ['15135', 80, 'デザート（レアチーズケーキで計算）']]],
+  ['fr', 'フレンチ', '🍷', 'ふれんち フレンチ フランス料理 ふらんす フランス ビストロ びすとろ', '前菜（スモークサーモン・パテ）・ポタージュ・魚料理・肉料理・パンとバター・デザートと小菓子',
+    [['10151', 40, '前菜 スモークサーモン'], ['11196', 20, '前菜 パテ'], ['02017', 40, 'ポタージュのじゃがいも'], ['13003', 80, '牛乳'], ['13014', 35, '生クリーム'], ['14017', 23, 'バター'],
+     ['10193', 60, '魚料理（鯛）'], ['11043', 80, '肉料理（牛サーロイン）'], ['16011', 10, '赤ワイン（ソース）'], ['01034', 60, 'パン2個'],
+     ['15091', 70, 'デザート（ババロアで計算）'], ['15098', 15, '小菓子']]],
+];
+const EATOUT_LV = [['s', 'かるめ', 0.7], ['m', 'ふつう', 1], ['l', 'しっかり', 1.3]];
+for (const [g, label, , k, desc, items] of EATOUT_GENRES) for (const [lv, ll, x] of EATOUT_LV) {
+  DISHES.push({ id: `eatout-${g}-${lv}`, cat: '外食（ざっくり）', name: `外食 ${label}（${ll}）`, unit: '1回分', eatout: g, eatoutLv: lv, eatoutDesc: desc, firstFor: ['外食', 'がいしょく'].map(norm),
+    keys: `がいしょく 外食 外 お店 店 レストラン れすとらん コース こーす アラカルト あらかると ざっくり ${k} ${ll}`,
+    items: items.map(([c, w, l]) => [c, Math.round(w * x * 10) / 10, l]) });
+}
 /* ---------- 市販品：主なビール類（メーカーの栄養成分表示 100mlあたり。幅がある値は中間。脂質はすべて0g）----------
    [id, 名前, 検索用の言葉, たんぱく質g, kcal, 炭水化物g] → 350ml缶・500ml缶を作る */
 const BEERS = [
@@ -1787,6 +1816,7 @@ function dishNote(id, item) {
     return (base ? `味付け（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}材料ごとに食品成分表から計算した目安です。`;
   }
   const d = d0;
+  if (d.eatout) return `外食をざっくり入れるための目安です。ふつう＝${d.eatoutDesc}くらい（大皿を分けたときは自分の分）。かるめはその7割、しっかりは1.3倍で計算しています。見本の料理を食品成分表で計算した値なので、お店や頼んだものによって変わります。お酒は入っていないので、飲んだときは別に記録してください。`;
   if (d.fixed != null && FROZEN_SRC.includes(d.src)) return `${DISH_SRC[d.src]}（${d.unit}${d.content ? '・内容量' + d.content : ''}）。スープまで全部食べた場合の値です。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.cat === 'シリアル（市販品）') return `${d.src === 'calbee' ? DISH_SRC.calbee : '日清シスコ公式サイトの栄養成分表示の値です（2026/12/1確認）'}（${d.unit}あたり）。シリアルだけの値なので、牛乳やヨーグルトは別に記録してください。書いていない栄養素はオートミールの値から推計します。`;
   if (d.fixed != null && (d.src === 'ajinomoto' || d.src === 'ohsho')) return `${DISH_SRC[d.src]}（${d.unit}${d.g}gあたり・内容量${d.content}）。${d.srcNote ? d.srcNote + '。' : ''}餃子だけの値で、たれは入っていません。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
@@ -1802,7 +1832,7 @@ function dishNote(id, item) {
 function dishDefVal(d) { return (state.recent['dish:' + d.id] || {}).v || d.defVal || 1; }
 function dishRow(it) {
   return `<button class="food" data-dishpick="${it.id}">
-    <span class="nm"><div>${esc(it.sel && !it.sel.length ? it.title : it.name)}</div><div class="sub">${it.brand ? (EATOUT_SRC.includes(it.brand) ? '外食（公式発表値）' : '市販品（公式発表値）') : '料理の目安'}・${esc(it.unit)}</div></span>
+    <span class="nm"><div>${esc(it.sel && !it.sel.length ? it.title : it.name)}</div><div class="sub">${it.brand ? (EATOUT_SRC.includes(it.brand) ? '外食（公式発表値）' : '市販品（公式発表値）') : /^eatout-/.test(it.id) ? '外食（ざっくり）' : '料理の目安'}・${esc(it.unit)}</div></span>
     ${it.sel && !it.sel.length ? '<span class="p">具を選ぶ</span>' : `<span class="p">${fmt(it.protein)}g<small>/${esc(it.unit.replace(/^1/, ''))}</small></span>`}</button>`;
 }
 /* 料理の種類を表す言葉：この言葉で探したときは、料理を食材より先に出す（「刺身」で 生の食材＝バナナ などが先に出ないように） */
@@ -2927,8 +2957,10 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.19.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
+  { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質には問題なーし！！', go: 'eatout',
+    items: ['外食をざっくり入れられるようになりました。追加の画面の「外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください'] },
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
       '冷凍餃子（味の素冷凍食品・大阪王将）とかつおのたたきを追加しました'] },
@@ -3422,7 +3454,7 @@ function openMultiInput() {
   const c = multiCtx;
   sheetCtx = { meal: c.meal, multi: 'input', mode: c.mode || 'search', q: '' };
   while (c.terms.length < 3) c.terms.push('');
-  const segs = [['ml', 'マイリスト'], ['hist', '履歴'], ['search', 'よく使う']];
+  const segs = [['ml', 'マイリスト'], ['hist', '履歴'], ['search', 'よく使う'], ['eat', '外食']];
   openSheet(`${mealLabel(c.meal)}に追加`, `
     <div id="mInputs">${c.terms.map((t, i) => multiInputRow(t, i, i === c.terms.length - 1)).join('')}</div>
     <div class="m-actions">
@@ -3949,6 +3981,7 @@ function renderResults() {
     return;
   }
   if (!foodsReady) { box.innerHTML = '<div class="empty">食品データを読み込み中…</div>'; return; }
+  if (mode === 'eat') { box.innerHTML = eatoutHtml(); return; }
   let q = sheetCtx.q.trim();
   if (!q) {
     const recent = Object.entries(state.recent)
@@ -5451,6 +5484,26 @@ function openEdit(id) {
 }
 
 /* --- 履歴・マイリストから1タップで記録 --- */
+/* 外食（ざっくり）：ジャンルの量のボタンをタップすると、すぐ記録（v1.20.0） */
+function eatoutHtml() {
+  return `<div class="list-label">ジャンルと量をタップすると、すぐ${mealLabel(sheetCtx.meal)}に記録します（1回分のざっくりした目安）</div>
+    <div class="eat-list">${EATOUT_GENRES.map(([g, label, ico, , desc]) => `<div class="eat-card">
+      <div class="eat-h"><span class="eat-ico" aria-hidden="true">${ico}</span><span class="eat-t">${esc(label)}</span></div>
+      <div class="tiny muted eat-d">ふつう＝${esc(desc)}</div>
+      <div class="eat-btns">${EATOUT_LV.map(([lv, ll]) => { const it = dishItem(DISHES.find(x => x.id === `eatout-${g}-${lv}`));
+        return `<button class="eat-btn" data-eatout="eatout-${g}-${lv}"><b>${ll}</b><small>${it ? fmt(Math.round(it.protein)) + 'g' : ''}</small></button>`; }).join('')}</div>
+    </div>`).join('')}</div>
+    <div class="tiny muted" style="margin:8px 2px">お酒は入っていません。飲んだときは「生ビール」などで別に記録してください。記録したあとでタップすると、量を直せます。</div>`;
+}
+function addEatout(id) {
+  const d = DISHES.find(x => x.id === id);
+  const it = d && dishItem(d);
+  if (!it) { toast('食品データを読み込み中です'); return; }
+  const e = itemEntryData(it, 1, sheetCtx.meal);
+  addEntry(viewDate, e);
+  toast(`${e.name} ${fmt(e.protein)}g を${mealLabel(e.meal)}に記録しました`, [lastAddedId], `#sheet [data-eatout="${id}"]`);
+  render();
+}
 function addFromHistory(i) {
   const src = sheetCtx.hist && sheetCtx.hist[i];
   if (!src) return;
@@ -5927,6 +5980,7 @@ document.addEventListener('click', ev => {
   }
   if (ds.pick) { openAmount(ds.pick); return; }
   if (ds.hist) { addFromHistory(Number(ds.hist)); return; }
+  if (ds.eatout) { addEatout(ds.eatout); return; }
   if (ds.mlrec) { addFromMl(ds.mlrec); return; }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guadd != null) { // ほかの具を足す：開く・閉じる・手で入れる
     sheetCtx.guAdd = ds.guadd === '0' ? null : ds.guadd === 'manual' ? 'manual' : 'search';
@@ -5998,6 +6052,7 @@ document.addEventListener('click', ev => {
   if (ds.newsgo) {
     markNewsSeen();
     if (NEWS[0].go === 'zukan') { switchTab('settings'); openZukan(); return; }
+    if (NEWS[0].go === 'eatout') { switchTab('today'); viewDate = todayStr(); render(); openMulti(guessMeal()); multiCtx.mode = 'eat'; openMultiInput(); return; }
     switchTab(NEWS[0].go || 'settings');
     const el = $('#dispCard'); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     return;
