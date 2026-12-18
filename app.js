@@ -2927,7 +2927,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.18.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.19.0'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3038,8 +3038,8 @@ function renderToday() {
           <span class="pg">${fmt(e.protein)}g</span>
         </button></div>`).join('')}
       <div class="meal-actions">
-        <button class="btn small" data-add="${m}">＋ 追加</button>
-        <button class="btn ghost small" data-usual="${m}">★ いつもの</button>
+        <button class="btn small" data-usual="${m}">★ いつもの</button>
+        <button class="btn ghost small" data-add="${m}">＋ 追加</button>
       </div>
     </div>`;
   }
@@ -5517,7 +5517,8 @@ function copyPrevMeal(meal) {
   toast(`${from}の${mealLabel(meal)}（${src.length}件）をコピーしました`, ids);
 }
 
-/* --- マイセット（v1.16.0）：食事の「いつもの」から、マイセット・最近の同じ食事を1タップで記録。☆で今の内容をマイセットに --- */
+/* --- マイセット（v1.16.0）：食事の「いつもの」から、マイセット・最近の同じ食事を1タップで記録。☆で今の内容をマイセットに
+   v1.19.0：「これまでの食事」の日ごとの一覧をやめ、メニューごとの回数順に＋で足す形に。マイセットは上に大きく --- */
 function setSnap(list) { return list.map(e => { const c = Object.assign({}, e); delete c.id; delete c.meal; return c; }); }
 function setKey(list) { return list.map(entryKey).sort().join('|'); }
 function setAutoName(list) {
@@ -5542,55 +5543,132 @@ function recentMeals(meal, limit = 6) {
   }
   return out;
 }
-function openUsual(meal) {
-  sheetCtx = { usual: meal };
+/* この食事でよく入れるもの（v1.19.0）：最近120日のこの食事の記録を、メニュー（食材＋量）ごとに数える。多い順・同じなら新しい順 */
+function usualItems(meal) {
+  const since = addDays(viewDate, -120);
+  const map = new Map();
+  for (const d of Object.keys(state.days).filter(d => d >= since && d !== viewDate).sort().reverse()) {
+    for (const e of dayEntries(d)) {
+      if (e.meal !== meal) continue;
+      const k = entryKey(e);
+      const r = map.get(k);
+      if (r) r.n++; else map.set(k, { key: k, e, n: 1, last: d });
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
+}
+/* マイセットの中身が、いまの食事に全部入っているか（同じものを2回押さないように印を付ける） */
+function setInMeal(s, now) {
+  const have = new Map();
+  now.forEach(e => { const k = entryKey(e); have.set(k, (have.get(k) || 0) + 1); });
+  return s.entries.every(e => { const k = entryKey(e), n = have.get(k) || 0; if (!n) return false; have.set(k, n - 1); return true; });
+}
+/* いつもの：上にマイセット（1タップでまとめて記録）、下によく入れるメニュー（＋で1品ずつ足す）。シートは開いたまま */
+function openUsual(meal, keep) {
+  const body = keep && !$('#sheet').hidden ? $('#sheet .sheet-body') : null;
+  const top = body ? body.scrollTop : 0;
+  const prevAll = sheetCtx && sheetCtx.usual === meal && sheetCtx.usualAll;
+  sheetCtx = { usual: meal, usualAll: !!prevAll };
   const label = mealLabel(meal);
+  const now = dayEntries(viewDate).filter(e => e.meal === meal);
+  const nowCnt = new Map();
+  now.forEach(e => { const k = entryKey(e); nowCnt.set(k, (nowCnt.get(k) || 0) + 1); });
   const sets = mySets().slice().sort((a, b) => (b.meal === meal) - (a.meal === meal) || (b.t || 0) - (a.t || 0));
   const setKeys = new Set(sets.map(s => setKey(s.entries)));
-  const past = recentMeals(meal);
-  const now = dayEntries(viewDate).filter(e => e.meal === meal);
-  const dLabel = d => d === addDays(viewDate, -1) ? '前日' : (() => { const x = parseDate(d); return `${x.getMonth() + 1}/${x.getDate()}(${'日月火水木金土'[x.getDay()]})`; })();
-  const row = (attr, name, sub, p, side) => `<div class="mlrow">
-    <button class="food" ${attr}>
-      <span class="nm"><div>${esc(name)}</div><div class="sub">${esc(sub)}</div></span>
-      <span class="p">${fmt(p)}g <span class="plus">＋</span></span>
-    </button>${side}</div>`;
-  let h = '';
+  const items = usualItems(meal);
+  sheetCtx.uItems = items;
+  let h = `<div class="usual-now"><span>いまの${label}</span><b>${now.length}品・${fmt(r1(now.reduce((a, e) => a + (Number(e.protein) || 0), 0)))}g</b></div>`;
+
+  // マイセット
   if (sets.length) {
-    h += `<div class="list-label">マイセット</div>` + sets.map(s => row(`data-useset="${s.id}"`, '★ ' + s.name,
-      `${s.meal !== meal ? mealLabel(s.meal) + '・' : ''}${s.entries.length}品：${setSummary(s.entries)}`, setTotal(s.entries),
-      `<button class="adj" data-setedit="${s.id}" aria-label="マイセットを編集">編集</button>`)).join('');
+    h += `<div class="list-label">マイセット（タップでまとめて記録）</div><div class="uset-list">` + sets.map(s => {
+      const done = now.length && setInMeal(s, now);
+      return `<div class="uset${done ? ' done' : ''}">
+        <button class="uset-main" data-useset="${s.id}">
+          <span class="uset-nm">${done ? '✓ ' : '★ '}${esc(s.name)}</span>
+          <span class="uset-sub">${s.meal !== meal ? esc(mealLabel(s.meal)) + '・' : ''}${s.entries.length}品：${esc(setSummary(s.entries))}</span>
+          <span class="uset-p">${fmt(setTotal(s.entries))}g</span>
+        </button>
+        <button class="uset-ed" data-setedit="${s.id}" aria-label="マイセットを編集">編集</button>
+      </div>`;
+    }).join('') + `</div>`;
   }
-  if (past.length) {
-    h += `<div class="list-label">これまでの${label}</div>` + past.map(r => {
-      const saved = setKeys.has(r.key);
-      return row(`data-usepast="${r.date}"`, dLabel(r.date) + (r.n >= 2 ? `（最近${r.n}回）` : ''),
-        `${r.list.length}品：${setSummary(r.list)}`, setTotal(r.list),
-        saved ? `<span class="adj set-star on" aria-label="マイセットに入っています">★</span>`
-              : `<button class="adj set-star" data-setadd="${r.date}" aria-label="マイセットにする">☆</button>`);
+
+  // よく入れるメニュー
+  if (items.length) {
+    const shown = sheetCtx.usualAll ? items : items.slice(0, 12);
+    h += `<div class="list-label">よく入れる${label}のメニュー（＋で1品ずつ）</div>` + shown.map((it, i) => {
+      const c = nowCnt.get(it.key) || 0;
+      return `<div class="urow${c ? ' on' : ''}">
+        <button class="urow-main" data-uadd="${i}">
+          <span class="nm"><div>${esc(dispName(it.e.name).name)}</div><div class="sub">${esc(entryAmountLabel(it.e))}・<span class="ucnt">${it.n}回</span></div></span>
+          <span class="p">${fmt(it.e.protein)}g</span>
+        </button>
+        ${c ? `<button class="urow-minus" data-urm="${i}" aria-label="1つ減らす">−</button><span class="urow-c">${c}</span>` : ''}
+        <button class="urow-plus" data-uadd="${i}" aria-label="${label}に足す">＋</button>
+      </div>`;
     }).join('');
+    if (items.length > shown.length) h += `<div class="meal-actions"><button class="btn ghost small block" data-uall="1">ほかのメニューも見る（あと${items.length - shown.length}件）</button></div>`;
   }
+
+  // マイセットにする：いまの内容／よく同じ組み合わせだった日
   if (now.length && !setKeys.has(setKey(now))) {
-    h += `<div class="meal-actions"><button class="btn ghost small block" data-setadd="now">☆ いまの${label}（${now.length}品）をマイセットにする</button></div>`;
+    h += `<div class="meal-actions"><button class="btn small block uset-make" data-setadd="now">☆ いまの${label}（${now.length}品）をマイセットにする</button></div>`;
   }
-  if (!sets.length && !past.length) {
-    h += `<div class="empty">これより前の${label}の記録がありません。<br><span class="small">記録した食事は、ここから ☆ でマイセットにできます</span></div>`;
-  } else {
-    h += `<p class="tiny muted" style="margin-top:10px">タップで${label}に記録します。☆ を押すと、その内容がマイセットになります</p>`;
+  const combos = recentMeals(meal).filter(r => r.n >= 2 && r.list.length >= 2 && !setKeys.has(r.key)).slice(0, 2);
+  if (combos.length) {
+    h += `<div class="list-label">よく同じ組み合わせ（☆でマイセットに）</div>` + combos.map(r => `<div class="mlrow">
+      <button class="food" data-usepast="${r.date}">
+        <span class="nm"><div>${esc(setSummary(r.list))}</div><div class="sub">最近${r.n}回・${r.list.length}品</div></span>
+        <span class="p">${fmt(setTotal(r.list))}g <span class="plus">＋</span></span>
+      </button><button class="adj set-star" data-setadd="${r.date}" aria-label="マイセットにする">☆</button></div>`).join('');
   }
-  openSheet(`${label}：いつもの`, h);
+
+  if (!sets.length && !items.length) {
+    h += `<div class="empty">まだ${label}の記録がありません。<br><span class="small">「＋ 追加」で記録すると、ここに回数の多い順で並びます</span></div>`;
+  }
+  h += `<button class="btn block usual-done" data-close="1">完了</button>`;
+  openSheet(`${label}：いつもの`, h, sh => { if (body) $('.sheet-body', sh).scrollTop = top; });
+}
+function usualAdd(i) {
+  const it = sheetCtx && sheetCtx.uItems && sheetCtx.uItems[i];
+  if (!it) return;
+  const meal = sheetCtx.usual;
+  const c = Object.assign({}, it.e, { meal });
+  delete c.id;
+  addEntry(viewDate, c);
+  const id = lastAddedId;
+  render();
+  openUsual(meal, true);
+  toast(`${dispName(c.name).name} ${fmt(c.protein)}g を足しました`, [id], `#sheet .urow-main[data-uadd="${i}"]`);
+}
+function usualRemove(i) {
+  const it = sheetCtx && sheetCtx.uItems && sheetCtx.uItems[i];
+  if (!it) return;
+  const meal = sheetCtx.usual;
+  const arr = dayEntries(viewDate);
+  let k = -1;
+  for (let j = arr.length - 1; j >= 0; j--) if (arr[j].meal === meal && entryKey(arr[j]) === it.key) { k = j; break; }
+  if (k < 0) return;
+  const [gone] = arr.splice(k, 1);
+  saveState();
+  render();
+  openUsual(meal, true);
+  toast(`${dispName(gone.name).name} を1つ減らしました`);
 }
 function useMealList(list, meal, msg) {
   const ids = [];
   list.forEach(e => { addEntry(viewDate, Object.assign({}, e, { meal })); ids.push(lastAddedId); });
-  closeSheet();
   render();
+  if (sheetCtx && sheetCtx.usual) openUsual(meal, true); else closeSheet();
   toast(msg, ids);
 }
 function useSet(id) {
   const s = mySets().find(x => x.id === id);
   if (!s) return;
   const meal = sheetCtx && sheetCtx.usual || s.meal;
+  const now = dayEntries(viewDate).filter(e => e.meal === meal);
+  if (now.length && setInMeal(s, now) && !confirm(`「${s.name}」はもう${mealLabel(meal)}に入っています。もう一度記録しますか？`)) return;
   s.t = Date.now();
   useMealList(setSnap(s.entries), meal, `「${s.name}」を${mealLabel(meal)}に記録しました（${s.entries.length}品）`);
 }
@@ -5598,8 +5676,7 @@ function usePast(date) {
   const meal = sheetCtx && sheetCtx.usual;
   if (!meal) return;
   const list = dayEntries(date).filter(e => e.meal === meal);
-  const from = date === addDays(viewDate, -1) ? '前日' : (() => { const d = parseDate(date); return `${d.getMonth() + 1}/${d.getDate()}`; })();
-  useMealList(setSnap(list), meal, `${from}の${mealLabel(meal)}（${list.length}品）を記録しました`);
+  useMealList(setSnap(list), meal, `${setSummary(list)}（${list.length}品）を記録しました`);
 }
 function addSet(from) {
   const meal = sheetCtx && sheetCtx.usual;
@@ -5609,7 +5686,7 @@ function addSet(from) {
   const s = { id: uid(), name: setAutoName(list), meal, entries: setSnap(list), t: Date.now() };
   mySets().push(s);
   saveState();
-  openUsual(meal);
+  openUsual(meal, true);
   toast(`マイセットにしました（${s.name}）。名前は「編集」で変えられます`);
 }
 function openSetEdit(id) {
@@ -5798,6 +5875,9 @@ document.addEventListener('click', ev => {
   if (ds.usepast) { usePast(ds.usepast); return; }
   if (ds.setadd) { addSet(ds.setadd); return; }
   if (ds.setedit) { openSetEdit(ds.setedit); return; }
+  if (ds.uadd != null) { usualAdd(Number(ds.uadd)); return; }
+  if (ds.urm != null) { usualRemove(Number(ds.urm)); return; }
+  if (ds.uall) { sheetCtx.usualAll = true; openUsual(sheetCtx.usual, true); return; }
   if (ds.edit) { openEdit(ds.edit); return; }
   if (ds.quick) { sheetCtx = { meal: guessMeal() }; openAmount(ds.quick); return; }
   if (ds.photo) { openPhotoViewer(ds.photo); return; }

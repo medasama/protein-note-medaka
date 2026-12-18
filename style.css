@@ -342,7 +342,7 @@ body{
   .ring .unit{color:var(--muted)}
   .ring .big{color:var(--ink)}
   .stepper .step,.label-sample .ls-box{background:var(--card-soft);color:var(--ink)}
-  .food .plus{color:#0e2233}
+  .food .plus,.urow-plus{color:#0e2233}
   .search,.amount-box input,.field input,.field select{background:var(--card-soft);color:var(--ink)}
   .sheet{background:var(--card)}
   .tabbar,.appbar{background-color:var(--card)}
@@ -1088,3 +1088,31 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 @keyframes frShrink{to{transform:scale(.6) translateY(-80px);opacity:0}}
 @keyframes frSwim{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.fr-bd,.fr-card,.fr-fish,.fr-ages,.fr-out,.fr-out .fr-card{animation:none}}
+
+/* いつもの（v1.19.0）：マイセットは大きなカード、メニューは回数順で＋で足す */
+.usual-now{display:flex;justify-content:space-between;align-items:center;background:var(--card-soft);border-radius:12px;padding:8px 12px;margin:2px 0 4px;font-size:.86rem}
+.usual-now b{color:var(--primary)}
+.uset-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.uset{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--line),0 4px 10px rgba(0,0,0,.06);overflow:hidden}
+.uset.done{border-color:var(--primary)}
+.uset-main{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-areas:"nm p" "sub p";gap:2px 8px;text-align:left;background:transparent;border:none;padding:12px;color:var(--ink)}
+.uset-main:active{background:var(--card-soft)}
+.uset-nm{grid-area:nm;font-weight:700;font-size:1rem;color:var(--primary)}
+.uset-sub{grid-area:sub;font-size:.76rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uset-p{grid-area:p;align-self:center;font-weight:700;font-size:1.05rem}
+.uset-ed{flex:none;border:none;border-left:1px solid var(--line);background:var(--card-soft);color:var(--muted);font-size:.78rem;padding:0 12px}
+.uset.done .uset-main{background:var(--primary-soft)}
+.urow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:2px 0}
+.urow.on{background:var(--primary-soft);border-radius:10px}
+.urow-main{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:transparent;border:none;padding:10px 4px 10px 8px;color:var(--ink)}
+.urow-main .nm{min-width:0}
+.urow-main .sub{font-size:.76rem;color:var(--muted)}
+.urow-main .ucnt{color:var(--accent);font-weight:700}
+.urow-main .p{flex:none;font-weight:700}
+.urow-plus,.urow-minus{flex:none;width:38px;height:38px;border-radius:50%;font-size:1.25rem;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.urow-plus{background:var(--primary);color:#fff;border:none;box-shadow:0 3px 0 rgba(0,0,0,.18);margin-right:4px}
+.urow-plus:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.urow-minus{background:var(--card);color:var(--muted);border:1px solid var(--line);width:32px;height:32px;font-size:1.05rem}
+.urow-c{flex:none;min-width:18px;text-align:center;font-weight:700;color:var(--primary)}
+.uset-make{margin-top:6px}
+.usual-done{margin-top:16px}
