@@ -2961,7 +2961,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.21.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.21.2'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
@@ -6437,11 +6437,9 @@ function showFirstRun() {
     <div class="fr-q">② 年齢<span id="frAgeNow"></span></div>
     <div id="frAge"></div>
     <div class="fr-res" id="frRes">入れると、1日の目安がここに出るよ</div>
-    <div class="fr-q">③ ほかにも見る？<span class="fr-opt">（いらなければ押して外してね）</span></div>
-    <div class="fr-sex fr-show"><button type="button" class="fr-b fr-tg" data-frshow="pfc">カロリー・PFC</button><button type="button" class="fr-b fr-tg" data-frshow="nutri">ほかの栄養素<small>ビタミン・鉄など</small></button></div>
     <div class="fr-err" id="frErr" role="alert"></div>
     <button type="button" class="fr-go" id="frGo">スタート！</button>
-    <p class="fr-note">体重・妊娠中や、③の表示は、あとから「設定」で変えられます</p>
+    <p class="fr-note">体重・妊娠中などは、あとから「設定」で入れられます。カロリー・PFCやビタミンなどの表示も「設定」でオフにできます</p>
     <button type="button" class="fr-restore" id="frRestore">バックアップから戻す</button>
     <input type="file" id="frFile" accept="application/json,.json" hidden>
   </div>`;
@@ -6486,7 +6484,7 @@ function showFirstRun() {
       if (!fr.age) { err.textContent = fr.band == null ? '年齢の年代を押してね' : '何歳かを押してね'; return; }
       state.profile = Object.assign({ weight: null, height: null, status: 'none', activity: 'mid' }, state.profile || {}, { age: fr.age, sex: fr.sex, ageAt: todayStr() });
       if (fr.sex !== 'f') state.profile.status = 'none';
-      state.showPFC = fr.pfc; state.showNutri = fr.nutri; // ③ の選んだものを表示の設定に（あとから設定で変えられる）
+      state.showPFC = true; state.showNutri = true; // はじめての人は、カロリー・PFCとほかの栄養素をはじめからオン（設定の「表示」でオフにできる）v1.21.2
       if (state.showNutri) loadNutri();
       saveState();
       closeFirstRun();
