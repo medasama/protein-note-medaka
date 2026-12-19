@@ -2961,7 +2961,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.21.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.21.1'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
@@ -6424,7 +6424,7 @@ function frBands() { return [['19歳まで', 1, 19], ['20代', 20, 29], ['30代'
 function needFirstRun() { const p = state.profile; return !(p && p.age && p.sex); }
 function showFirstRun() {
   if ($('#firstRun') || !needFirstRun()) return;
-  const fr = { sex: null, age: null, band: null, pfc: !!state.showPFC, nutri: !!state.showNutri };
+  const fr = { sex: null, age: null, band: null, pfc: true, nutri: true }; // ③ ははじめからオン（v1.21.1）
   const el = document.createElement('div');
   el.id = 'firstRun';
   el.className = 'fr-bd';
@@ -6437,7 +6437,7 @@ function showFirstRun() {
     <div class="fr-q">② 年齢<span id="frAgeNow"></span></div>
     <div id="frAge"></div>
     <div class="fr-res" id="frRes">入れると、1日の目安がここに出るよ</div>
-    <div class="fr-q">③ ほかにも見る？<span class="fr-opt">（えらばなくてOK）</span></div>
+    <div class="fr-q">③ ほかにも見る？<span class="fr-opt">（いらなければ押して外してね）</span></div>
     <div class="fr-sex fr-show"><button type="button" class="fr-b fr-tg" data-frshow="pfc">カロリー・PFC</button><button type="button" class="fr-b fr-tg" data-frshow="nutri">ほかの栄養素<small>ビタミン・鉄など</small></button></div>
     <div class="fr-err" id="frErr" role="alert"></div>
     <button type="button" class="fr-go" id="frGo">スタート！</button>
