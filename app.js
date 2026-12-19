@@ -2961,9 +2961,9 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.20.7'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.20.8'; // sw.js の VERSION と一緒に上げる
 const NEWS = [
-  { id: '2026-12-eatout', date: '2026年12月', banner: '更新！！外食の時、ざっくり入れられるようにしたよ！一品一品記録するのは大変だからねー。たんぱく質的には問題なーし！！', go: 'eatout',
+  { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
   { id: '2026-12-zukan', date: '2026年12月', banner: '更新！！めだかさま図鑑ができたよ。毎日タンパク質を一杯食べていろんなめだかさまを集めよう！', go: 'zukan',
     items: ['めだかさま図鑑ができました。たんぱく質を達成すると、いろんなめだかさまに会えます（設定の「めだかさま図鑑」から見られます）',
@@ -3000,7 +3000,7 @@ function xmasBand() {
 }
 function newsBanner() {
   const n = NEWS[0];
-  if (!n || currentTab !== 'today' || state.newsSeen === n.id) return '';
+  if (!n || !n.banner || currentTab !== 'today' || state.newsSeen === n.id) return ''; // banner がないお知らせは帯を出さない
   return `<div class="news-band" role="status"><span class="news-text">${esc(n.banner)}</span>
     <span class="news-acts"><button class="btn small" data-newsgo="1">見てみる</button><button class="news-x" data-newsx="1" aria-label="お知らせを閉じる">✕</button></span></div>`;
 }
