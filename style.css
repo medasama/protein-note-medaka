@@ -1156,3 +1156,7 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .drk-btn b{font-size:.82rem;line-height:1.2;text-align:center;max-width:100%;word-break:keep-all}
 .drk-btn small{font-size:.66rem;color:var(--muted);white-space:nowrap}
 .drk-btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--raise-edge),0 1px 2px var(--raise-shadow)}
+/* はじめての人の画面 ③ 表示を選ぶ（v1.21.0）：押すたびにオン・オフ */
+.fr-opt{font-weight:400;font-size:.8rem;color:var(--muted)}
+.fr-show .fr-tg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.95rem;line-height:1.25}
+.fr-show .fr-tg small{font-size:.72rem;font-weight:400;opacity:.85}
