@@ -2881,7 +2881,8 @@ function openZukan() {
   const bubs = [[10, 0, 8], [28, 2.5, 12], [52, 1.2, 7], [72, 4, 10], [88, 5.5, 8], [40, 3.3, 6]].map(([x, d, w]) => `<i class="zk-bub" style="left:${x}%;animation-delay:${d}s;width:${w}px;height:${w}px"></i>`).join('');
   const body = `<div class="zk-bubs" aria-hidden="true">${bubs}</div><p class="zk-sub">めだかさまの数　${list.length}</p>
     <div class="zk-grid">${list.map(c => zukanCardHtml(c, fresh.includes(c.id))).join('')}</div>
-    ${list.length === 1 ? '<p class="zk-hint">たんぱく質を毎日たくさん食べると新しいめだかさまが遊びに来るよ。どんなめだかさまに会えるかは、お楽しみ。</p>' : ''}`;
+    ${list.length === 1 ? '<p class="zk-hint">たんぱく質を毎日たくさん食べると新しいめだかさまが遊びに来るよ。どんなめだかさまに会えるかは、お楽しみ。</p>' : ''}
+    <p class="zk-stamp"><a href="${LINE_STAMP_URL}" target="_blank" rel="noopener">めだかさまのLINEスタンプはこちら ›</a></p>`;
   openSheet('めだかさま図鑑', body, sh => {
     sh.classList.add('zukan');
     // 開いたら見たことにする（入口の「？？」と点も消える）
@@ -2961,7 +2962,8 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.21.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.22.0'; // sw.js の VERSION と一緒に上げる
+const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
     items: ['外食をざっくり入れられるようになりました。各食事の「🍽 外食」から、ジャンル（和食・中華・イタリアン/スペイン・フレンチ）と量（かるめ・ふつう・しっかり）をタップするだけで記録できます。お酒は別に記録してください', '「外食」の下に、ラーメン・そば・うどん・丼・寿司・焼肉などと、ケンタッキー・モスバーガー・マクドナルドのメニューもまとめました'] },
@@ -3343,6 +3345,15 @@ function renderSettings() {
   </div>
 
   ${newsCard()}
+
+  <div class="card stamp-card">
+    <img src="characters/medaka-smile.png" alt="">
+    <div class="stamp-txt">
+      <h2>めだかさまのLINEスタンプ</h2>
+      <p class="small muted">めだかさまやらんちゅうさんのLINEスタンプを販売しています。</p>
+      <a class="btn small" href="${LINE_STAMP_URL}" target="_blank" rel="noopener">めだかさまのスタンプはこちら</a>
+    </div>
+  </div>
 
   <div class="card">
     <h2>データの保存</h2>
