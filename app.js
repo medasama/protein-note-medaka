@@ -78,8 +78,10 @@ const FOOD_UNITS = {
   '01042': [{ l: '乾めん100g分', raw: 100 }],
   '01048': [{ l: '生めん1玉分', raw: 120, c: '玉' }],
   '04046': [['1パック', 45, 'パック'], ['小パック', 40, 'パック']],
-  '04032': [['1/2丁', 150], ['1/3丁', 100], ['1丁', 300, '丁']],
-  '04033': [['1/2丁', 150], ['1/3丁', 100], ['1丁', 300, '丁']],
+  '04032': [['1/2丁', 150], ['1/3丁', 100], ['1/4丁', 75], ['1丁', 300, '丁']],
+  '04033': [['1/2丁', 150], ['1/3丁', 100], ['1/4丁', 75], ['1丁', 300, '丁']],
+  '04034': [['1/2丁', 150], ['1/3丁', 100], ['1/4丁', 75], ['1丁', 300, '丁']],
+  '04038': [['1/2丁', 150], ['1/3丁', 100], ['1/4丁', 75], ['1丁', 300, '丁']],
   '04040': [['1枚', 30, '枚']],
   '04039': [['1枚', 140, '枚']],
   '13025': [['1食分', 100]],
@@ -1700,7 +1702,18 @@ const GU_PC = { // 個数で入れる具：[1個の重さg, 数え方]（重さ�
   '10416': [25, '尾'], '10400': [20, '尾'], '10419': [30, '枚'], '11299': [40, '本'], '06343': [25, '切れ'], '02047': [30, '枚'], '08057': [20, '枚'], '08056': [20, '房'],
   'ten-kakiage': [80, '枚'], 'ten-chikuwa': [40, '本'], 'ten-kabocha': [30, '枚'], 'ten-maitake': [30, '房'], 'ten-shishito': [8, '本'],
 };
-const GU_G = /^(11|04|01088$|10345$|01064$)/; // g で入れる具：肉（11）・豆腐類（04）・ごはん・いか・スパゲッティ（ゆで）
+const GU_G = /^(11|04|01088$|10345$|01064$)/;
+/* 豆腐は具でも「1/4丁」「1/2丁」で入れられるように（v1.22.3）。1丁＝約300g（一般的な目安）。持つ値はこれまでどおり g */
+const TOFU_CHO = { '04032': 300, '04033': 300, '04034': 300, '04038': 300 };
+const CHO_FR = [[1, 10], [1, 8], [1, 6], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [1, 1]];
+function choText(code, grams) {
+  const w = TOFU_CHO[code];
+  if (!w || !(grams > 0)) return null;
+  const r = grams / w;
+  if (r >= 0.9) { const x = Math.round(r * 2) / 2; return `${x === Math.floor(x) ? x : (Math.floor(x) ? Math.floor(x) + 'と' : '') + '1/2'}丁`; }
+  const [a, b] = CHO_FR.reduce((p, q) => (Math.abs(Math.log(r * q[1] / q[0])) < Math.abs(Math.log(r * p[1] / p[0])) ? q : p));
+  return b === 1 ? `${a}丁` : `${a}/${b}丁`;
+} // g で入れる具：肉（11）・豆腐類（04）・ごはん・いか・スパゲッティ（ゆで）
 const PASTA_DRY = [[80, 176], [100, 220], [120, 264], [150, 330]]; // スパゲッティ：乾めんの重さ → ゆでたあとの重さ（成分表の重量変化率 220%）
 const GU_LVL = [[0.5, '少なめ'], [1, 'ふつう'], [1.5, '多め'], [2, 'たっぷり']];
 /* 野菜・きのこ・いもなどを、g ではなく「1/10本くらい」で見せる：[1単位の重さg, 書き方（{n}に数）]（一般的な大きさの目安） */
@@ -2962,7 +2975,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.22.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.22.3'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -4923,6 +4936,7 @@ function guAddManual() {
 }
 function guAmtText(g, ga, v) {
   const sp = guSpec(g), a = guAmt(g, ga) * v, grams = guGrams(g, ga) * v;
+  if (sp.t === 'g' && TOFU_CHO[g[2]]) return `${choText(g[2], a)}くらい（${fmt(a)}g）`;
   if (sp.t === 'g') return g[2] === '01064' ? `${fmt(a)}g（乾めん約${fmt(Math.round(a / 2.2))}g）` : `${fmt(a)}g`;
   if (sp.pseudo) return `${fmt(a)}${sp.u}（たんぱく質${fmt(r1(sp.pseudo.p * a))}g）`;
   if (sp.t === 'pc') return `${fmt(a)}${sp.u}（${fmt(grams)}g）`;
@@ -4959,6 +4973,13 @@ function guEditorHtml(g, ga, v) {
     <label class="gu-gin">ゆでたあと <input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(a * v)}"> g</label>
     <div class="chips">${PASTA_DRY.map(([dry, x]) => `<button class="chip" data-gug="${x * v}">乾${dry}g</button>`).join('')}</div>
     <div class="tiny muted">乾めんはゆでると約2.2倍の重さになります（乾100g＝ゆで220g）</div></div>`;
+  if (TOFU_CHO[g[2]]) { // 豆腐：丁で選ぶ（重さでも入れられる）
+    const w = TOFU_CHO[g[2]], cur = a * v;
+    return `<div class="gu-ed">
+    <div class="chips gu-lv">${[[1, 8], [1, 6], [1, 4], [1, 3], [1, 2], [1, 1], [2, 1]].map(([n, d]) => { const x = Math.round(w * n / d); return `<button class="chip ${Math.abs(cur - x) < 1 ? 'on' : ''}" data-gug="${x}">${d === 1 ? n : n + '/' + d}丁<small>約${x}g</small></button>`; }).join('')}</div>
+    <label class="gu-gin"><span>重さで入れる</span><input id="guIn" type="number" inputmode="decimal" min="0" step="any" value="${fmt(cur)}" aria-label="${esc(g[1])}の重さ（g）"><b>g</b></label>
+    <div class="tiny muted">1丁＝約${w}gの目安です</div></div>`;
+  }
   const base = g[3];
   const set = base <= 30 ? [10, 20, 30, 50, 75] : base >= 150 ? [100, 150, 200, 250, 300] : [30, 50, 80, 100, 150, 200];
   return `<div class="gu-ed">
