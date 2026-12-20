@@ -2962,7 +2962,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.22.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.22.1'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3076,7 +3076,7 @@ function renderToday() {
           <span class="pg">${fmt(e.protein)}g</span>
         </button></div>`).join('')}
       <div class="meal-actions">
-        <button class="btn small" data-usual="${m}">★ いつもの</button>
+        ${m === 'd' ? '' : `<button class="btn small" data-usual="${m}">★ いつもの</button>`}
         <button class="btn ghost small" data-add="${m}">＋ 追加</button>
         ${m === 'w' ? '' : `<button class="btn ghost small eat-mbtn" data-eatmeal="${m}">🍽 外食</button>`}
       </div>
@@ -5677,7 +5677,8 @@ function openUsual(meal, keep) {
   const now = dayEntries(viewDate).filter(e => e.meal === meal);
   const nowCnt = new Map();
   now.forEach(e => { const k = entryKey(e); nowCnt.set(k, (nowCnt.get(k) || 0) + 1); });
-  const sets = mySets().slice().sort((a, b) => (b.meal === meal) - (a.meal === meal) || (b.t || 0) - (a.t || 0));
+  // マイセットはその食事のものだけ出す（v1.22.1：朝・昼などで分ける）
+  const sets = mySets().filter(s => s.meal === meal).sort((a, b) => (b.t || 0) - (a.t || 0));
   const setKeys = new Set(sets.map(s => setKey(s.entries)));
   const items = usualItems(meal);
   sheetCtx.uItems = items;
@@ -5690,7 +5691,7 @@ function openUsual(meal, keep) {
       return `<div class="uset${done ? ' done' : ''}">
         <div class="uset-main">
           <span class="uset-nm">${done ? '✓ ' : '★ '}${esc(s.name)}</span>
-          <span class="uset-sub">${s.meal !== meal ? esc(mealLabel(s.meal)) + '・' : ''}${s.entries.length}品：${esc(setSummary(s.entries))}</span>
+          <span class="uset-sub">${s.entries.length}品：${esc(setSummary(s.entries))}</span>
           <span class="uset-p">${fmt(setTotal(s.entries))}g</span>
         </div>
         <button class="uset-ed" data-setedit="${s.id}" aria-label="マイセットを編集">編集</button>
