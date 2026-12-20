@@ -2669,7 +2669,7 @@ const ZUKAN = [
   // 3食とも：朝・昼・夕それぞれで、推奨量の3分の1以上（間食・飲み物は数えない）。何度でも。2回目からはNEWや赤い点を付けず、跳ねて見せるだけ（v1.6.18）
   { id: 'meals3', group: 'はじめて', name: '3食とも達成めだか', img: 'medaka-c07.png', how: '朝・昼・夕の3食とも、1食分（推奨量の3分の1）をとれた日に会える', msg: '3食ともばっちり！！', repeat: true, quiet: true },
   // クリスマス2026（v1.14.0〜1.15.0）：12/21〜25だけ。どれも1回だけ。silent は今日の画面のめだかを変えず、図鑑にそっと入る
-  { id: 'xmas26', group: 'クリスマス', name: '2026クリスマスめだか', img: 'medaka-c27.png', how: '2026年12月21日〜25日にひらいたら会える', msg: 'ことしのクリスマスは、もりもりだ〜♪', min: 0, untilUp: true },
+  { id: 'xmas26', group: 'クリスマス', name: '2026クリスマスめだか', img: 'medaka-c27.png', how: '2026年12月21日〜25日にひらいたら会える', msg: '今年のクリスマスはモリモリだー♪', min: 0, untilUp: true },
   { id: 'xmasS1', group: 'クリスマス', name: '2026クリスマス はじめの一歩めだか', img: 'medaka-c23.png', how: '2026年12月21日〜25日にはじめて記録した日に会える', msg: 'まずは一歩。いいね！', min: 0, untilUp: true },
   { id: 'xmasS2', group: 'クリスマス', name: '2026クリスマス 半分めだか', img: 'medaka-c24.png', how: '2026年12月21日〜25日にたんぱく質が推奨量の半分に届いたら会える', msg: '半分達成！いい調子！', min: 0.5 },
   { id: 'xmasS3', group: 'クリスマス', name: '2026クリスマス 80%めだか', img: 'medaka-c25.png', how: '2026年12月21日〜25日にたんぱく質が推奨量の80%に届いたら会える', msg: '80%達成！あと少し！', min: 0.8 },
@@ -2975,7 +2975,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.22.3'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.22.4'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
