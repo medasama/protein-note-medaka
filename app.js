@@ -2975,7 +2975,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.22.4'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.22.5'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -6122,7 +6122,7 @@ document.addEventListener('click', ev => {
     return;
   }
   if (ds.xmx) { state.xmasBandX = todayStr(); saveState(); render(); return; }
-  if (ds.xmgo) { switchTab('settings'); openZukan(); return; }
+  if (ds.xmgo) { openZukan(); return; } // 閉じたらきょうの画面に戻るように、設定タブには移らない（v1.22.5）
   if (ds.newsx) { markNewsSeen(); render(); return; }
   if (ds.newsgo) {
     markNewsSeen();
