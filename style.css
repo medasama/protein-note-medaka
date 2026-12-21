@@ -1169,3 +1169,17 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .stamp-card .btn{display:inline-block;text-decoration:none;background:#06c755;border-color:#06c755}
 .zk-stamp{position:relative;margin:16px 6px 4px;text-align:center;font-size:.88rem}
 .zk-stamp a{color:#1f4f66;font-weight:700;text-decoration:underline}
+
+/* クリスマスのごちそう（v1.23.0）：12/22〜25の夕食・間食 */
+.xm-mbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 14px;border-radius:14px;background:linear-gradient(180deg,#fff7f3,#ffe2db);color:#b3262c;border:1px solid #f1b3ad;font-weight:700;font-size:.95rem;box-shadow:0 2px 0 #e8a39c,0 3px 8px rgba(179,38,44,.12)}
+.xm-mbtn .xm-chk{flex:none;margin:-4px 0}
+.xm-mbtn>span{white-space:nowrap}
+.xm-mbtn{justify-content:flex-start;text-align:left}
+.xm-mbtn-s{margin-left:auto;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:.7rem;font-weight:400;color:#c0565a}
+.xmm-card{margin-bottom:10px}
+.xmm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.xmm-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink);background:linear-gradient(180deg,var(--raise-top),var(--card-soft));box-shadow:0 2px 0 var(--raise-edge),0 3px 6px var(--raise-shadow);text-align:left;min-width:0}
+.xmm-btn b{font-size:.84rem;line-height:1.25}
+.xmm-btn small{font-size:.68rem;color:var(--muted)}
+.seg button.seg-xm{flex:0 0 2.8em;padding-left:0;padding-right:0}
+.seg:has(.seg-xm) button{white-space:nowrap}

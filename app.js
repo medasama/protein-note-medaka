@@ -1648,7 +1648,20 @@ DISHES.push({ id: 'katsuo-tataki', name: 'かつおのたたき', unit: '1切れ
   sw('brownie', 'ブラウニー', '1個', 'ぶらうにー ブラウニー チョコ 焼き菓子', [['15186', 12, 'チョコレート'], ['14017', 8, 'バター'], ['12004', 8, '卵'], ['03003', 8, '砂糖'], ['01015', 5, '薄力粉'], ['05001', 3, 'ナッツ']]);
   sw('scone', 'スコーン', '1個', 'すこーん スコーン 焼き菓子', [['01015', 30, '薄力粉'], ['14017', 8, 'バター'], ['13003', 10, '牛乳'], ['03003', 5, '砂糖']]);
   sw('warabimochi', 'わらびもち', '1人前', 'わらびもち わらび餅 蕨餅 和菓子 きなこ', [['15121', 100, 'くずもち（近いお菓子）'], ['04110', 8, 'きな粉（砂糖入り）']]);
+  // クリスマスのケーキ（v1.23.0）
+  sw('shortcake', 'いちごのショートケーキ', '1切れ', 'しょーとけーき ショートケーキ いちご 苺 クリスマスケーキ くりすますけーき デコレーションケーキ ホールケーキ ケーキ クリスマス くりすます', [['15170', 100, 'ショートケーキ いちご（1/6ホールくらい）']]);
+  sw('buche', 'ブッシュドノエル', '1切れ', 'ぶっしゅどのえる ブッシュドノエル ブッシュ・ド・ノエル ノエル クリスマスケーキ くりすますけーき チョコケーキ ケーキ クリスマス くりすます', [['15074', 35, 'スポンジ'], ['13018', 25, 'ホイップクリーム'], ['15116', 10, 'チョコレート'], ['16048', 2, 'ココア']]);
+  sw('stollen', 'シュトーレン', '1切れ（約1cm）', 'しゅとーれん シュトーレン シュトレン 焼き菓子 クリスマス くりすます', [['15082', 30, 'バターケーキ（近いお菓子）']]);
 }
+/* クリスマスのごちそう（v1.23.0）：年中ふつうに検索で出る。12/22〜25は夕食・間食に「クリスマス」ボタンでまとめて出す */
+DISHES.push(
+  { id: 'xm-chickenleg', name: '骨付きローストチキン（もも1本）', unit: '1本', firstFor: ['ローストチキン', '骨付きチキン', '骨つきチキン', 'チキンレッグ'].map(norm), keys: 'ろーすとちきん ローストチキン 骨付き 骨つき ほねつき 骨付きチキン チキンレッグ レッグ 鶏もも とりもも ちきん チキン クリスマス くりすます', items: [['11222', 130, '鶏もも 皮つき 焼き（骨を除いた重さ）'], ['17007', 5, 'しょうゆ'], ['16025', 5, 'みりん']] },
+  { id: 'xm-roastchicken', name: 'ローストチキン（切り分け）', unit: '1人前', keys: 'ろーすとちきん ローストチキン 丸鶏 まるどり 切り分け ちきん チキン クリスマス くりすます', items: [['11222', 100, '鶏もも 皮つき 焼き'], ['17012', 0.5, '塩']] },
+  { id: 'xm-roastbeef', name: 'ローストビーフ（5切れ）', unit: '1人前', firstFor: ['ローストビーフ'].map(norm), keys: 'ろーすとびーふ ローストビーフ 牛 ぎゅう クリスマス くりすます', items: [['11104', 60, 'ローストビーフ']] },
+  { id: 'xm-hors', name: 'オードブル盛り合わせ', unit: '1人前', keys: 'おーどぶる オードブル 前菜 盛り合わせ もりあわせ 生ハム スモークサーモン チーズ クラッカー パーティー ぱーてぃー クリスマス くりすます', items: [['11181', 15, '生ハム'], ['10151', 15, 'スモークサーモン'], ['13040', 15, 'チーズ'], ['15094', 8, 'クラッカー'], ['06183', 20, 'ミニトマト'], ['06264', 20, 'ブロッコリー']] },
+  { id: 'xm-meatpie', name: 'ミートパイ', unit: '1個', keys: 'みーとぱい ミートパイ パイ クリスマス くりすます', items: [['15081', 80, 'ミートパイ']] },
+  { id: 'xm-cornsoup', name: 'コーンスープ', unit: '1杯', keys: 'こーんすーぷ コーンスープ コーンポタージュ ぽたーじゅ ポタージュ スープ すーぷ クリスマス くりすます', items: [['18005', 150, 'コーンクリームスープ']] },
+);
 const FISH_KEYS = {};
 const FISH_RAW = {};
 for (const [code, fish, keys] of FISH_DISHES) { FISH_KEYS[fish] = keys.split(' ').map(norm); FISH_RAW[fish] = code; }
@@ -2573,7 +2586,7 @@ function beautyFull(list) {
 /* ===== クリスマス2026（v1.14.0） =====
    見た目（サイト全体・いちばん上の絵・右上のめだか）は 12/24・25 だけ。ひとことのめだかのクリスマス版と図鑑のクリスマスのカードは 12/21〜25（v1.15.0）。図鑑の期間限定カード2枚は 12/21〜24。
    どれもスマホの日付で決まり、26日からは自動で元に戻る。?xmas=24 / ?xmas=25 で見た目だけ試し見できる */
-const XMAS = { cardFrom: '2026-12-21', cardTo: '2026-12-25', medakaTo: '2026-12-25', look: ['2026-12-24', '2026-12-25'] };
+const XMAS = { menuFrom: '2026-12-22', menuTo: '2026-12-25', cardFrom: '2026-12-21', cardTo: '2026-12-25', medakaTo: '2026-12-25', look: ['2026-12-24', '2026-12-25'] };
 // ひとことのめだかのクリスマス版は 12/21〜25（v1.14.2）
 function xmasMedaka() { const t = todayStr(); return !!xmasDay() || (t >= XMAS.cardFrom && t <= XMAS.medakaTo); }
 function xmasDay() {
@@ -2594,6 +2607,38 @@ function xmasTopHtml() {
   const xd = xmasDay();
   if (!xd || viewDate !== todayStr()) return '';
   return `<div class="xm-top"><button class="hop xm-top-m" data-hop="1" aria-label="サンタのめだかさま"><img src="characters/medaka-c${xd === '24' ? 29 : 30}.png" alt=""></button></div>`;
+}
+// クリスマスのごちそうボタン（v1.23.0）：12/22〜25 だけ、夕食と間食に出す。?xmas=24 などで試し見
+const XMAS_MENU_MEALS = ['d', 's'];
+function xmasMenu() { const t = todayStr(); return !!new URLSearchParams(location.search).get('xmas') || (t >= XMAS.menuFrom && t <= XMAS.menuTo); }
+// リボンを付けた骨付きチキンの絵（ボタン用）
+const XMAS_CHICKEN_SVG = `<svg class="xm-chk" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+  <line x1="13" y1="19" x2="6.4" y2="25.6" stroke="#c9b89d" stroke-width="5" stroke-linecap="round"/>
+  <line x1="13" y1="19" x2="6.4" y2="25.6" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="4.5" cy="25.3" r="2.4" fill="#fffaf0" stroke="#c9b89d" stroke-width="1"/>
+  <circle cx="6.7" cy="27.5" r="2.4" fill="#fffaf0" stroke="#c9b89d" stroke-width="1"/>
+  <ellipse cx="20" cy="12" rx="10" ry="7.6" transform="rotate(-40 20 12)" fill="#d98236" stroke="#9a5320" stroke-width="1.2"/>
+  <ellipse cx="22" cy="9.3" rx="4.2" ry="2.2" transform="rotate(-40 22 9.3)" fill="#f3b26a" opacity=".85"/>
+  <path d="M11.6 20.4 Q8 24.5 9.5 29 L11.2 27.4 L12.6 29.6 Q13.4 25 11.6 20.4 Z" fill="#c4262c"/>
+  <path d="M11.6 20.4 L4.6 15.6 Q3.6 19.8 5.2 22.6 Z" fill="#e8383e" stroke="#a81e24" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M11.6 20.4 L16.4 27.4 Q12.2 28.4 9.4 26.8 Z" fill="#e8383e" stroke="#a81e24" stroke-width=".9" stroke-linejoin="round"/>
+  <circle cx="11.6" cy="20.4" r="2.2" fill="#c4262c" stroke="#a81e24" stroke-width=".8"/>
+</svg>`;
+// [絵, まとまりの名前, [[料理のid, ボタンの名前]]]
+const XMAS_MENU = [
+  ['🍗', 'チキン', [['xm-chickenleg', '骨付きローストチキン'], ['xm-roastchicken', 'ローストチキン（切り分け）'], ['kfc-original', 'ケンタッキー オリジナルチキン'], ['kfc-boneless-orig', 'ケンタッキー 骨なし']]],
+  ['🎂', 'ケーキ', [['sw-shortcake', 'いちごのショートケーキ'], ['sw-buche', 'ブッシュドノエル'], ['sw-gateauchoco', 'ガトーショコラ'], ['sw-rollcake', 'ロールケーキ'], ['sw-montblanc', 'モンブラン'], ['sw-stollen', 'シュトーレン']]],
+  ['🍽', 'ごちそう', [['xm-roastbeef', 'ローストビーフ'], ['xm-hors', 'オードブル盛り合わせ'], ['temaki', '手巻き寿司'], ['pizza', 'ピザ'], ['gratin', 'グラタン'], ['doria', 'ドリア'], ['creamstew', 'クリームシチュー'], ['xm-meatpie', 'ミートパイ'], ['xm-cornsoup', 'コーンスープ']]],
+  ['🥂', '飲み物', [['sparkling', 'スパークリングワイン'], ['redwine-glass', '赤ワイン'], ['whitewine-glass', '白ワイン']]],
+];
+function xmasMenuHtml() {
+  const it = id => { const d = DISHES.find(x => x.id === id && !x.hidden); return d && dishItem(d); };
+  return `<div class="list-label">タップして量を選ぶと、${mealLabel(sheetCtx.meal)}に記録します</div>` +
+    XMAS_MENU.map(([ico, title, list]) => `<div class="eat-card xmm-card">
+      <div class="eat-h"><span class="eat-ico" aria-hidden="true">${ico}</span><span class="eat-t">${esc(title)}</span></div>
+      <div class="xmm-grid">${list.map(([id, l]) => { const x = it(id); return x ? `<button class="xmm-btn" data-dishpick="${esc(id)}"><b>${esc(l)}</b><small>${esc(x.unit || '')} ${fmt(Math.round(x.protein * 10) / 10)}g</small></button>` : ''; }).join('')}</div>
+    </div>`).join('') +
+    `<div class="tiny muted" style="margin:8px 2px">ここにないものは、上の入力欄から探せます。クリスマスのメニューは、ふだんも検索で出ます。</div>`;
 }
 function xmasCardDay(date) { return date === todayStr() && date >= XMAS.cardFrom && date <= XMAS.cardTo; }
 function medakaStage(ratio) {
@@ -2975,7 +3020,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.22.5'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.23.0'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3093,6 +3138,7 @@ function renderToday() {
         <button class="btn ghost small" data-add="${m}">＋ 追加</button>
         ${m === 'w' ? '' : `<button class="btn ghost small eat-mbtn" data-eatmeal="${m}">🍽 外食</button>`}
       </div>
+      ${XMAS_MENU_MEALS.includes(m) && xmasMenu() ? `<button class="xm-mbtn" data-xmmeal="${m}">${XMAS_CHICKEN_SVG}<span>クリスマスメニュー</span><span class="xm-mbtn-s">チキン・ケーキ</span></button>` : ''}
     </div>`;
   }
   html += `<p class="tiny muted" style="text-align:center">食品の値：日本食品標準成分表（八訂）増補2023年から引用</p>`;
@@ -3483,6 +3529,7 @@ function openMultiInput() {
   sheetCtx = { meal: c.meal, multi: 'input', mode: c.mode || 'search', q: '' };
   while (c.terms.length < 3) c.terms.push('');
   const segs = [['ml', 'マイリスト'], ['hist', '履歴'], ['search', 'よく使う'], ['eat', '外食']];
+  if (XMAS_MENU_MEALS.includes(c.meal) && xmasMenu()) segs.push(['xmas', '🎄']); // 12/22〜25は夕食・間食にクリスマスのタブ（v1.23.0）
   openSheet(`${mealLabel(c.meal)}に追加`, `
     <div id="mInputs">${c.terms.map((t, i) => multiInputRow(t, i, i === c.terms.length - 1)).join('')}</div>
     <div class="m-actions">
@@ -3491,7 +3538,7 @@ function openMultiInput() {
     </div>
     <div class="tiny muted" style="margin:-2px 0 6px">いくつか食べたときは、1行に1つずつ入れて一度に探せます</div>
     ${photoStripForSheet()}
-    <div class="seg" id="seg">${segs.map(([k, l]) => `<button data-mode="${k}" class="${k === sheetCtx.mode ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="seg" id="seg">${segs.map(([k, l]) => `<button data-mode="${k}" class="${k === sheetCtx.mode ? 'on' : ''}${k === 'xmas' ? ' seg-xm' : ''}"${k === 'xmas' ? ' aria-label="クリスマス"' : ''}>${l}</button>`).join('')}</div>
     <div id="results"></div>
   `, sh => {
     // キーボードの青いキー：最後の行以外は「次へ」で次の行へ、最後の行は「検索」でまとめて探す（＋行を増やすで足した行にも効くように #mInputs でまとめて受ける）
@@ -4010,6 +4057,7 @@ function renderResults() {
   }
   if (!foodsReady) { box.innerHTML = '<div class="empty">食品データを読み込み中…</div>'; return; }
   if (mode === 'eat') { box.innerHTML = eatoutHtml(); return; }
+  if (mode === 'xmas') { box.innerHTML = xmasMenuHtml(); return; }
   let q = sheetCtx.q.trim();
   if (!q) {
     const recent = Object.entries(state.recent)
@@ -6028,6 +6076,7 @@ document.addEventListener('click', ev => {
   if (ds.fab) { openMealPicker(); return; }
   if (ds.copy) { copyPrevMeal(ds.copy); return; }
   if (ds.usual) { openUsual(ds.usual); return; }
+  if (ds.xmmeal) { openMulti(ds.xmmeal); multiCtx.mode = 'xmas'; openMultiInput(); return; } // クリスマスのごちそうをすぐ開く（v1.23.0）
   if (ds.eatmeal) { openMulti(ds.eatmeal); multiCtx.mode = 'eat'; openMultiInput(); return; } // 外食の画面をすぐ開く（v1.20.2）
   if (ds.useset) { useSet(ds.useset); return; }
   if (ds.usepast) { usePast(ds.usepast); return; }
