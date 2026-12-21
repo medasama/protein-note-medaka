@@ -1946,7 +1946,7 @@ function dishNote(id, item) {
   if (d0.gu) {
     const it = item && item.guBase ? item : guDishItem(d0);
     const base = it.guBase.map(([, w, l]) => `${l}${w}g`).join('、');
-    return (base ? `味付け（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}材料ごとに食品成分表から計算した目安です。`;
+    return (base ? `${d0.dashiLabel && d0.dashiLabel !== '味付け' ? d0.dashiLabel : '味付け'}（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}材料ごとに食品成分表から計算した目安です。`;
   }
   const d = d0;
   if (d.eatout) return `外食をざっくり入れるための目安です。ふつう＝${d.eatoutDesc}くらい（大皿を分けたときは自分の分）。かるめはその7割、しっかりは1.3倍で計算しています。見本の料理を食品成分表で計算した値なので、お店や頼んだものによって変わります。お酒は入っていないので、飲んだときは外食の画面の「お酒」から記録してください。`;
@@ -3123,7 +3123,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.26.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.26.2'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
