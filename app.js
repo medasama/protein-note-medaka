@@ -1081,11 +1081,14 @@ const DISHES = [
       ['thousand', 'サウザンアイランド', [['17041', 15, 'サウザンアイランドドレッシング']]], ['mayo', 'マヨネーズ', [['17042', 12, 'マヨネーズ']]],
       ['olive', 'オリーブオイルと塩', [['14001', 8, 'オリーブオイル'], ['17012', 0.5, '塩']]], ['ponzu', 'ポン酢', [['17110', 15, 'ぽん酢']]]],
     guStart: [], guDef: ['lettuce', 'tomato', 'kyuri'],
-    guGroups: [['野菜（葉もの）', ['lettuce', 'sunny', 'saladana', 'mizuna', 'kyabetsu', 'redcab', 'rucola', 'kaiware', 'tomyo']],
-      ['野菜（そのほか）', ['tomato', 'minitomato', 'kyuri', 'tamanegi', 'akatama', 'ninjin', 'daikon', 'paprika', 'paprika-y', 'celery', 'broccoli', 'avocado', 'corn', 'edamame']],
-      ['卵・肉・魚介・豆腐', ['yudetamago', 'tuna', 'ham', 'namaham', 'bacon', 'saladchicken', 'kanikama', 'tofu', 'daizu']],
+    guGroups: [['野菜（葉もの）', ['lettuce', 'babyleaf', 'sunny', 'leaflettuce', 'romaine', 'saladana', 'sanchu', 'mizuna', 'kureson', 'kale', 'kyabetsu', 'redcab', 'rucola', 'kaiware', 'tomyo']],
+      ['野菜（そのほか）', ['tomato', 'minitomato', 'kyuri', 'tamanegi', 'akatama', 'ninjin', 'daikon', 'paprika', 'paprika-y', 'celery', 'radish', 'broccoli', 'okura', 'snap', 'avocado', 'corn', 'edamame', 'hiyokomame']],
+      ['卵・肉・魚介・豆腐', ['yudetamago', 'tuna', 'ham', 'namaham', 'bacon', 'saladchicken', 'kanikama', 'shirasu', 'tofu', 'daizu']],
       ['チーズ・そのほか', ['cheese', 'konacheese', 'crouton', 'wakame']]],
-    gu: [['lettuce', 'レタス', '06312', 40], ['sunny', 'サニーレタス', '06315', 20], ['saladana', 'サラダ菜', '06313', 20], ['mizuna', '水菜', '06072', 20],
+    gu: [['lettuce', 'レタス', '06312', 40], ['babyleaf', 'ベビーリーフ', 'mix-babyleaf', 20, [['06314', 0.4, 'リーフレタス'], ['06072', 0.3, '水菜'], ['06319', 0.3, 'ルッコラ']]],
+      ['leaflettuce', 'リーフレタス', '06314', 20], ['romaine', 'ロメインレタス', '06316', 30], ['sanchu', 'サンチュ', '06362', 20], ['kureson', 'クレソン', '06077', 10], ['kale', 'ケール', '06080', 20],
+      ['radish', 'ラディッシュ', '06240', 20], ['okura', 'オクラ（ゆで）', '06033', 20], ['snap', 'スナップえんどう', '06022', 30], ['hiyokomame', 'ひよこ豆（ゆで）', '04066', 20], ['shirasu', 'しらす（釜揚げ）', '10445', 10],
+      ['sunny', 'サニーレタス', '06315', 20], ['saladana', 'サラダ菜', '06313', 20], ['mizuna', '水菜', '06072', 20],
       ['kyabetsu', 'キャベツ（千切り）', '06061', 50], ['redcab', '紫キャベツ', '06064', 15], ['rucola', 'ルッコラ', '06319', 10], ['kaiware', 'かいわれ大根', '06128', 10],
       ['tomyo', '豆苗', '06329', 20], ['tomato', 'トマト', '06182', 50], ['minitomato', 'ミニトマト', '06183', 45], ['kyuri', 'きゅうり', '06065', 30],
       ['tamanegi', '玉ねぎ', '06153', 15], ['akatama', '赤玉ねぎ', '06156', 15], ['ninjin', 'にんじん', '06214', 10], ['daikon', '大根', '06134', 30],
@@ -1770,6 +1773,7 @@ const GU_HH = {
   '06160': [100, '{n}株'], '06329': [100, '{n}袋'], '06117': [100, '{n}束'], '06278': [50, '{n}束'], '06077': [50, '{n}束'], '06317': [10, '薄切り{n}枚'],
   '06116': [150, '{n}本'], '06093': [5, '{n}本'], '06175': [200, '{n}本'], '06362': [10, '{n}枚'], '06032': [10, '{n}本'], '02006': [200, '{n}本'], '06119': [100, '{n}本'],
   '01069': [15, '輪切り{n}切れ'], '01066': [1, '{n}個'],
+  'mix-babyleaf': [40, '{n}袋'], '06314': [15, '葉{n}枚'], '06316': [20, '葉{n}枚'], '06240': [10, '{n}個'], '06033': [10, '{n}本'], '06022': [10, '{n}本'],
   '06312': [30, '葉{n}枚'], '06315': [15, '葉{n}枚'], '06313': [10, '葉{n}枚'], '06065': [100, '{n}本'], '07006': [140, '{n}個'], '06128': [50, '{n}パック'],
   '06156': [200, '{n}個'], '06247': [150, '{n}個'], '06249': [150, '{n}個'], '06064': [50, '葉{n}枚'], '06016': [2.5, '{n}さや'],
 };
@@ -3047,7 +3051,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.24.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.24.2'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
