@@ -3123,7 +3123,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.26.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.27.0'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -5858,8 +5858,11 @@ function openUsual(meal, keep) {
 
   // マイセット
   if (sets.length) {
+    let tipShown = false; // v1.27.0：まだ入れていない一番上のマイセットの＋に、めだかさまの案内を出す
     h += `<div class="list-label">マイセット（＋でまとめて記録）</div><div class="uset-list">` + sets.map(s => {
       const done = now.length && setInMeal(s, now);
+      const tip = !done && !tipShown;
+      if (tip) tipShown = true;
       return `<div class="uset${done ? ' done' : ''}">
         <div class="uset-main">
           <span class="uset-nm">${done ? '✓ ' : '★ '}${esc(s.name)}</span>
@@ -5867,7 +5870,10 @@ function openUsual(meal, keep) {
           <span class="uset-p">${fmt(setTotal(s.entries))}g</span>
         </div>
         <button class="uset-ed" data-setedit="${s.id}" aria-label="マイセットを編集">編集</button>
-        <button class="urow-plus uset-plus" data-useset="${s.id}" aria-label="${esc(s.name)}を記録">＋</button>
+        ${tip ? `<div class="uset-go">
+          <span class="uset-tip">だいたい<br>いつも通りなら<br><b>これ！</b></span>
+          <div class="uset-go-row"><img class="uset-tip-m" src="characters/medaka-c07.png" alt=""><button class="urow-plus uset-plus" data-useset="${s.id}" aria-label="${esc(s.name)}を記録">＋</button></div>
+        </div>` : `<button class="urow-plus uset-plus" data-useset="${s.id}" aria-label="${esc(s.name)}を記録">＋</button>`}
       </div>`;
     }).join('') + `</div>`;
   }
