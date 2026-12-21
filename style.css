@@ -1183,3 +1183,19 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 .xmm-btn small{font-size:.68rem;color:var(--muted)}
 .seg button.seg-xm{flex:0 0 2.8em;padding-left:0;padding-right:0}
 .seg:has(.seg-xm) button{white-space:nowrap}
+
+/* v1.25.1 図鑑の入口を見つけやすく：本を少し大きく、表紙に光が走り、まわりで星がきらきらする */
+.hito .zk-book{width:72px;margin-bottom:-34px;gap:9px}
+.hito .zk-cv{width:52px;height:66px;overflow:hidden}
+.hito .zk-book img{width:36px;height:36px;margin:10px 0 0 7px}
+.hito .zk-book b{font-size:.9rem;color:#b8860b;text-shadow:0 0 6px rgba(255,214,102,.9)}
+.hito .zk-cv::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-15deg);animation:zkShine 3.2s ease-in-out infinite}
+.hito .zk-book{animation:zkGlow 2.4s ease-in-out infinite;border-radius:10px}
+.hito .zk-sp{position:absolute;width:14px;height:14px;pointer-events:none;background:#ffd34d;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px rgba(255,200,60,.9));opacity:0;animation:zkTw 2.4s ease-in-out infinite}
+.hito .zk-sp.s1{top:-8px;left:-4px}
+.hito .zk-sp.s2{top:22px;right:-8px;width:11px;height:11px;animation-delay:.8s}
+.hito .zk-sp.s3{bottom:16px;left:-8px;width:10px;height:10px;animation-delay:1.6s}
+@keyframes zkShine{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes zkGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,80,0))}50%{filter:drop-shadow(0 0 7px rgba(255,210,80,.85))}}
+@keyframes zkTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.hito .zk-book,.hito .zk-cv::after,.hito .zk-sp{animation:none}.hito .zk-sp{opacity:.9}}

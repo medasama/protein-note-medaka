@@ -2889,7 +2889,7 @@ function zukanEntryHtml() {
 function zukanChipHtml() {
   const isNew = zukanHasNew();
   // v1.9.0：ひとことの右はしに、本の形のアイコン＋「図鑑」
-  return `<button class="zk-book" id="zukanChip" aria-label="めだかさま図鑑${isNew ? '（新しいめだかさまが来ているよ）' : ''}"><i class="zk-cv"><img src="characters/zukan/${ZUKAN_BASE.img}" alt=""></i><b>図鑑</b>${isNew ? '<i class="zk-dot"></i>' : ''}</button>`;
+  return `<button class="zk-book" id="zukanChip" aria-label="めだかさま図鑑${isNew ? '（新しいめだかさまが来ているよ）' : ''}"><i class="zk-cv"><img src="characters/zukan/${ZUKAN_BASE.img}" alt=""></i><b>図鑑</b>${isNew ? '<i class="zk-dot"></i>' : ''}<i class="zk-sp s1" aria-hidden="true"></i><i class="zk-sp s2" aria-hidden="true"></i><i class="zk-sp s3" aria-hidden="true"></i></button>`;
 }
 /* 図鑑を開く：本がアイコンの場所から真ん中へ大きくなり、表紙が開いて、中へズームする（v1.9.0） */
 function openZukanBook(from) {
@@ -3084,7 +3084,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.25.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.25.1'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
