@@ -1554,29 +1554,58 @@ const FISH_DISHES = [
   ['10003', 'あじ', 'あじ 鯵 アジ', '1尾', 70, '10005', 72, '10004', 87, ['shio', 'nituke']],
   ['10047', 'いわし', 'いわし 鰯 イワシ', '1尾', 50, '10049', 75, '10048', 81, ['shio', 'nituke']],
   ['10173', 'さんま', 'さんま 秋刀魚 サンマ', '1尾', 100, '10174', 78, null, null, ['shio']],
-  ['10241', 'ぶり', 'ぶり 鰤 ブリ', '1切れ', 80, '10242', 82, null, null, ['shio', 'teri']],
+  ['10241', 'ぶり', 'ぶり 鰤 ブリ', '1切れ', 80, '10242', 82, '10241', 100, ['shio', 'teri', 'nituke']],
   ['10100', 'かれい', 'かれい 鰈 カレイ', '1切れ', 100, '10102', 81, '10101', 91, ['nituke', 'shio']],
   ['10171', 'さわら', 'さわら 鰆 サワラ', '1切れ', 80, '10172', 79, null, null, ['shio']],
   ['10205', 'たら', 'たら 鱈 タラ', '1切れ', 100, '10206', 65, '10205', 100, ['shio', 'nituke']],
   ['10248', 'ほっけ', 'ほっけ ホッケ 𩸽', '1人前', 100, '10412', 89, null, null, ['shio']],
   ['10134', 'さけ', 'さけ 鮭 しゃけ サケ シャケ', '1切れ', 80, '10136', 75, null, null, ['shio', 'meuniere', 'fry']],
+  // v1.25.0 追加：煮魚によく使う魚。成分表に煮た値・焼いた値がないものは生のコードで、生の重さのまま計算（たんぱく質の量は煮ても焼いても変わらない）
+  ['10030', 'あかうお', 'あかうお 赤魚 アカウオ あかお めぬけ', '1切れ', 80, '10030', 100, '10030', 100, ['nituke', 'miso', 'saikyo']],
+  ['10116', 'きんめだい', 'きんめだい 金目鯛 キンメダイ きんめ 金目', '1切れ', 80, '10116', 100, '10116', 100, ['nituke', 'shio']],
+  ['10110', 'きんき', 'きんき キンキ きちじ 喜知次', '1尾', 100, '10110', 100, '10110', 100, ['nituke', 'shio']],
+  ['10271', 'めばる', 'めばる 眼張 メバル', '1尾', 80, '10271', 100, '10271', 100, ['nituke']],
+  ['10079', 'かさご', 'かさご 笠子 カサゴ', '1尾', 60, '10079', 100, '10079', 100, ['nituke']],
+  ['10268', 'むつ', 'むつ 鯥 ムツ', '1切れ', 80, '10268', 100, '10269', 77, ['nituke']],
+  ['10115', 'ぎんだら', 'ぎんだら 銀鱈 ギンダラ', '1切れ', 80, '10115', 100, '10401', 81, ['nituke', 'saikyo']],
+  ['10104', '子持ちがれい', '子持ちがれい 子持ちカレイ こもちがれい 子持ち 子持ち鰈', '1切れ', 100, '10104', 100, '10105', 83, ['nituke']],
+  ['10193', 'たい', 'たい 鯛 タイ まだい 真鯛', '1切れ', 80, '10195', 82, '10194', 85, ['nituke', 'shio']],
+  ['10037', 'いさき', 'いさき 伊佐木 イサキ', '1尾', 100, '10037', 100, '10037', 100, ['shio', 'nituke']],
+  ['10098', 'かます', 'かます 魳 カマス', '1尾', 80, '10099', 78, null, null, ['shio']],
+  ['10085', 'かじき', 'かじき めかじき カジキ メカジキ 旗魚', '1切れ', 100, '10398', 65, '10085', 100, ['teri', 'shio', 'saikyo', 'nituke']],
+  ['10198', 'たちうお', 'たちうお 太刀魚 タチウオ', '1切れ', 80, '10198', 100, '10198', 100, ['shio', 'nituke', 'meuniere']],
+  ['10039', 'いとより', 'いとより いとよりだい 糸撚鯛 イトヨリ', '1切れ', 80, '10039', 100, '10039', 100, ['nituke']],
+  ['10001', 'あいなめ', 'あいなめ 鮎並 アイナメ', '1切れ', 80, '10001', 100, '10001', 100, ['nituke']],
+  ['10218', 'にしん', 'にしん 鰊 ニシン', '1尾', 100, '10218', 100, '10218', 100, ['shio', 'nituke']],
+  ['10188', 'すずき', 'すずき 鱸 スズキ', '1切れ', 80, '10188', 100, null, null, ['shio', 'meuniere']],
 ];
+// 成分表の名前と、ふだんの呼び名が違う魚（材料の名前に書き添える）
+const FISH_SUB = { 'あかうお': 'アラスカめぬけ', 'きんき': 'きちじ', 'かじき': 'めかじき' };
 // ムニエル・フライを足す魚（v1.4.49）。生の重さのまま計算（たんぱく質の量は焼いても揚げても変わらない）
-const FISH_MORE = { 'あじ': ['fry'], 'いわし': ['fry'], 'かれい': ['meuniere', 'fry'], 'さわら': ['meuniere'], 'たら': ['meuniere', 'fry'] };
+const FISH_MORE = { 'あじ': ['fry'], 'いわし': ['fry', 'ume'], 'かれい': ['meuniere', 'fry'], 'さわら': ['meuniere', 'saikyo'], 'たら': ['meuniere', 'fry'], 'さけ': ['saikyo'], 'さば': ['ume'] };
 const SEASON_NITUKE = [['17007', 9, 'しょうゆ'], ['03003', 4, '砂糖'], ['16025', 6, 'みりん']];
 const SEASON_TERI = [['17007', 9, 'しょうゆ'], ['16025', 9, 'みりん'], ['03003', 3, '砂糖']];
+const SEASON_MISO = [['17045', 10, 'みそ'], ['03003', 5, '砂糖'], ['16025', 5, 'みりん'], ['16001', 5, '酒'], ['06103', 2, 'しょうが']];
+const SEASON_SAIKYO = [['17044', 8, '西京みそ（甘みそ）'], ['16025', 3, 'みりん']];
+const SEASON_UME = [['17007', 6, 'しょうゆ'], ['03003', 3, '砂糖'], ['16025', 6, 'みりん'], ['07022', 5, '梅干し']];
 for (const [code, fish, keys, unit, raw, yaki, yr, ni, nr, kinds0] of FISH_DISHES) {
   const kinds = kinds0.concat((FISH_MORE[fish] || []).filter(k => !kinds0.includes(k)));
   const kw = (suf) => keys.split(' ').map(k => `${k}${suf}`).join(' '); // 「鮭のムニエル」「アジフライ」のような書き方でも探せるように
+  const sub = FISH_SUB[fish] ? `・${FISH_SUB[fish]}の値` : '';
+  const yLab = yaki === code ? `${fish}（生の重さ${sub}）` : `${fish}（焼き${sub}）`, nLab = ni === code ? `${fish}（生の重さ${sub}）` : `${fish}（煮${sub}）`;
+  const yW = Math.round(raw * yr / 10) / 10, nW = Math.round(raw * nr / 10) / 10;
   kinds.forEach((k, i) => {
     const ord = i + 1;
     if (k === 'meuniere') DISHES.push({ id: `fish-${fish}-meuniere`, name: `${fish}のムニエル`, unit, fish, ord, keys: `${keys} ムニエル むにえる 焼き魚 ${kw('のムニエル')}`,
-      items: [[code, raw, `${fish}（生の重さ）`], ['01015', 4, '小麦粉'], ['14017', 5, 'バター'], ['14006', 2, '油'], ['17012', Math.round(raw * 0.8) / 100, '塩']] });
+      items: [[code, raw, `${fish}（生の重さ${sub}）`], ['01015', 4, '小麦粉'], ['14017', 5, 'バター'], ['14006', 2, '油'], ['17012', Math.round(raw * 0.8) / 100, '塩']] });
     if (k === 'fry') DISHES.push({ id: `fish-${fish}-fry`, name: `${fish}フライ`, unit, fish, ord, keys: `${keys} フライ ふらい 揚げ物 魚フライ ${kw('フライ')} ${kw('のフライ')}`,
       items: [[code, raw, `${fish}（生の重さ）`], ['01015', 4, '小麦粉'], ['12004', 5, '卵'], ['01079', 8, 'パン粉'], ['14006', Math.round(raw / 10), '揚げ油（吸油）'], ['17012', Math.round(raw * 0.5) / 100, '塩'], ['17002', 8, '中濃ソース']] });
-    if (k === 'shio') DISHES.push({ id: `fish-${fish}-shio`, name: `${fish}の塩焼き`, unit, fish, ord, keys: `${keys} 塩焼き しおやき 焼き魚 焼魚 ${kw('の塩焼き')}`, items: [[yaki, Math.round(raw * yr / 10) / 10, `${fish}（焼き）`]].concat(fish === 'ほっけ' ? [] : [['17012', Math.round(raw) / 100, '塩（魚の重さの1%）']]) });
-    if (k === 'teri') DISHES.push({ id: `fish-${fish}-teri`, name: `${fish}の照り焼き`, unit, fish, ord, keys: `${keys} 照り焼き てりやき 焼き魚 ${kw('の照り焼き')}`, items: [[yaki, Math.round(raw * yr / 10) / 10, `${fish}（焼き）`], ...SEASON_TERI] });
-    if (k === 'nituke') DISHES.push({ id: `fish-${fish}-nituke`, name: `${fish}の煮付け`, unit, fish, ord, keys: `${keys} 煮付け につけ 煮魚 煮つけ ${kw('の煮付け')}`, items: [[ni, Math.round(raw * nr / 10) / 10, `${fish}（煮）`], ...SEASON_NITUKE] });
+    if (k === 'shio') DISHES.push({ id: `fish-${fish}-shio`, name: `${fish}の塩焼き`, unit, fish, ord, keys: `${keys} 塩焼き しおやき 焼き魚 焼魚 ${kw('の塩焼き')}`, items: [[yaki, yW, yLab]].concat(fish === 'ほっけ' ? [] : [['17012', Math.round(raw) / 100, '塩（魚の重さの1%）']]) });
+    if (k === 'teri') DISHES.push({ id: `fish-${fish}-teri`, name: `${fish}の照り焼き`, unit, fish, ord, keys: `${keys} 照り焼き てりやき 焼き魚 ${kw('の照り焼き')}`, items: [[yaki, yW, yLab], ...SEASON_TERI] });
+    if (k === 'nituke') DISHES.push({ id: `fish-${fish}-nituke`, name: `${fish}の煮付け`, unit, fish, ord, keys: `${keys} 煮付け につけ 煮魚 煮つけ ${kw('の煮付け')}`, items: [[ni, nW, nLab], ...SEASON_NITUKE] });
+    if (k === 'miso') DISHES.push({ id: `fish-${fish}-miso`, name: `${fish}のみそ煮`, unit, fish, ord, keys: `${keys} みそ煮 味噌煮 みそに 煮魚 ${kw('のみそ煮')} ${kw('の味噌煮')}`, items: [[ni, nW, nLab], ...SEASON_MISO] });
+    if (k === 'ume') DISHES.push({ id: `fish-${fish}-ume`, name: `${fish}の梅煮`, unit, fish, ord, keys: `${keys} 梅煮 うめに 煮魚 ${kw('の梅煮')}`, items: [[ni, nW, nLab], ...SEASON_UME] });
+    if (k === 'saikyo') DISHES.push({ id: `fish-${fish}-saikyo`, name: `${fish}の西京焼き`, unit, fish, ord, keys: `${keys} 西京焼き さいきょうやき 西京漬け みそ漬け 味噌漬け 焼き魚 ${kw('の西京焼き')} ${kw('の西京漬け')}`, items: [[yaki, yW, yLab], ...SEASON_SAIKYO] });
   });
 }
 
@@ -3055,7 +3084,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.24.3'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.25.0'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
