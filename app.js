@@ -1388,6 +1388,10 @@ const NABE_PRESETS = [
   addGu('soup-consomme', '野菜', [['komatsuna', '小松菜', '06086', 20], ['chingen', 'チンゲン菜', '06160', 30], ['zucchini', 'ズッキーニ', '06116', 30], ['nasu', 'なす', '06191', 30],
     ['kabocha', 'かぼちゃ', '06048', 30], ['daikon', '大根', '06134', 30], ['celery', 'セロリ', '06119', 20], ['okura', 'オクラ', '06032', 15]]);
 }
+{ // サラダの具は、見出しの中で guGroups に書いた順に並べる
+  const sd = DISHES.find(d => d.id === 'salad'), ord = sd.guGroups.flatMap(g => g[1]);
+  sd.gu.sort((x, y) => ord.indexOf(x[0]) - ord.indexOf(y[0]));
+}
 {
   const NABE = DISHES.find(d => d.id === 'nabe');
   for (const p of NABE_PRESETS) DISHES.push(Object.assign({}, NABE, { unit: '1人前' }, p));
@@ -3051,7 +3055,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.24.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.24.3'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
