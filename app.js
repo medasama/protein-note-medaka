@@ -3047,7 +3047,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.24.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.24.1'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -4901,7 +4901,7 @@ function openItemAmount(item, entry, defVal, mlId, opts = {}) {
   }, { editing: !!entry });
 }
 /* 具の見出しの絵（言葉で判断。上にあるものほど優先） */
-const GU_ICO = [[/鶏/, '🍗'], [/豚|牛|肉|ハム|ウインナー/, '🥩'], [/魚|えび|かに|貝|いか|海鮮/, '🐟'], [/卵|豆腐/, '🥚'], [/きのこ/, '🍄'], [/根菜/, '🥕'],
+const GU_ICO = [[/^卵・/, '🥚'], [/チーズ/, '🧀'], [/鶏/, '🍗'], [/豚|牛|肉|ハム|ウインナー/, '🥩'], [/魚|えび|かに|貝|いか|海鮮/, '🐟'], [/卵|豆腐/, '🥚'], [/きのこ/, '🍄'], [/根菜/, '🥕'],
   [/野菜|葉/, '🥬'], [/めん|麺/, '🍜'], [/ごはん|ご飯/, '🍚'], [/しめ/, '🍲'], [/足した/, '➕'], [/天ぷら|天/, '🍤']];
 function guIco(title) { const m = GU_ICO.find(([re]) => re.test(title || '')); return m ? `<span class="gu-ico" aria-hidden="true">${m[1]}</span>` : ''; }
 /* 具のボタン。guGroups があれば「肉」「魚介」などの見出しごとに分けて並べる */
