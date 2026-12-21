@@ -3123,7 +3123,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.26.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.26.1'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3897,7 +3897,7 @@ function guRow(cand, e, nut) {
   if (!d || !d.gu) return '';
   const labels = guFull(d, e.gx).gu.filter(g => (e.gu || []).includes(g[0])).map(g => g[1]);
   const dsh = d.dashi && e.dashi ? dashiName(d, e.dashi) : '';
-  return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">${d.sashimi ? '魚を選ぶ' : '具を選ぶ'} ›</span></div><div class="sub">${dsh ? '味：' + esc(dsh) + '・' : ''}${labels.length ? (d.sashimi ? '' : '具：') + esc(labels.join('・')) : d.sashimi ? 'タップして魚を選んでください' : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
+  return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">${d.sashimi ? '魚を選ぶ' : '具を選ぶ'} ›</span></div><div class="sub">${dsh ? (d.dashiLabel && d.dashiLabel !== '味付け' ? d.dashiLabel : '味') + '：' + esc(dsh) + '・' : ''}${labels.length ? (d.sashimi ? '' : '具：') + esc(labels.join('・')) : d.sashimi ? 'タップして魚を選んでください' : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
 }
 function multiCandAt(key) {
   const [i, j] = key.split(':').map(Number);
