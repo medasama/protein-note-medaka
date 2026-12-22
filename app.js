@@ -3123,7 +3123,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.27.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.27.2'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -5839,7 +5839,7 @@ function setInMeal(s, now) {
   now.forEach(e => { const k = entryKey(e); have.set(k, (have.get(k) || 0) + 1); });
   return s.entries.every(e => { const k = entryKey(e), n = have.get(k) || 0; if (!n) return false; have.set(k, n - 1); return true; });
 }
-/* いつもの：上にマイセット（1タップでまとめて記録）、下によく入れるメニュー（＋で1品ずつ足す）。シートは開いたまま */
+/* いつもの：上にマイセット（1タップでまとめて記録）、下によく入れるメニュー（＋で1品ずつ足す）。1品ずつのときはシートを開いたまま、まとめて記録したら閉じて一番上に戻る（v1.27.2） */
 function openUsual(meal, keep) {
   const body = keep && !$('#sheet').hidden ? $('#sheet .sheet-body') : null;
   const top = body ? body.scrollTop : 0;
@@ -5967,13 +5967,14 @@ function useMealList(list, meal, msg) {
   const ids = [];
   list.forEach(e => { addEntry(viewDate, Object.assign({}, e, { meal })); ids.push(lastAddedId); });
   render();
-  const inUsual = sheetCtx && sheetCtx.usual;
-  if (inUsual) openUsual(meal, true); else closeSheet();
+  // まとめて入れたら、シートを閉じてきょうの画面の一番上（達成率の水槽）に戻る（v1.27.2）
+  closeSheet();
+  window.scrollTo(0, 0);
   // 間違えて押したときにすぐ戻せるように「元に戻す」を付ける（v1.19.1）
   toastUndo(msg, () => {
     ids.forEach(id => removeEntry(viewDate, id));
     render();
-    if (inUsual && !$('#sheet').hidden && sheetCtx && sheetCtx.usual === meal) openUsual(meal, true);
+    if (!$('#sheet').hidden && sheetCtx && sheetCtx.usual === meal) openUsual(meal, true);
     toast('取り消しました');
   });
 }
