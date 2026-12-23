@@ -577,6 +577,8 @@ html.not-today{--muted2:#74574f}
 .gu-add{margin-top:10px;padding:10px;border:1.5px solid var(--primary);border-radius:12px;background:var(--card)}
 .gu-add-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
 .gu-add .search{margin-bottom:6px}
+/* 具を探している間は「記録する」を固定しない（キーボードで狭くなった画面で、入力欄と候補に場所をゆずる） */
+.sheet:has(.gu-add input:focus) .sheet-foot{position:static}
 .gu-res{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--line);padding:9px 2px;color:var(--ink);cursor:pointer}
 .gu-res span:first-child{display:flex;flex-direction:column;min-width:0}
 .gu-res small{font-size:.8rem;color:var(--muted2,var(--muted))}

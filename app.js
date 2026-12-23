@@ -592,13 +592,13 @@ const SOUP_DASHI = [['consomme', 'コンソメ', [['17027', 3.5, '固形ブイ�
       ['chuka', '中華', [['17025', 150, '中華だし'], ['17007', 3, 'しょうゆ'], ['17012', 0.5, '塩']], '中華スープ'],
       ['tomato', 'トマト', [['06184', 80, 'トマト缶'], ['17027', 2.5, '固形ブイヨン']], 'トマトスープ'],
       ['milk', 'ミルク（ポタージュ風）', [['13003', 100, '牛乳'], ['17027', 2, '固形ブイヨン'], ['14017', 3, 'バター']], 'ミルクスープ']];
-const SOUP_GU = [['bacon', 'ベーコン', '11183', 15], ['sausage', 'ウインナー', '11186', 20], ['tori', '鶏もも', '11221', 30], ['buta', '豚肉', '11129', 20],
+const SOUP_GU = [['bacon', 'ベーコン', '11183', 15], ['sausage', 'ウインナー', '11186', 20], ['tori', '鶏もも', '11221', 30], ['torimune', '鶏むね', '11220', 30], ['buta', '豚肉', '11129', 20],
       ['tamago', '卵', '12004', 25], ['tofu', '豆腐', '04032', 30], ['asari', 'あさり', '10281', 20],
       ['tamanegi', '玉ねぎ', '06153', 30], ['kyabetsu', 'キャベツ', '06061', 30], ['ninjin', 'にんじん', '06214', 15], ['jaga', 'じゃがいも', '02017', 30],
       ['hourenso', 'ほうれん草', '06267', 20], ['corn', 'コーン', '06180', 20], ['tomato', 'トマト', '06182', 30], ['broccoli', 'ブロッコリー', '06263', 20],
       ['hakusai', '白菜', '06233', 30], ['moyashi', 'もやし', '06291', 20], ['negi', 'ねぎ', '06226', 10], ['wakame', 'わかめ', '09041', 5],
       ['shimeji', 'しめじ', '08016', 15], ['shiitake', 'しいたけ', '08039', 15], ['enoki', 'えのき', '08001', 15], ['mushroom', 'マッシュルーム', '08031', 15]];
-const SOUP_GROUPS = [['肉・卵・豆腐など', ['bacon', 'sausage', 'tori', 'buta', 'tamago', 'tofu', 'asari']],
+const SOUP_GROUPS = [['肉・卵・豆腐など', ['bacon', 'sausage', 'tori', 'torimune', 'buta', 'tamago', 'tofu', 'asari']],
       ['野菜', ['tamanegi', 'kyabetsu', 'ninjin', 'jaga', 'hourenso', 'corn', 'tomato', 'broccoli', 'hakusai', 'moyashi', 'negi', 'wakame']],
       ['きのこ', ['shimeji', 'shiitake', 'enoki', 'mushroom']]];
 /* 青菜の和え物（おひたし・ごま和え・白和えで共通。青菜はゆでた重さ） */
@@ -756,9 +756,9 @@ const DISHES = [
   // カレーは具を選べる（基本：カレールウ。初期の具は v1.4.38 までの固定の材料と同じ）
   { id: 'curryrice', name: 'カレーライス', unit: '1人前', keys: 'かれー カレー ライス カレーライス ごはん込み 具を選ぶ', items: [['17051', 20, 'カレールウ']],
     guDef: ['buta', 'jaga', 'ninjin', 'tamanegi', 'gohan'],
-    guGroups: [['肉', ['buta', 'tori', 'gyu', 'hikiniku']], ['魚介', ['ebi', 'ika', 'asari']],
+    guGroups: [['肉', ['buta', 'tori', 'torimune', 'gyu', 'hikiniku']], ['魚介', ['ebi', 'ika', 'asari']],
       ['野菜', ['jaga', 'ninjin', 'tamanegi', 'nasu', 'kabocha']], ['ごはん', ['gohan']]],
-    gu: [['buta', '豚肉', '11119', 50], ['tori', '鶏もも', '11221', 50], ['gyu', '牛肉', '11034', 50], ['hikiniku', 'ひき肉', '11230', 50],
+    gu: [['buta', '豚肉', '11119', 50], ['tori', '鶏もも', '11221', 50], ['torimune', '鶏むね', '11220', 50], ['gyu', '牛肉', '11034', 50], ['hikiniku', 'ひき肉', '11230', 50],
       ['ebi', 'えび', '10415', 40], ['ika', 'いか', '10345', 30], ['asari', 'あさり', '10281', 20],
       ['jaga', 'じゃがいも', '02017', 40], ['ninjin', 'にんじん', '06214', 20], ['tamanegi', '玉ねぎ', '06153', 50], ['nasu', 'なす', '06191', 30], ['kabocha', 'かぼちゃ', '06048', 30],
       ['gohan', 'ごはん', '01088', 250]] },
@@ -1010,9 +1010,9 @@ const DISHES = [
   // 焼肉は具を選べる（基本：焼き肉のたれ・油。肉は焼く前の重さ）
   { id: 'yakiniku', name: '焼肉', unit: '1人前', keys: 'やきにく 焼き肉 焼肉 カルビ かるび ロース 具を選ぶ', items: [['17113', 20, '焼き肉のたれ'], ['14006', 3, '油']],
     guDef: ['karubi', 'rosu', 'tamanegi', 'piman'],
-    guGroups: [['肉', ['karubi', 'rosu', 'tan', 'horumon', 'butabara', 'torimomo', 'sausage']], ['野菜・その他', ['tamanegi', 'piman', 'kyabetsu', 'moyashi', 'kabocha', 'shiitake']]],
+    guGroups: [['肉', ['karubi', 'rosu', 'tan', 'horumon', 'butabara', 'torimomo', 'torimune', 'sausage']], ['野菜・その他', ['tamanegi', 'piman', 'kyabetsu', 'moyashi', 'kabocha', 'shiitake']]],
     gu: [['karubi', '牛カルビ', '11046', 60], ['rosu', '牛ロース', '11034', 60], ['tan', '牛タン', '11090', 40], ['horumon', 'ホルモン', '11098', 50],
-      ['butabara', '豚ばら', '11129', 60], ['torimomo', '鶏もも', '11221', 60], ['sausage', 'ウインナー', '11186', 40],
+      ['butabara', '豚ばら', '11129', 60], ['torimomo', '鶏もも', '11221', 60], ['torimune', '鶏むね', '11220', 60], ['sausage', 'ウインナー', '11186', 40],
       ['tamanegi', '玉ねぎ', '06153', 30], ['piman', 'ピーマン', '06245', 20], ['kyabetsu', 'キャベツ', '06061', 30], ['moyashi', 'もやし', '06291', 30],
       ['kabocha', 'かぼちゃ', '06048', 30], ['shiitake', 'しいたけ', '08039', 15]] },
   { id: 'yosenabe', name: '寄せ鍋', unit: '1人前', keys: 'よせなべ 鍋', items: [['10205', 50, 'たら'], ['11221', 50, '鶏もも'], ['10415', 20, 'えび'], ['04032', 60, '豆腐'], ['06233', 80, '白菜'], ['06226', 20, 'ねぎ'], ['08001', 20, 'えのき'], ['17021', 200, 'だし'], ['17007', 10, 'しょうゆ'], ['16025', 5, 'みりん']] },
@@ -1099,8 +1099,8 @@ const DISHES = [
   // ポトフは具を選べる（名前は「ポトフ」のまま。具の量はスープより大きめ）
   { id: 'potofu', name: 'ポトフ', unit: '1人前', keys: 'ぽとふ ポトフ ポトフー 具を選ぶ', items: [['17027', 3.5, '固形ブイヨン'], ['17012', 0.5, '塩']],
     guDef: ['sausage', 'jaga', 'ninjin', 'tamanegi', 'kyabetsu'],
-    guGroups: [['肉', ['sausage', 'bacon', 'tori']], ['野菜', ['jaga', 'ninjin', 'tamanegi', 'kyabetsu', 'kabu', 'broccoli']]],
-    gu: [['sausage', 'ウインナー', '11186', 40], ['bacon', 'ベーコン', '11183', 20], ['tori', '鶏もも', '11221', 60],
+    guGroups: [['肉', ['sausage', 'bacon', 'tori', 'torimune']], ['野菜', ['jaga', 'ninjin', 'tamanegi', 'kyabetsu', 'kabu', 'broccoli']]],
+    gu: [['sausage', 'ウインナー', '11186', 40], ['bacon', 'ベーコン', '11183', 20], ['tori', '鶏もも', '11221', 60], ['torimune', '鶏むね', '11220', 60],
       ['jaga', 'じゃがいも', '02017', 60], ['ninjin', 'にんじん', '06214', 30], ['tamanegi', '玉ねぎ', '06153', 40], ['kyabetsu', 'キャベツ', '06061', 60],
       ['kabu', 'かぶ', '06038', 40], ['broccoli', 'ブロッコリー', '06263', 20]] },
   { id: 'aemono-ohitashi', name: 'おひたし', unit: '1人前（小鉢）', keys: 'おひたし お浸し ほうれん草のおひたし 小松菜のおひたし 青菜 和え物 具を選ぶ', items: [], dashiLabel: '和え方', dashiDef: 'ohitashi', dashi: AEMONO_AE, guDef: ['hourenso'], guGroups: [['青菜・野菜（ゆで）', AEMONO_GR.map(g => g[0])]], gu: AEMONO_GR },
@@ -3123,7 +3123,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.27.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.27.3'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3582,10 +3582,29 @@ function fitSheet() {
   sh.style.height = sh.classList.contains('tall') ? h + 'px' : '';
 }
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', fitSheet);
+  window.visualViewport.addEventListener('resize', () => { fitSheet(); keepFieldVisible(); });
   window.visualViewport.addEventListener('scroll', fitSheet);
 }
 window.addEventListener('resize', fitSheet);
+
+/* 入力中の欄が、シートの見出しや下に固定した「記録する」の裏に隠れないように動かす。
+   「ほかの具を足す」は候補も見えるように、囲みごと上に寄せる（v1.27.3） */
+function keepFieldVisible() {
+  const el = document.activeElement, body = $('#sheet .sheet-body');
+  if (!body || !el || !el.matches('input, textarea, select') || !body.contains(el)) return;
+  const top = body.getBoundingClientRect().top;
+  const add = el.closest('.gu-add');
+  if (add) {
+    body.scrollTop += add.getBoundingClientRect().top - top - 6;
+    const over = el.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom + 70; // 70：キーボードの上の「✓」の帯のぶん
+    if (over > 0) body.scrollTop += over;
+    return;
+  }
+  const foot = $('.sheet-foot', body), r = el.getBoundingClientRect();
+  const bottom = Math.min(body.getBoundingClientRect().bottom, foot && !foot.contains(el) ? foot.getBoundingClientRect().top : Infinity);
+  if (r.top < top + 6 || r.bottom > bottom - 6) body.scrollTop += (r.top + r.bottom) / 2 - (top + bottom) / 2;
+}
+document.addEventListener('focusin', ev => { if (ev.target.closest && ev.target.closest('#sheet .sheet-body')) setTimeout(keepFieldVisible, 350); }); // キーボードが出終わるころにもう一度
 
 function openSheet(title, bodyHtml, onMount, opts = {}) {
   const sh = $('#sheet');
@@ -5182,7 +5201,7 @@ function guJumpPill() {
 function bindGuBox() {
   const q = $('#guQ');
   if (q) {
-    q.addEventListener('input', () => { sheetCtx.guQ = q.value; const r = $('#guRes'); if (r) r.innerHTML = guAddResults(q.value); });
+    q.addEventListener('input', () => { sheetCtx.guQ = q.value; const r = $('#guRes'); if (r) r.innerHTML = guAddResults(q.value); keepFieldVisible(); });
     q.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); q.blur(); } });
   }
   ['guMn', 'guMp', 'guMk'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('input', () => { sheetCtx.guMan = { n: $('#guMn').value, p: $('#guMp').value, kcal: $('#guMk').value }; }); });
@@ -6220,7 +6239,7 @@ document.addEventListener('click', ev => {
     sheetCtx.guAdd = ds.guadd === '0' ? null : ds.guadd === 'manual' ? 'manual' : 'search';
     if (sheetCtx.guAdd === 'manual' && !sheetCtx.guMan) sheetCtx.guMan = { n: sheetCtx.guQ || '' };
     renderGuBox();
-    const f = $(sheetCtx.guAdd === 'manual' ? '#guMp' : '#guQ'); if (f) f.focus();
+    const f = $(sheetCtx.guAdd === 'manual' ? '#guMp' : '#guQ'); if (f) { f.focus({ preventScroll: true }); keepFieldVisible(); }
     return;
   }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guxpick) { guAddPick(ds.guxpick); return; }
