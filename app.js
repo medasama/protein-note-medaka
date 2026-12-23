@@ -2705,11 +2705,43 @@ function xmasNight() {
   document.body.classList.toggle('xm-night', !!xmasDay() && (q.endsWith('n') || h >= 17 || h < 6));
 }
 setInterval(xmasNight, 60000);
+// ツリーのキラキラ（v1.28.0）：背景の絵に重ねる。電球と小さい光は6つの組に分けて順番に光らせ、大きい光は1つずつ瞬かせる。
+// 位置は背景の絵（390×150）と同じ座標。毎回同じ並びになるよう、乱数は決まった種から作る
+const XMAS_TWINKLE_HTML = (() => {
+  let seed = 2026;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const star = (x, y, r) => { const k = r * 0.16; return `M${x} ${(y - r).toFixed(1)}L${(x + k).toFixed(1)} ${(y - k).toFixed(1)}L${(x + r).toFixed(1)} ${y}L${(x + k).toFixed(1)} ${(y + k).toFixed(1)}L${x} ${(y + r).toFixed(1)}L${(x - k).toFixed(1)} ${(y + k).toFixed(1)}L${(x - r).toFixed(1)} ${y}L${(x - k).toFixed(1)} ${(y - k).toFixed(1)}Z`; };
+  // ツリーの中の点：下ほど広い
+  const inTree = () => { const y = 34 + 84 * Math.sqrt(rnd()); return [+(195 + (rnd() * 2 - 1) * (y - 22) * 0.44).toFixed(1), +y.toFixed(1)]; };
+  const bulbs = ['#ffe27a', '#ff7f92', '#8fd6ff', '#ffffff', '#ffb95e', '#c9a4ff'];
+  let html = '';
+  for (let g = 0; g < 6; g++) {
+    let d = '';
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = inTree(), c = bulbs[(g + i) % 6];
+      d += `<circle cx="${x}" cy="${y}" r="4.2" fill="${c}" opacity=".35"/><circle cx="${x}" cy="${y}" r="1.9" fill="${c}"/>`;
+    }
+    for (let i = 0; i < 5; i++) { const [x, y] = inTree(); d += `<path d="${star(x, y, 3.5 + rnd() * 2.5)}" fill="#fffbe0"/>`; }
+    // ツリーのまわりに舞う光
+    for (let i = 0; i < 4; i++) {
+      const y = +(14 + rnd() * 98).toFixed(1), side = rnd() < 0.5 ? -1 : 1;
+      d += `<path class="o" d="${star(+(195 + side * ((y - 22) * 0.5 + 10 + rnd() * 34)).toFixed(1), y, 2.5 + rnd() * 3)}"/>`;
+    }
+    html += `<svg class="g" viewBox="0 0 390 150" style="animation-delay:-${(g * 0.37).toFixed(2)}s;animation-duration:${(1.7 + (g % 3) * 0.35).toFixed(2)}s">${d}</svg>`;
+  }
+  // 大きい光：[x, y, 大きさ]
+  [[195, 19, 40], [181, 47, 17], [208, 58, 20], [172, 73, 20], [197, 79, 16], [222, 82, 21], [163, 97, 18], [188, 101, 22], [212, 105, 18], [236, 114, 20], [158, 117, 17], [150, 60, 15], [240, 50, 17], [225, 28, 13], [163, 32, 13],
+   [195, 36, 18], [186, 64, 15], [214, 72, 15], [178, 88, 17], [205, 93, 24], [228, 100, 16], [172, 111, 22], [196, 116, 18], [252, 78, 18], [139, 84, 16], [147, 104, 14], [222, 46, 16]]
+    .forEach(([x, y, r], i) => {
+      html += `<svg class="k${i ? '' : ' top'}" viewBox="-10 -10 20 20" style="left:${(x / 3.9).toFixed(2)}%;top:${(y / 1.5).toFixed(2)}%;width:${(r * 1.25 / 3.9).toFixed(2)}%;animation-delay:-${((i * 0.83) % 2.6).toFixed(2)}s"><path d="${star(0, 0, 9.5)}"/></svg>`;
+    });
+  return `<div class="xm-tw" aria-hidden="true"><div><i></i>${html}</div></div>`;
+})();
 // 24・25日のいちばん上の絵（v1.16.6）：左のサンタのめだかさまはボタン。触ると、ひとことのめだかと同じ動きで真ん中に大きく跳ねて戻る
 function xmasTopHtml() {
   const xd = xmasDay();
   if (!xd || viewDate !== todayStr()) return '';
-  return `<div class="xm-top"><button class="hop xm-top-m" data-hop="1" aria-label="サンタのめだかさま"><img src="characters/medaka-c${xd === '24' ? 29 : 30}.png" alt=""></button></div>`;
+  return `<div class="xm-top">${XMAS_TWINKLE_HTML}<button class="hop xm-top-m" data-hop="1" aria-label="サンタのめだかさま"><img src="characters/medaka-c${xd === '24' ? 29 : 30}.png" alt=""></button></div>`;
 }
 // クリスマスのごちそうボタン（v1.23.0）：12/22〜25 だけ、夕食と間食に出す。?xmas=24 などで試し見
 const XMAS_MENU_MEALS = ['d', 's'];
@@ -3123,7 +3155,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.27.3'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.28.0'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す

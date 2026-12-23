@@ -983,6 +983,20 @@ body.xmas .tabbar{background:#fff}
 /* いちばん上の絵（v1.16.6）：背景はツリー・プレゼント・つり下げベル、左のめだかさまはボタン */
 .xm-top{position:relative;height:150px;margin:-12px -14px 16px;border-radius:0 0 24px 24px;background:url(characters/xmas-bn-day.svg) center/cover no-repeat}
 body.xmas.xm-night .xm-top{background-image:url(characters/xmas-bn-night.svg)}
+/* ツリーのキラキラ（v1.28.0）：中の箱は背景の cover と同じ大きさ・位置にそろえる */
+.xm-tw{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.xm-tw>div{position:absolute;left:50%;top:50%;width:max(100%,390px);aspect-ratio:390/150;transform:translate(-50%,-50%)}
+.xm-tw i{position:absolute;left:25%;top:-10%;width:50%;height:120%;background:radial-gradient(closest-side,rgba(255,226,130,.36),rgba(255,226,130,0));animation:xmGlow 3.2s ease-in-out infinite}
+.xm-tw svg{position:absolute;display:block}
+.xm-tw .g{inset:0;width:100%;height:100%;animation:xmGlow 2s ease-in-out infinite}
+.xm-tw .o{fill:#e9a800}
+body.xmas.xm-night .xm-tw .o{fill:#ffe89a}
+.xm-tw .k{aspect-ratio:1;overflow:visible;margin:0;translate:-50% -50%;animation:xmSpark 2.6s ease-in-out infinite}
+.xm-tw .k path{fill:#fff;stroke:#ffd44d;stroke-width:.7;stroke-linejoin:round}
+.xm-tw .k.top{animation-duration:2s}
+@keyframes xmGlow{0%,100%{opacity:.12}50%{opacity:1}}
+@keyframes xmSpark{0%,75%,100%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.xm-tw .g,.xm-tw i{animation:none;opacity:.8}.xm-tw .k{animation:none;opacity:.9;transform:scale(.6)}}
 .xm-top-m{position:absolute;left:14px;bottom:6px}
 .xm-top-m img{height:132px;width:auto}
 .hito-xm.hito-m1 img{width:62px}.hito-xm.hito-m2 img{width:72px}.hito-xm.hito-m3 img{width:80px}.hito-xm.hito-m4 img{width:86px}
