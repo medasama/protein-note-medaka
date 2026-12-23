@@ -973,6 +973,9 @@ body.xmas .tabbar button.active{color:#d6323e}
 body.xmas{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 60px)}
 
 html:has(body.xmas){background:#eaf2fa}
+/* 立体の部品（ボタン・入力欄）の色も決める。決めないとスマホの明暗の設定の色が残り、文字が読めなくなる（v1.28.1） */
+body.xmas{--raise-top:#ffffff;--raise-hi:rgba(255,255,255,.95);--raise-edge:#b5cadb;--raise-shadow:rgba(30,60,90,.16);--inset:rgba(30,60,90,.14);--input-bg:#ffffff;--on-top:#3f8a5c;--on-ink:#ffffff;--btn-edge:#8f1f29;--muted2:#5e7489}
+body.xmas .appbar h1{color:#fff8e3}
 body.xmas{--bg:#eaf2fa;--card:#ffffff;--card-soft:#f5f9fc;--ink:#273a4d;--muted:#5e7489;--line:#d8e4ee;--primary:#245637;--primary-soft:#dcebdc;--accent:#d6323e;--accent-soft:#fbe3e5;--track:#e2ebf3;--seg-bg:#e6eef6;--chip-bg:#e6eef6;--wave:none;
   background:linear-gradient(#dbe8f5,#f3f8fc 50%,#fff)}
 body.xmas .btn.ghost{color:#245637;border-color:#245637;background:#fff}
@@ -1005,6 +1008,7 @@ body.xmas.xm-night .xm-tw .o{fill:#ffe89a}
 /* 夜（12/24・25の17時〜翌6時、v1.15.3。スマホのダークモードには関係なく時刻で切り替える） */
 
 html:has(body.xmas.xm-night.xm-night){background:#0e1a30}
+body.xmas.xm-night{--raise-top:#2b416a;--raise-hi:rgba(255,255,255,.16);--raise-edge:#081122;--raise-shadow:rgba(0,0,0,.45);--inset:rgba(0,0,0,.45);--input-bg:#101d38;--on-top:#ffe08a;--on-ink:#0e1a30}
 body.xmas.xm-night{--bg:#0e1a30;--card:#172846;--card-soft:#1c3052;--ink:#eef3ff;--muted:#a9b8d6;--muted2:#b9c6e0;--line:#2b416a;--primary:#f2c14e;--primary-soft:#2a3a5a;--accent:#ff9db0;--accent-soft:#3b2340;--track:#24385c;--seg-bg:#1f3358;--chip-bg:#1f3358;--wave:none;
   background:radial-gradient(circle at 12% 18%,rgba(255,214,120,.18) 0 28px,transparent 30px),radial-gradient(circle at 85% 40%,rgba(255,150,180,.14) 0 36px,transparent 38px),radial-gradient(circle at 70% 75%,rgba(140,200,255,.14) 0 30px,transparent 32px),#0e1a30;background-attachment:fixed}
 body.xmas.xm-night .card::before{background:radial-gradient(circle at 10% 70%,#eef4ff 6px,transparent 7px),radial-gradient(circle at 35% 50%,#eef4ff 8px,transparent 9px),radial-gradient(circle at 62% 65%,#eef4ff 7px,transparent 8px),radial-gradient(circle at 88% 55%,#eef4ff 8px,transparent 9px),#eef4ff}
