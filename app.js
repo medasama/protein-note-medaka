@@ -2963,7 +2963,7 @@ const ZUKAN = [
   { id: 'xmas26a', group: 'クリスマス', name: '2026クリスマス達成めだか', img: 'medaka-c28.png', how: '2026年12月24日か25日に推奨量に届いたら会える', msg: 'ジングルベ〜ル、たんぱく質〜♪' }, // v1.15.1：24・25日だけのごほうび（期間で初めての達成は達成マッチョめだか）
   { id: 'xmasT24', group: 'クリスマス', name: '2026クリスマスイブの煙突めだか', img: 'medaka-c29.png', how: '2026年12月24日にひらいたら会える', silent: true },
   { id: 'xmasH24', group: 'クリスマス', name: '2026クリスマスイブのトナカイめだか', img: 'medaka-c31.png', how: '2026年12月24日にひらいたら会える', silent: true },
-  { id: 'xmasT25', group: 'クリスマス', name: '2026クリスマスの袋めだか', img: 'medaka-c30.png', how: '2026年12月25日にひらいたら会える', silent: true },
+  { id: 'xmasT25', group: 'クリスマス', name: '2026クリスマスのサンタめだか', img: 'medaka-c30.png', how: '2026年12月25日にひらいたら会える', silent: true },
   { id: 'xmasH25', group: 'クリスマス', name: '2026クリスマスのトナカイめだか', img: 'medaka-c32.png', how: '2026年12月25日にひらいたら会える', silent: true },
   { id: 't3', group: '合計', name: '合計3日達成めだか', img: 'medaka-c03.png', need: 3, msg: '合計3日達成！すごいね！' },
   { id: 't7', group: '合計', name: '合計7日達成めだか', img: 'medaka-c04.png', need: 7, msg: '合計7日達成！！おめでとう！' },
@@ -3261,7 +3261,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.30.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.30.1'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
