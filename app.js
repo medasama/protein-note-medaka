@@ -700,6 +700,61 @@ const SUSHI_TEMAKI = [
   ['temaki-tamago', '玉子', 'たまご 玉子 卵 たまご焼き 厚焼き', [['12018', 25, '厚焼き卵']]],
   ['temaki-yakiniku', '焼肉', 'やきにく 焼肉 焼き肉 カルビ 牛肉', [['11252', 20, '牛カルビ（焼き）'], ['17113', 5, '焼肉のたれ'], ['06315', 5, 'サニーレタス']], 0],
 ];
+/* お寿司（具を選ぶ）v1.30.0：家でお寿司を食べたとき用。にぎり・軍艦・手巻きは、上のネタの表をそのまま使い、ネタごとに貫・本を数える（count）。
+   1貫（1本）＝シャリ・ネタ・のり・しょうゆ込みの重さなので、1つずつ記録したときと同じ値になる */
+const sushiCountGu = (list, base, unit, first) => list.map(([id, neta, , items]) => {
+  const all = [...base, ...items], w = all.reduce((t, x) => t + x[1], 0);
+  return [id, neta, items[0][0], w * first, all.map(([c, g, l]) => [c, g / w, l.replace(/（.*$/, '')]), [w, unit]];
+});
+const SUSHI_G_MAGURO = ['まぐろ・サーモン', ['maguro', 'tekka', 'chutoro', 'ootoro', 'negitoro', 'torotaku', 'salmon', 'salmonavo']];
+const sushiGroups = (list, groups) => {
+  const keys = list.map(x => x[0]), short = k => k.replace(/^(sushi|temaki)-/, '');
+  const gs = groups.map(([t, ks]) => [t, keys.filter(k => ks.includes(short(k)))]).filter(g => g[1].length);
+  const rest = keys.filter(k => !gs.some(g => g[1].includes(k)));
+  return rest.length ? gs.concat([['そのほか', rest]]) : gs;
+};
+const SUSHI_NIGIRI_GU = SUSHI_NIGIRI.flatMap(x => sushiCountGu([x], [...shari(x[4] || 20), ['17007', 1, 'しょうゆ']], '貫', 2));
+const SUSHI_GUNKAN_GU = sushiCountGu(SUSHI_GUNKAN, [...shari(18), ['09004', 1, 'のり'], ['17007', 1, 'しょうゆ']], '貫', 2);
+const SUSHI_TEMAKI_GU = SUSHI_TEMAKI.flatMap(x => sushiCountGu([x], [...shari(40, '17103'), ['09004', 1.5, 'のり'], ...(x[4] === 0 ? [] : [['17007', 2, 'しょうゆ']])], '本', 1));
+const SUSHI_PICK = [
+  { id: 'maki-pick', name: '巻き寿司', unit: '1本', chips: [0.25, 0.5, 1, 1.5, 2, 3], pick: true, pickTag: '具を選ぶ', pickHint: '巻いた具をタップして選んでください',
+    firstFor: ['巻き寿司', '巻寿司', 'まきずし', '巻きずし', 'のり巻き', '寿司', 'すし', 'お寿司', 'おすし', '鮨'].map(norm),
+    keys: `${SUSHI_K} 巻き寿司 巻寿司 まきずし 巻きずし のり巻き 中巻き 太巻き 細巻き 具を選ぶ`, items: [],
+    guNote: '1本は、細巻き6切れ・中巻きと太巻き8切れくらいです。食べた分が半分なら0.5と入れてください。',
+    dashiLabel: '巻き方', dashiDef: 'chu', dashi: [
+      ['hoso', '細巻き', [...shari(80, '17103'), ['09004', 1.5, 'のり（半分）'], ['17007', 2, 'しょうゆ']]],
+      ['chu', '中巻き', [...shari(120, '17103'), ['09004', 3, 'のり'], ['17007', 4, 'しょうゆ']]],
+      ['futo', '太巻き', [...shari(240, '17103'), ['09004', 3, 'のり'], ['17007', 6, 'しょうゆ']]]],
+    guDef: [], guGroups: [
+      ['魚介', ['maguro', 'negitoro', 'salmon', 'hamachi', 'tai', 'ika', 'ebi', 'kanikama', 'tuna', 'anago', 'unagi', 'ikura', 'mentaiko']],
+      ['卵・肉・納豆', ['tamago', 'karubi', 'tonkatsu', 'karaage', 'ham', 'natto', 'creamcheese']],
+      ['野菜・漬物', ['kyuri', 'avocado', 'lettuce', 'shiso', 'kaiware', 'corn', 'takuan', 'kanpyo', 'shiitake', 'ume', 'kimchi', 'negi']],
+      ['味付け', ['mayo', 'goma', 'yakinikutare', 'denbu']]],
+    gu: [['maguro', 'まぐろ', '10253', 25, null, 'g'], ['negitoro', 'ねぎとろ', '10254', 25, [['10254', 0.7, 'とろ'], ['10253', 0.3, '赤身']], 'g'], ['salmon', 'サーモン', '10130', 25, null, 'g'],
+      ['hamachi', 'はまち', '10411', 25, null, 'g'], ['tai', 'たい', '10408', 20, null, 'g'], ['ika', 'いか', '10345', 20, null, 'g'], ['ebi', 'えび', '10322', 20, null, 'g'],
+      ['kanikama', 'かにかま', '10376', 20], ['tuna', 'ツナ', '10263', 25, null, 'g'], ['anago', 'あなご', '10016', 20, null, 'g'], ['unagi', 'うなぎ', '10070', 25, null, 'g'],
+      ['ikura', 'いくら', '10140', 12, null, 'g'], ['mentaiko', '明太子', '10204', 10, null, 'g'],
+      ['tamago', '玉子焼き', '12018', 25, null, 'g'], ['karubi', '焼肉（牛カルビ）', '11252', 30, null, 'g'], ['tonkatsu', 'とんかつ', '11276', 50, null, 'g'], ['karaage', 'から揚げ', '11289', 50, null, 'g'],
+      ['ham', 'ハム', '11176', 15, null, 'g'], ['natto', '納豆', '04046', 25, null, 'g'], ['creamcheese', 'クリームチーズ', '13035', 15, null, 'g'],
+      ['kyuri', 'きゅうり', '06065', 15], ['avocado', 'アボカド', '07006', 25], ['lettuce', 'レタス', '06312', 8], ['shiso', 'しそ', '06095', 1], ['kaiware', 'かいわれ', '06128', 4], ['corn', 'コーン', '06180', 15],
+      ['takuan', 'たくあん', '06138', 15], ['kanpyo', 'かんぴょう', '06364', 12], ['shiitake', 'しいたけ（甘煮）', '08053', 12], ['ume', '梅肉', '07023', 4], ['kimchi', 'キムチ', '06236', 20], ['negi', 'ねぎ', '06227', 2],
+      ['mayo', 'マヨネーズ', '17042', 8], ['goma', 'ごま', '05018', 1], ['yakinikutare', '焼肉のたれ', '17113', 8], ['denbu', '桜でんぶ', '10448', 4]] },
+  { id: 'nigiri-pick', name: 'にぎり寿司', unit: '1人前', pick: true, count: true, pickTag: 'ネタを選ぶ', pickHint: '食べたネタをタップして選んでください',
+    firstFor: ['にぎり寿司', '握り寿司', 'にぎり', '握り', '寿司', 'すし', 'お寿司', 'おすし', '鮨', '回転寿司'].map(norm),
+    keys: `${SUSHI_K} にぎり にぎり寿司 握り 握り寿司 ネタ 具を選ぶ`, items: [], guDef: [], gu: SUSHI_NIGIRI_GU,
+    guNote: '1貫はシャリ20g（玉子は15g）の目安で、しょうゆも入っています。',
+    guGroups: sushiGroups(SUSHI_NIGIRI, [SUSHI_G_MAGURO, ['そのほかの魚', ['hamachi', 'buri', 'kanpachi', 'tai', 'hirame', 'katsuo', 'aji', 'iwashi', 'shimesaba']], ['いか・えび・貝など', ['ika', 'tako', 'ebi', 'amaebi', 'hotate', 'akagai']], ['あなご・うなぎ・玉子', ['anago', 'unagi', 'tamago']]]) },
+  { id: 'gunkan-pick', name: '軍艦巻き', unit: '1人前', pick: true, count: true, pickTag: 'ネタを選ぶ', pickHint: '食べたネタをタップして選んでください',
+    firstFor: ['軍艦', '軍艦巻き', 'ぐんかん', '寿司', 'すし', 'お寿司', 'おすし', '鮨', '回転寿司'].map(norm),
+    keys: `${SUSHI_K} ぐんかん 軍艦 軍艦巻き ネタ 具を選ぶ`, items: [], guDef: [], gu: SUSHI_GUNKAN_GU,
+    guNote: '1貫はシャリ18gの目安で、のりとしょうゆも入っています。',
+    guGroups: sushiGroups(SUSHI_GUNKAN, [['魚・魚卵など', ['ikura', 'uni', 'negitoro', 'torotaku', 'shirasu', 'mentaiko']]]) },
+  { id: 'temaki-pick', name: '手巻き寿司（具と本数）', short: '手巻き寿司', unit: '1人前', pick: true, count: true, pickTag: '具を選ぶ', pickHint: '巻いた具をタップして選んでください',
+    firstFor: ['手巻き寿司', '手巻き', '手巻', 'てまきずし', 'てまき', '寿司', 'すし', 'お寿司', 'おすし', '鮨'].map(norm),
+    keys: `${SUSHI_K} てまきずし 手巻き寿司 手巻き 手巻 のり巻き 具を選ぶ`, items: [], guDef: [], gu: SUSHI_TEMAKI_GU,
+    guNote: '1本はシャリ40g・のり半分の目安です。',
+    guGroups: sushiGroups(SUSHI_TEMAKI, [SUSHI_G_MAGURO, ['いか・えび・貝・いくらなど', ['ebi', 'ika', 'hotate', 'ikura', 'kanikama', 'tunamayo']]]) },
+];
 /* 焼き鳥（v1.4.52）。1本の生の重さ。たれ＝成分表の「焼き鳥のたれ」、塩＝生の重さの1.3%くらい */
 // [id（たれ）, 部位, 探す言葉, 材料, 注記]
 const YAKITORI = [
@@ -808,6 +863,7 @@ const DISHES = [
   { id: 'onigiri-tuna', name: 'おにぎり（ツナマヨ）', unit: '1個', keys: 'おにぎり つなまよ ツナ', items: [['01111', 100, 'おにぎり'], ['10263', 15, 'ツナ'], ['17042', 5, 'マヨネーズ'], ['09004', 1, 'のり']] },
   { id: 'onigiri-ume', name: 'おにぎり（梅）', unit: '1個', keys: 'おにぎり うめ 梅', items: [['01111', 100, 'おにぎり'], ['09004', 1, 'のり'], ['07022', 5, '梅干し']] },
   // 寿司（v1.4.51）
+  ...SUSHI_PICK, // 具・ネタを選ぶ（v1.30.0）
   { id: 'sushi-moriawase', name: 'にぎり寿司 盛り合わせ（10貫）', unit: '1人前', keys: `${SUSHI_K} にぎり にぎり寿司 握り 盛り合わせ 盛合せ 並 上 出前 パック`, items: [...shari(200), ['10253', 24, 'まぐろ（2貫）'], ['10130', 12, 'サーモン'], ['10411', 12, 'はまち'], ['10408', 10, 'たい'], ['10345', 10, 'いか'], ['10322', 10, 'えび'], ['12018', 20, '玉子'], ['10140', 12, 'いくら（軍艦）'], ['09004', 1, 'のり'], ['17007', 8, 'しょうゆ'], ['06105', 5, 'がり']] },
   { id: 'chirashi', name: 'ちらし寿司（五目ちらし）', unit: '1人前', keys: `${SUSHI_K} ちらしずし ちらし寿司 ちらし 五目ちらし 五目寿司 ばら寿司 ひな祭り`, items: [...shari(200, '17101'), ['06214', 10, 'にんじん'], ['08013', 2, '干ししいたけ'], ['06056', 2, 'かんぴょう（乾）'], ['06317', 10, 'れんこん'], ['04040', 5, '油揚げ'], ['03003', 3, '砂糖（具の煮汁）'], ['17007', 4, 'しょうゆ（具の煮汁）'], ['12004', 25, '卵（錦糸卵）'], ['14006', 1, '油'], ['10322', 15, 'えび'], ['06021', 5, '絹さや'], ['10448', 3, '桜でんぶ'], ['09004', 0.5, 'きざみのり']] },
   { id: 'kaisenchirashi', name: '海鮮ちらし', unit: '1人前', keys: `${SUSHI_K} かいせんちらし 海鮮ちらし ちらし ちらし寿司 刺身 さしみ`, items: [...shari(200, '17101'), ['10253', 25, 'まぐろ'], ['10130', 15, 'サーモン'], ['10345', 10, 'いか'], ['10322', 10, 'えび'], ['10140', 8, 'いくら'], ['12018', 15, '玉子'], ['06065', 5, 'きゅうり'], ['09004', 0.5, 'のり'], ['17007', 6, 'しょうゆ']] },
@@ -1975,9 +2031,9 @@ function guDishItem(d, sel, opt) {
   const items = base.concat(gus.flatMap(g => g[4] ? g[4].map(([c, r, l]) => [c, r1(guGrams(g, ga2) * r), `${g[1]}（${l}）`]) : [[g[2], guGrams(g, ga2), g[1]]]));
   const it = dishItem(Object.assign({}, d, { gu: null, items }));
   if (!it) return null;
-  const labels = gus.map(g => g[1]);
+  const labels = gus.map(g => d.count ? `${g[1]}${fmt(guAmt(g, ga2))}${guSpec(g).u || 'g'}` : g[1]); // お寿司は「まぐろ2貫」のように数も
   const head = dsh && !dsh[3] && dashi !== d.dashiDef ? dsh[1].replace(/^寄せ鍋（(.+)）$/, '$1') + '・' : ''; // 名前の中は「だし・ポン酢」のように短く
-  const base0 = dsh && dsh[3] ? dsh[3] : d.name; // スープは味で名前が変わる（豆乳スープ など）
+  const base0 = dsh && dsh[3] ? dsh[3] : d.short || d.name; // スープは味で名前が変わる（豆乳スープ など）
   return Object.assign(it, { name: `${base0}（${head}${labels.length ? labels.join('・') : '具なし'}）`, title: base0, sel, ga: ga2, dashi, gx: gx.length ? gx : undefined, guBase: base, guItems: items });
 }
 /* 複数選んだ味付けを1つにまとめる：[key, 名前（・でつなぐ）, 材料] */
@@ -1993,7 +2049,7 @@ function dishNote(id, item) {
   if (d0.gu) {
     const it = item && item.guBase ? item : guDishItem(d0);
     const base = it.guBase.map(([, w, l]) => `${l}${w}g`).join('、');
-    return (base ? `${d0.dashiLabel && d0.dashiLabel !== '味付け' ? d0.dashiLabel : '味付け'}（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}材料ごとに食品成分表から計算した目安です。`;
+    return (base ? `${d0.dashiLabel && d0.dashiLabel !== '味付け' ? d0.dashiLabel : '味付け'}（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}${d0.guNote || ''}材料ごとに食品成分表から計算した目安です。`;
   }
   const d = d0;
   if (d.eatout) return `外食をざっくり入れるための目安です。ふつう＝${d.eatoutDesc}くらい（大皿を分けたときは自分の分）。かるめはその7割、しっかりは1.3倍で計算しています。見本の料理を食品成分表で計算した値なので、お店や頼んだものによって変わります。お酒は入っていないので、飲んだときは外食の画面の「お酒」から記録してください。`;
@@ -2013,7 +2069,7 @@ function dishDefVal(d) { return (state.recent['dish:' + d.id] || {}).v || d.defV
 function dishRow(it) {
   return `<button class="food" data-dishpick="${it.id}">
     <span class="nm"><div>${esc(it.sel && !it.sel.length ? it.title : it.name)}</div><div class="sub">${it.brand ? (EATOUT_SRC.includes(it.brand) ? '外食（公式発表値）' : '市販品（公式発表値）') : /^eatout-/.test(it.id) ? '外食（ざっくり）' : '料理の目安'}・${esc(it.unit)}</div></span>
-    ${it.sel && !it.sel.length ? '<span class="p">具を選ぶ</span>' : `<span class="p">${fmt(it.protein)}g<small>/${esc(it.unit.replace(/^1/, ''))}</small></span>`}</button>`;
+    ${it.sel && !it.sel.length ? `<span class="p">${(DISHES.find(x => x.id === it.id) || {}).pickTag || '具を選ぶ'}</span>` : `<span class="p">${fmt(it.protein)}g<small>/${esc(it.unit.replace(/^1/, ''))}</small></span>`}</button>`;
 }
 /* 料理の種類を表す言葉：この言葉で探したときは、料理を食材より先に出す（「刺身」で 生の食材＝バナナ などが先に出ないように） */
 const DISH_FIRST = new Set(['スープ', '豚汁', 'とん汁', 'とんじる', 'ぶたじる', 'ぶた汁', '刺身', 'さしみ', 'お刺身', '和え物', 'あえもの', '寿司', 'すし', 'お寿司', 'おすし', '鮨', '回転寿司', '軍艦', '巻き寿司', '巻寿司', 'まきずし', 'のり巻き', '細巻き', 'ちらし', '焼き鳥', 'やきとり', '焼鳥', '串焼き', 'くしやき', 'ハツ', 'はつ', '砂肝', 'すなぎも', '砂ずり', 'なんこつ', '軟骨', '鶏皮', 'とり皮', 'とりかわ', '鳥皮', 'サプリ', 'サプリメント', 'ビタミン剤'].map(norm));
@@ -2604,7 +2660,7 @@ const STAPLE_CODES = new Set(STAPLES.map(s => s.code));
 const STD_FIRST = { 'ハンバーグ': ['18050', '18051'], 'ビール': ['16006'] }; // 言葉を広げたとき（「黒ビール」→「ビール」）は使わない
 const STD_FIRST_N = new Map(Object.entries(STD_FIRST).map(([k, v]) => [norm(k), v]));
 // 同じく、料理（具を選ぶ料理など）を先頭にしたいもの：探した言葉 → 料理のid（「グラタン」でえびグラタンより先にマカロニグラタン）
-const STD_DISH = { 'サンドイッチ': 'sandwich', 'サンドウィッチ': 'sandwich', 'サンド': 'sandwich', 'サラダ': 'salad', 'さらだ': 'salad', '野菜サラダ': 'salad', 'グリーンサラダ': 'salad', 'グラタン': 'gratin', 'お好み焼き': 'okonomi', 'お好み焼': 'okonomi', 'おこのみやき': 'okonomi', 'お好み': 'okonomi' };
+const STD_DISH = { '手巻き寿司': 'temaki-pick', 'サンドイッチ': 'sandwich', 'サンドウィッチ': 'sandwich', 'サンド': 'sandwich', 'サラダ': 'salad', 'さらだ': 'salad', '野菜サラダ': 'salad', 'グリーンサラダ': 'salad', 'グラタン': 'gratin', 'お好み焼き': 'okonomi', 'お好み焼': 'okonomi', 'おこのみやき': 'okonomi', 'お好み': 'okonomi' };
 const STD_DISH_N = new Map(Object.entries(STD_DISH).map(([k, v]) => [norm(k), v]));
 /* 並び順の考え方（小さいほど上）
    1. 最近使った食材（よく使う食材は少しだけ優先）
@@ -2811,6 +2867,7 @@ const XMAS_MENU = [
   ['🍗', 'チキン', [['xm-chickenleg', '骨付きローストチキン'], ['xm-momo', 'もも肉（骨なし・焼き）'], ['xm-roastchicken', 'ローストチキン（切り分け）'], ['kfc-original', 'ケンタッキー オリジナルチキン'], ['kfc-boneless-orig', 'ケンタッキー 骨なし']]],
   ['🎂', 'ケーキ', [['sw-shortcake', 'いちごのショートケーキ'], ['sw-buche', 'ブッシュドノエル'], ['sw-gateauchoco', 'ガトーショコラ'], ['sw-rollcake', 'ロールケーキ'], ['sw-montblanc', 'モンブラン'], ['sw-stollen', 'シュトーレン']]],
   ['🍽', 'ごちそう', [['xm-roastbeef', 'ローストビーフ'], ['xm-hors', 'オードブル盛り合わせ'], ['pizza', 'ピザ'], ['gratin', 'グラタン'], ['doria', 'ドリア'], ['creamstew', 'クリームシチュー'], ['xm-meatpie', 'ミートパイ'], ['xm-cornsoup', 'コーンスープ']]],
+  ['🍣', 'お寿司（具やネタを選ぶ）', [['maki-pick', '巻き寿司'], ['nigiri-pick', 'にぎり寿司'], ['gunkan-pick', '軍艦巻き'], ['temaki-pick', '手巻き寿司']]],
   ['🍣', '手巻き寿司', [['temaki', '具いろいろ'], ['temaki-tekka', 'まぐろ（鉄火）'], ['temaki-negitoro', 'ねぎとろ'], ['temaki-salmon', 'サーモン'], ['temaki-salmonavo', 'サーモンアボカド'], ['temaki-ebi', 'えび'], ['temaki-ika', 'いか'], ['temaki-ikura', 'いくら'], ['temaki-tunamayo', 'ツナマヨ'], ['temaki-kanikama', 'かにかまサラダ'], ['temaki-tamago', '玉子'], ['temaki-yakiniku', '焼肉']]],
   ['🍣', '巻き寿司', [['maki-tekka', '鉄火巻き'], ['maki-negitoro', 'ねぎとろ巻き'], ['futo-salmonsalad', 'サーモンサラダ巻き'], ['futo-ebisalad', 'えびサラダ巻き'], ['futo-california', 'カリフォルニアロール'], ['futo-kaisen', '海鮮巻き'], ['futo-ebifry', 'えびフライ巻き'], ['futomaki', '太巻き']]],
   ['🥂', '飲み物', [['sparkling', 'スパークリングワイン'], ['redwine-glass', '赤ワイン'], ['whitewine-glass', '白ワイン']]],
@@ -2820,7 +2877,7 @@ function xmasMenuHtml() {
   return `<div class="list-label">タップして量を選ぶと、${mealLabel(sheetCtx.meal)}に記録します</div>` +
     XMAS_MENU.map(([ico, title, list]) => `<div class="eat-card xmm-card">
       <div class="eat-h"><span class="eat-ico" aria-hidden="true">${ico}</span><span class="eat-t">${esc(title)}</span></div>
-      <div class="xmm-grid">${list.map(([id, l]) => { const x = it(id); return x ? `<button class="xmm-btn" data-dishpick="${esc(id)}"><b>${esc(l)}</b><small>${esc(x.unit || '')} ${fmt(Math.round(x.protein * 10) / 10)}g</small></button>` : ''; }).join('')}</div>
+      <div class="xmm-grid">${list.map(([id, l]) => { const x = it(id); return x ? `<button class="xmm-btn" data-dishpick="${esc(id)}"><b>${esc(l)}</b><small>${x.sel && !x.sel.length ? 'タップして選ぶ' : `${esc(x.unit || '')} ${fmt(Math.round(x.protein * 10) / 10)}g`}</small></button>` : ''; }).join('')}</div>
     </div>`).join('') +
     `<div class="tiny muted" style="margin:8px 2px">ここにないものは、上の入力欄から探せます。クリスマスのメニューは、ふだんも検索で出ます。</div>`;
 }
@@ -3204,7 +3261,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.29.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.30.0'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3812,7 +3869,7 @@ function multiCands(term) {
   // 食材の名前そのもの（「トマト」「セロリ」「豆腐」など）で探したとき：単体で入れたいことが多いので、具を選ぶ料理は食材のあとに並べ、目立たせない
   // （ごはん・うどん・パスタなどの主食と、成分表の料理は除く。主食は具を選ぶ料理から選ぶことも多いので）
   const ingAlts = [nq].concat(NORM_ALIASES[nq] || []);
-  const ing = !widened && nq.length >= 2 && res.slice(0, 3).some(f => !/^(01|18)/.test(f.code) &&
+  const ing = !widened && !/寿司|すし|鮨|のり巻き/.test(q) && nq.length >= 2 && res.slice(0, 3).some(f => !/^(01|18)/.test(f.code) &&
     dispName(f.main).name.split(/[\s・]+/).map(norm).some(w => ingAlts.some(a => w === a || w.endsWith(a))));
   // 魚の名前だけで探したとき：魚（生）→ 塩焼き → 煮付け… の順に
   const srcD = d => DISHES.find(x => x.id === d.id) || {}; // searchDishes は表示用に作り直したものを返すので、元の定義を見る
@@ -3995,9 +4052,9 @@ function guRow(cand, e, nut) {
   if (cand.k !== 'dish') return '';
   const d = DISHES.find(x => x.id === cand.id);
   if (!d || !d.gu) return '';
-  const labels = guFull(d, e.gx).gu.filter(g => (e.gu || []).includes(g[0])).map(g => g[1]);
+  const labels = guFull(d, e.gx).gu.filter(g => (e.gu || []).includes(g[0])).map(g => d.count ? `${g[1]}${fmt(guAmt(g, e.ga))}${guSpec(g).u || 'g'}` : g[1]);
   const dsh = d.dashi && e.dashi ? dashiName(d, e.dashi) : '';
-  return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">${d.sashimi ? '魚を選ぶ' : '具を選ぶ'} ›</span></div><div class="sub">${dsh ? (d.dashiLabel && d.dashiLabel !== '味付け' ? d.dashiLabel : '味') + '：' + esc(dsh) + '・' : ''}${labels.length ? (d.sashimi ? '' : '具：') + esc(labels.join('・')) : d.sashimi ? 'タップして魚を選んでください' : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
+  return `<span class="nm"><div>${esc(d.name)} <span class="gu-tag">${d.sashimi ? '魚を選ぶ' : d.pickTag || '具を選ぶ'} ›</span></div><div class="sub">${dsh ? (d.dashiLabel && d.dashiLabel !== '味付け' ? d.dashiLabel : '味') + '：' + esc(dsh) + '・' : ''}${labels.length ? (d.sashimi ? '' : '具：') + esc(labels.join('・')) : d.sashimi ? 'タップして魚を選んでください' : d.pickTag ? `タップして${d.pickTag.replace('を選ぶ', '')}を選んでください` : '具なし'}・${esc(entryAmountLabel(e))}${nut}</div></span>`;
 }
 function multiCandAt(key) {
   const [i, j] = key.split(':').map(Number);
@@ -5103,16 +5160,18 @@ function guBoxHtml() {
   // 固定の材料（ソース・油・味付け）も1行で見せる（名前に出ないので「何が入っているか」が分かるように）
   const fixed = (d.items || []).map(([code, g, lab]) => `${lab || dispName((foodByCode.get(code) || {}).name || '').name} ${fmt(g)}g`).filter(Boolean);
   if (fixed.length) h += `<div class="tiny muted gu-fixed">いつも入っているもの：${esc(fixed.join('・'))}</div>`;
-  h += `<div class="gu-sec${it.sel.length ? '' : ' gu-empty'}"><div class="gu-sec-h">具<span>${it.sel.length ? it.sel.length + '品えらんでいます' : 'まだ選んでいません'}</span></div>${it.sel.length ? '' : '<div class="gu-hint">👇 食べた肉や野菜をタップして選んでください</div>'}${guChipsHtml(d, it.sel).replace('<div class="gu-head">具（タップで選ぶ）</div>', '<div class="tiny muted" style="margin:-2px 0 4px">タップで入れる・外す</div>')}
+  h += `<div class="gu-sec${it.sel.length ? '' : ' gu-empty'}"><div class="gu-sec-h">具<span>${it.sel.length ? it.sel.length + (d.count ? '種類えらんでいます' : '品えらんでいます') : 'まだ選んでいません'}</span></div>${it.sel.length ? '' : '<div class="gu-hint">👇 ' + esc(d.pickHint || '食べた肉や野菜をタップして選んでください') + '</div>'}${guChipsHtml(d, it.sel).replace('<div class="gu-head">具（タップで選ぶ）</div>', '<div class="tiny muted" style="margin:-2px 0 4px">タップで入れる・外す</div>')}
     ${c.guAdd ? guAddHtml() : `<button class="btn ghost small gu-addbtn" data-guadd="1">＋ ほかの具を足す</button>`}</div>`;
   const gus = d.gu.filter(g => it.sel.includes(g[0]));
   if (gus.length) {
     const v = Number(c.val) || 1;
-    const line = g => `<button class="gu-line ${c.guEdit === g[0] ? 'open' : ''}" data-gued="${g[0]}"><span class="gu-name">${esc(g[1])}</span><b class="gu-amt" id="gua-${g[0]}">${esc(guAmtText(g, it.ga, v))}</b><span class="gu-arrow">${c.guEdit === g[0] ? '閉じる' : '量を直す'}</span></button>` +
+    // お寿司（count）：貫・本は、開かずにその場の −・＋ で数える
+    const cntLine = g => `<div class="gu-line gu-cline" data-guline="${g[0]}"><span class="gu-name">${esc(g[1])}</span><span class="gu-cnt"><button class="btn ghost small" data-gustep="${g[0]}:-1" aria-label="${esc(g[1])}を減らす">−</button><b>${fmt(r1(guAmt(g, it.ga) * v))}<small>${esc(guSpec(g).u)}</small></b><button class="btn ghost small" data-gustep="${g[0]}:1" aria-label="${esc(g[1])}を増やす">＋</button></span></div>`;
+    const line = g => d.count && Array.isArray(g[5]) ? cntLine(g) : `<button class="gu-line ${c.guEdit === g[0] ? 'open' : ''}" data-gued="${g[0]}"><span class="gu-name">${esc(g[1])}</span><b class="gu-amt" id="gua-${g[0]}">${esc(guAmtText(g, it.ga, v))}</b><span class="gu-arrow">${c.guEdit === g[0] ? '閉じる' : '量を直す'}</span></button>` +
       (c.guEdit === g[0] ? guEditorHtml(g, it.ga, v) : '');
     // 「肉」「魚介」などの見出しごとに分けて並べる
     const groups = d.guGroups ? d.guGroups.map(([t, keys]) => [t, gus.filter(g => keys.includes(g[0]))]).filter(([, l]) => l.length) : [['', gus]];
-    h += `<div class="gu-sec gu-sec-amt"><div class="gu-sec-h">量<span>${esc(fmt(v) + d.unit.replace(/^1/, ''))}分・タップで直せます</span></div>` +
+    h += `<div class="gu-sec gu-sec-amt"><div class="gu-sec-h">量<span>${esc(fmt(v) + d.unit.replace(/^1/, ''))}分・${d.count ? '−＋で数を直せます' : 'タップで直せます'}</span></div>` +
       groups.map(([t, l]) => `${t ? `<div class="gu-grp">${guIco(t)}${esc(t)}</div>` : ''}<div class="gu-list">${l.map(line).join('')}</div>`).join('') + '</div>';
   }
   return h;
@@ -5261,7 +5320,7 @@ function guJumpPill() {
   const old = $('#guJump'); if (old) old.remove();
   if (!k) return;
   sheetCtx.guJump = null;
-  const line = document.querySelector(`#sheet [data-gued="${k}"]`);
+  const line = document.querySelector(`#sheet [data-gued="${k}"], #sheet [data-guline="${k}"]`);
   const sh = $('#sheet');
   if (!line || !sh) return;
   const r = line.getBoundingClientRect(), sr = sh.getBoundingClientRect();
@@ -5272,7 +5331,7 @@ function guJumpPill() {
   b.textContent = `${name}の量を入れる ↓`;
   b.addEventListener('click', ev => {
     ev.stopPropagation(); b.remove();
-    const l = document.querySelector(`#sheet [data-gued="${k}"]`);
+    const l = document.querySelector(`#sheet [data-gued="${k}"], #sheet [data-guline="${k}"]`);
     if (l) { l.scrollIntoView({ behavior: 'smooth', block: 'start' }); l.classList.add('gu-flash'); }
   });
   sh.appendChild(b);
@@ -5776,6 +5835,7 @@ const EATOUT_MORE = [
   ['🍜', '麺', [['ramen', 'ラーメン'], ['kakesoba', 'かけそば'], ['zarusoba', 'ざるそば'], ['tensoba', '天ぷらそば'], ['tenzaru', '天ざる'], ['kitsune', 'きつねうどん'], ['nikuudon', '肉うどん'], ['yakisoba', '焼きそば'], ['hiyashichuka', '冷やし中華']]],
   ['🍚', '丼・ごはんもの', [['gyudon', '牛丼'], ['oyakodon', '親子丼'], ['katsudon', 'カツ丼'], ['tendon', '天丼'], ['kaisendon', '海鮮丼'], ['curryrice', 'カレーライス'], ['omurice', 'オムライス'], ['chukadon', '中華丼'], ['tenshinhan', '天津飯'], ['bibimbap', 'ビビンバ']]],
   ['🐟', '定食のおかず', [['shogayaki', 'しょうが焼き'], ['teriyaki', '鶏の照り焼き'], ['chickennanban', 'チキン南蛮'], ['sabamiso', 'さばのみそ煮'], ['fish-さば-shio', 'さばの塩焼き'], ['fish-ほっけ-shio', 'ほっけの塩焼き'], ['tempura', '天ぷら盛り合わせ']]],
+  ['🍣', 'お寿司（具やネタを選ぶ）', [['maki-pick', '巻き寿司'], ['nigiri-pick', 'にぎり寿司'], ['gunkan-pick', '軍艦巻き'], ['temaki-pick', '手巻き寿司']]],
   ['🍣', '寿司', [['sushi-moriawase', 'にぎり盛り合わせ（10貫）'], ['chirashi', 'ちらし寿司'], ['kaisenchirashi', '海鮮ちらし']]],
   ['🍣', '巻き寿司', [['maki-tekka', '鉄火巻き'], ['maki-negitoro', 'ねぎとろ巻き'], ['maki-torotaku', 'トロたく巻き'], ['maki-salmon', 'サーモン巻き'], ['maki-natto', '納豆巻き'], ['maki-kappa', 'かっぱ巻き'], ['futo-salmonsalad', 'サーモンサラダ巻き'], ['futo-salmonavo', 'サーモンアボカド巻き'], ['saladmaki', 'サラダ巻き'], ['futo-tunasalad', 'ツナサラダ巻き'], ['futo-ebisalad', 'えびサラダ巻き'], ['futo-california', 'カリフォルニアロール'], ['futo-kaisen', '海鮮巻き'], ['futomaki', '太巻き'], ['futo-ebifry', 'えびフライ巻き'], ['futo-tonkatsu', 'とんかつ巻き'], ['futo-yakiniku', '焼肉巻き']]],
   ['🔥', '焼肉・焼き鳥・鍋', [['yakiniku', '焼肉'], ['yakitori-mori', '焼き鳥 盛り合わせ'], ['sukiyaki', 'すき焼き'], ['shabu-gyu', '牛しゃぶ'], ['motsunabe', 'もつ鍋'], ['nabe', '鍋']]],
@@ -6326,6 +6386,18 @@ document.addEventListener('click', ev => {
   }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guxpick) { guAddPick(ds.guxpick); return; }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.guman) { guAddManual(); return; }
+  if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && ds.gustep) { // お寿司の貫・本の −・＋（1より減らすと外れる）
+    const it = sheetCtx.item, [k, n] = ds.gustep.split(':');
+    const g = guFull(DISHES.find(x => x.id === it.id), it.gx).gu.find(x => x[0] === k);
+    if (!g) return;
+    const v = Number(sheetCtx.val) || 1, shown = r1(guAmt(g, it.ga) * v);
+    const next = Number(n) > 0 ? Math.floor(shown) + 1 : Math.ceil(shown) - 1;
+    it.ga = Object.assign({}, it.ga);
+    if (next > 0) it.ga[k] = next / v;
+    else { delete it.ga[k]; it.sel = it.sel.filter(x => x !== k); }
+    guRecalc(true);
+    return;
+  }
   if (sheetCtx && sheetCtx.item && sheetCtx.item.sel && (ds.gu || ds.dashi || ds.gued || ds.gug || ds.gugg || ds.gupc || ds.gulv || ds.gulvg)) { // 具を選べる料理
     const it = sheetCtx.item;
     const d = guFull(DISHES.find(x => x.id === it.id), it.gx);
@@ -6335,7 +6407,7 @@ document.addEventListener('click', ev => {
       it.sel = on ? it.sel.filter(k => k !== ds.gu) : it.sel.concat(ds.gu);
       if (on && sheetCtx.guEdit === ds.gu) sheetCtx.guEdit = null;
       // 肉・魚介など量でたんぱく質が大きく変わる具は、選んだらすぐ量の欄を開き、「量を入れる」案内を出す（v1.13.0）
-      if (!on) { const g0 = d.gu.find(x => x[0] === ds.gu); if (g0 && guSpec(g0).t !== 'lvl' || (g0 && /^10/.test(g0[2]))) { sheetCtx.guEdit = ds.gu; sheetCtx.guJump = ds.gu; } }
+      if (!on) { const g0 = d.gu.find(x => x[0] === ds.gu); if (g0 && guSpec(g0).t !== 'lvl' || (g0 && /^10/.test(g0[2]))) { if (!(d.count && Array.isArray(g0[5]))) sheetCtx.guEdit = ds.gu; sheetCtx.guJump = ds.gu; } }
     } else if (ds.dashi) {
       if (d.dashiMulti) { // 入れる・外すを切り替える（並びは一覧の順）
         const cur = String(it.dashi || '').split('+').filter(Boolean);

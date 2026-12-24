@@ -462,6 +462,11 @@ details.fold[open] summary{margin-bottom:6px}
 .gu-cnt{display:flex;align-items:center;gap:10px}
 .gu-cnt b{font-size:1.3rem;min-width:2.2em;text-align:center}
 .gu-cnt .btn{min-width:48px;font-size:1.15rem}
+/* お寿司：貫・本をその場で数える行 */
+.gu-cline{cursor:default}
+.gu-cline .gu-cnt{gap:4px}
+.gu-cline .gu-cnt b{min-width:3em;font-size:1.15rem}
+.gu-cline .gu-cnt small{font-size:.75rem;margin-left:2px}
 .gu-gin{display:flex;align-items:center;gap:6px;font-size:.9rem}
 .gu-gin input{width:6.5em;padding:7px 9px;font-size:1rem;border:1.5px solid var(--line);border-radius:10px;background:var(--card-soft);color:var(--ink);text-align:right}
 .gu-gin input:focus{outline:none;border-color:var(--primary)}
