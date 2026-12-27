@@ -1260,6 +1260,9 @@ const DISHES = [
   { id: 'kinrei-taiwan', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 台湾ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 台湾ラーメン たいわん', fixed: 23.7, kcal: 414, fat: 8.9, carb: 61.6, src: 'kinrei', content: '493g（めん160g）', nut: { salt: 5.6, fib: 3.9 } },
   { id: 'kinrei-buta', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 大盛り 豚ラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 大盛り おおもり 豚ラーメン ぶたらーめん 二郎系', fixed: 26.4, kcal: 742, fat: 34.4, carb: 83.8, src: 'kinrei', content: '574g（めん230g）', nut: { salt: 9.1, fib: 4.0 } },
   { id: 'kinrei-stamina', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらない 大盛り スタミナラーメン', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない 大盛り おおもり スタミナラーメン すたみな', fixed: 23.9, kcal: 654, fat: 24.5, carb: 88.0, src: 'kinrei', content: '583g（めん230g）', nut: { salt: 9.2, fib: 7.0 } },
+  { id: 'kinrei-tomita', cat: '冷凍食品（市販品）', name: 'キンレイ お水がいらないプレミアム 中華蕎麦とみ田 濃厚豚骨魚介らぁめん', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン キンレイ きんれい お水がいらない プレミアム とみ田 とみた 富田 中華そば とんこつ 豚骨 ぎょかいとんこつ 魚介豚骨', fixed: 30.8, kcal: 669, fat: 28.9, carb: 73.5, src: 'kinrei', content: '474g（めん180g）', nut: { salt: 5.6, fib: 4.3 } },
+  // セブンプレミアム（セブン‐イレブン公式サイトの栄養成分表示。2026/12/27確認）
+  { id: 'seven-tomita-tsukemen', cat: '冷凍食品（市販品）', name: 'セブン 金の濃厚つけめん（とみ田監修）', unit: '1食', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン つけめん つけ麺 とみ田 とみた 富田 セブン せぶん セブンイレブン セブンプレミアム ゴールド 金のつけめん きんの 豚骨魚介 とんこつ 魚介豚骨', fixed: 23.1, kcal: 694, fat: 23.1, carb: 100.8, src: 'seven', nut: { salt: 3.2, fib: 4.7 } },
   // ニチレイフーズ（1人前あたり）
   { id: 'nichirei-kobashimiso', cat: '冷凍食品（市販品）', name: 'ニチレイ これぞ濃厚 香ばし味噌ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい これぞ濃厚 香ばし 味噌ラーメン みそらーめん 味噌', fixed: 17.4, kcal: 523, fat: 22.8, carb: 62.1, src: 'nichirei', content: '300g', nut: { salt: 6.0 } },
   { id: 'nichirei-chige', cat: '冷凍食品（市販品）', name: 'ニチレイ これぞ濃厚 辛旨チゲ味噌ラーメン', unit: '1人前', keys: 'れいとう 冷凍 冷凍食品 冷食 れいしょく 冷凍麺 冷凍ラーメン らーめん ラーメン ニチレイ にちれい これぞ濃厚 辛旨 チゲ ちげ 味噌ラーメン みそらーめん キムチ', fixed: 17.4, kcal: 481, fat: 16.2, carb: 66.3, src: 'nichirei', content: '300g', nut: { salt: 7.3 } },
@@ -1876,6 +1879,7 @@ const DISH_SRC = { kfc: 'ケンタッキーフライドチキン公式「栄養�
   beer: 'メーカーが公表している栄養成分表示から計算した値です',
   meiji: '明治 ザバス公式サイトの栄養成分表示（1食分28gあたり。幅がある値は中間）の値です。水などで溶かした分は入っていません',
   kinrei: 'キンレイ公式サイトの栄養成分表示（1食あたり・推定値）の値です',
+  seven: 'セブン‐イレブン公式サイトの栄養成分表示の値です（2026/12/27確認）',
   nichirei: 'ニチレイフーズ公式サイトの栄養成分表示（1人前あたり）の値です',
   umios: 'Umios（旧マルハニチロ）公式サイトの栄養成分表示（1人前あたり）の値です',
   nissin: '日清食品公式サイトの栄養成分表示（1食あたり）の値です',
@@ -1890,7 +1894,7 @@ const DISH_SRC = { kfc: 'ケンタッキーフライドチキン公式「栄養�
   ajinomoto: '味の素冷凍食品公式サイトの栄養成分表示の値です（2026/12/5確認）',
   ohsho: '大阪王将（イートアンドフーズ）公式サイトの栄養成分表示の値です（2026/12/5確認）',
   supp: 'メーカーの表示（サプリメントは栄養成分表示、医薬品は成分・分量）から計算した値です（2026/11/28確認）' };
-const FROZEN_SRC = ['kinrei', 'nichirei', 'umios', 'nissin']; // 冷凍食品：スープまで全部食べた場合の値
+const FROZEN_SRC = ['kinrei', 'seven', 'nichirei', 'umios', 'nissin']; // 冷凍食品：スープまで全部食べた場合の値
 function dishItem(d, sel, opt) {
   if (d.gu) return guDishItem(d, sel, opt);
   if (d.fixed != null) return { kind: 'dish', id: d.id, name: d.name, unit: d.unit, protein: d.fixed, kcal: d.kcal ?? null, fat: d.fat ?? null, carb: d.carb ?? null, basis: 'unit', grams: d.g, brand: d.src || true, chips: d.pcChips || [1, 2, 3, 4, 5] };
@@ -3262,7 +3266,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.30.2'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.30.3'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -5494,7 +5498,7 @@ function nutriOfItems(items, factor = 1) {
 }
 /* 公表されていない栄養素の推計：似た料理（食品成分表から計算）の値を、カロリーの比で換算する */
 const NUT_LIKE = {
-  ramen: ['kinrei-yokozuna', 'kinrei-tenichi', 'kinrei-iekei', 'kinrei-champon', 'kinrei-sapporo', 'kinrei-shiogensui', 'kinrei-kitakata', 'kinrei-kumamoto', 'kinrei-onomichi', 'kinrei-taiwan', 'kinrei-buta', 'kinrei-stamina',
+  ramen: ['kinrei-yokozuna', 'kinrei-tenichi', 'kinrei-iekei', 'kinrei-champon', 'kinrei-sapporo', 'kinrei-shiogensui', 'kinrei-kitakata', 'kinrei-kumamoto', 'kinrei-onomichi', 'kinrei-taiwan', 'kinrei-buta', 'kinrei-stamina', 'kinrei-tomita', 'seven-tomita-tsukemen',
     'nichirei-kobashimiso', 'nichirei-chige', 'nichirei-gyokai', 'nichirei-tantan', 'umios-yokohama', 'umios-ebi', 'umios-tantan', 'nissin-shirunashi', 'nissin-lajiao', 'nissin-gold'],
   hiyashichuka: ['nichirei-hiyashichuka', 'nichirei-morioka'],
   nikuudon: ['nichirei-butashabu-udon', 'nichirei-curry-udon'],
