@@ -1866,6 +1866,28 @@ DISHES.push(
   { id: 'xm-meatpie', name: 'ミートパイ', unit: '1個', keys: 'みーとぱい ミートパイ パイ クリスマス くりすます', items: [['15081', 80, 'ミートパイ']] },
   { id: 'xm-cornsoup', name: 'コーンスープ', unit: '1杯', keys: 'こーんすーぷ コーンスープ コーンポタージュ ぽたーじゅ ポタージュ スープ すーぷ クリスマス くりすます', items: [['18005', 150, 'コーンクリームスープ']] },
 );
+/* お正月の料理（v1.31.0）：年中ふつうに検索で出る。1/1〜3は「お正月メニュー」でまとめて出す。量は一般的な目安 */
+{
+  const O = 'おせち おせち料理 お節 御節 お正月 正月', M = 'もち 餅 お餅 おもち お正月 正月', OZ = 'おぞうに ぞうに お雑煮 雑煮';
+  DISHES.push(
+    { id: 'ny-ozoni', name: 'お雑煮（すまし・もち2個）', unit: '1杯', keys: `${OZ} すまし 関東 ${M}`, items: [['01117', 100, 'もち2個'], ['17021', 180, 'だし'], ['17008', 6, 'うすくちしょうゆ'], ['11221', 30, '鶏もも'], ['10379', 12, 'かまぼこ'], ['06087', 20, '小松菜'], ['06215', 10, 'にんじん'], ['06278', 2, 'みつば']] },
+    { id: 'ny-ozoni-miso', name: 'お雑煮（白みそ・もち2個）', unit: '1杯', keys: `${OZ} 白みそ 白味噌 しろみそ 関西 京都 ${M}`, items: [['01117', 100, 'もち2個'], ['17021', 150, 'だし'], ['17044', 35, '白みそ'], ['02011', 30, '里いも'], ['06134', 20, '大根'], ['06215', 10, 'にんじん']] },
+    { id: 'ny-isobe', name: '磯辺焼き（もち）', unit: '1個', defVal: 2, keys: `いそべやき 磯辺焼き いそべもち 磯辺餅 焼きもち やきもち のり ${M}`, items: [['01117', 50, 'もち1個'], ['17007', 4, 'しょうゆ'], ['09004', 1, '焼きのり']] },
+    { id: 'ny-kinako', name: 'きなこもち', unit: '1個', defVal: 2, keys: `きなこもち きな粉もち きなこ餅 安倍川もち あべかわもち ${M}`, items: [['01117', 50, 'もち1個'], ['04110', 8, 'きな粉（砂糖入り）']] },
+    { id: 'ny-anmochi', name: 'あんこもち', unit: '1個', defVal: 2, keys: `あんこもち あんころもち あん餅 ${M}`, items: [['01117', 50, 'もち1個'], ['04006', 30, 'つぶあん']] },
+    { id: 'ny-oshiruko', name: 'おしるこ・ぜんざい（もち1個）', unit: '1杯', keys: `おしるこ お汁粉 しるこ ぜんざい 善哉 鏡開き ${M}`, items: [['15140', 150, 'しるこ（つぶしあん）'], ['01117', 50, 'もち1個']] },
+    { id: 'ny-osechi', name: 'おせち盛り合わせ（少しずつ）', unit: '1人前', keys: `おせちもりあわせ 盛り合わせ 重箱 ${O}`, items: [['04106', 20, '黒豆'], ['10224', 20, '数の子'], ['10382', 30, 'だて巻'], ['10046', 5, '田作り'], ['10379', 24, 'かまぼこ'], ['02007', 30, 'さつまいも（きんとん）'], ['05012', 15, '栗の甘露煮'], ['10322', 20, 'えび'], ['18035', 80, '筑前煮'], ['03003', 10, '砂糖']] },
+    { id: 'ny-kuromame', name: '黒豆の煮豆', unit: '1人前（約30g）', keys: `くろまめ 黒豆 煮豆 にまめ ${O}`, items: [['04106', 22, '黒豆（ゆで）'], ['03003', 8, '砂糖']] },
+    { id: 'ny-kazunoko', name: '数の子（味付け）', unit: '1本', defVal: 2, keys: `かずのこ 数の子 数のこ ${O}`, items: [['10224', 20, '数の子'], ['17007', 1, 'しょうゆ']] },
+    { id: 'ny-datemaki', name: 'だて巻', unit: '1切れ', defVal: 2, keys: `だてまき 伊達巻 伊達巻き だて巻き ${O}`, items: [['10382', 30, 'だて巻']] },
+    { id: 'ny-tazukuri', name: '田作り（ごまめ）', unit: '1人前（約10g）', keys: `たづくり 田作り ごまめ 小魚 ${O}`, items: [['10046', 7, 'かたくちいわし（田作り）'], ['03003', 2, '砂糖'], ['17007', 1, 'しょうゆ']] },
+    { id: 'ny-kamaboko', name: 'かまぼこ（紅白）', unit: '1切れ', defVal: 2, keys: `こうはくかまぼこ 紅白かまぼこ 蒲鉾 ${O}`, items: [['10379', 12, 'かまぼこ']] },
+    { id: 'ny-kinton', name: '栗きんとん', unit: '1人前（約50g）', keys: `くりきんとん 栗きんとん きんとん 栗 くり ${O}`, items: [['02007', 28, 'さつまいも'], ['05012', 15, '栗の甘露煮'], ['03003', 7, '砂糖']] },
+    { id: 'ny-chikuzenni', name: '筑前煮（お煮しめ）', unit: '1人前', keys: `ちくぜんに 筑前煮 おにしめ お煮しめ 煮しめ がめ煮 煮物 ${O}`, items: [['18035', 150, '筑前煮']] },
+    { id: 'ny-ebi', name: 'えびのうま煮（有頭えび）', unit: '1尾', defVal: 2, keys: `えびのうまに えび 海老 エビ 車えび ${O}`, items: [['10322', 20, 'えび（ゆで）'], ['17008', 1, 'しょうゆ']] },
+    { id: 'ny-kani', name: 'かに（ずわいがに・ゆで）', unit: '1人前（身100g）', keys: 'ずわいがに ゆでがに かに 蟹 カニ お正月 正月', items: [['10336', 100, 'ずわいがに']] },
+  );
+}
 const FISH_KEYS = {};
 const FISH_RAW = {};
 for (const [code, fish, keys] of FISH_DISHES) { FISH_KEYS[fish] = keys.split(' ').map(norm); FISH_RAW[fish] = code; }
@@ -2761,8 +2783,11 @@ function render() {
   const xd = xmasDay();
   document.body.classList.toggle('xmas', !!xd);
   xmasNight();
+  const nd = nyDay();
+  document.body.classList.toggle('ny', !!nd);
+  nyNight();
   if (xd) document.body.dataset.xday = xd; else delete document.body.dataset.xday;
-  const dnImg = $('#dnMedaka img'), dnSrc = xd ? `characters/medaka-c${xd === '24' ? 31 : 32}.png` : 'characters/zukan/medaka-m1.png';
+  const dnImg = $('#dnMedaka img'), dnSrc = nd ? `characters/medaka-c${NY.head[nd]}.png` : xd ? `characters/medaka-c${xd === '24' ? 31 : 32}.png` : 'characters/zukan/medaka-m1.png';
   if (dnImg.getAttribute('src') !== dnSrc) dnImg.setAttribute('src', dnSrc);
   document.body.classList.toggle('not-today', past);
   document.documentElement.classList.toggle('not-today', past);
@@ -2877,14 +2902,64 @@ const XMAS_MENU = [
   ['🍣', '巻き寿司', [['maki-tekka', '鉄火巻き'], ['maki-negitoro', 'ねぎとろ巻き'], ['futo-salmonsalad', 'サーモンサラダ巻き'], ['futo-ebisalad', 'えびサラダ巻き'], ['futo-california', 'カリフォルニアロール'], ['futo-kaisen', '海鮮巻き'], ['futo-ebifry', 'えびフライ巻き'], ['futomaki', '太巻き']]],
   ['🥂', '飲み物', [['sparkling', 'スパークリングワイン'], ['redwine-glass', '赤ワイン'], ['whitewine-glass', '白ワイン']]],
 ];
-function xmasMenuHtml() {
+/* ===== お正月2027（v1.31.0） =====
+   日付・帯の文・絵の番号はここにまとめる。どれもスマホの日付で決まり、1/4からは自動で元に戻る。
+   12/31 は予告の帯だけ。1/1〜3 は、サイト全体の見た目・いちばん上の絵・右上・ひとことのめだか・図鑑のカード・お正月メニュー。
+   試し見（見た目だけ。図鑑のカードは入らない）：?ny=31（予告）、?ny=1 / 2 / 3（昼）、?ny=1n / 2n / 3n（夜） */
+const NY = {
+  from: '2027-01-01', to: '2027-01-03', notice: '2026-12-31',
+  stage: [52, 57, 62, 61],               // ひとことのめだか：段階1〜4
+  top: { 1: 48, 2: 59, 3: 58 },          // いちばん上
+  head: { 1: 50, 2: 51, 3: 53 },         // 右上
+  band: {
+    31: '明日からお正月イベント！！三が日は特別バージョン♪♪会いに来てね。',
+    1: 'あけましておめでとう！今日は特別バージョン！',
+    2: 'お正月イベント開催中！たんぱく質をたくさんとって、いろんなめだかさまに会おう！三が日は特別バージョン♪♪',
+    3: 'お正月イベント開催中！たんぱく質をたくさんとって、いろんなめだかさまに会おう！三が日は特別バージョン♪♪',
+  },
+  meals: ['b', 'l', 'd', 's'],
+  menu: [
+    ['🍲', 'おもち', [['ny-ozoni', 'お雑煮（すまし）'], ['ny-ozoni-miso', 'お雑煮（白みそ）'], ['ny-isobe', '磯辺焼き'], ['ny-kinako', 'きなこもち'], ['ny-anmochi', 'あんこもち'], ['ny-oshiruko', 'おしるこ']]],
+    ['🍱', 'おせち', [['ny-osechi', 'おせち盛り合わせ'], ['ny-kuromame', '黒豆'], ['ny-kazunoko', '数の子'], ['ny-datemaki', 'だて巻'], ['ny-tazukuri', '田作り'], ['ny-kamaboko', 'かまぼこ'], ['ny-kinton', '栗きんとん'], ['ny-chikuzenni', '筑前煮（お煮しめ）'], ['fish-ぶり-teri', 'ぶりの照り焼き'], ['ny-ebi', 'えび']]],
+    ['🍣', 'ごちそう', [['nigiri-pick', 'にぎり寿司'], ['temaki-pick', '手巻き寿司'], ['chirashi', 'ちらし寿司'], ['sukiyaki', 'すき焼き'], ['ny-kani', 'かに（ゆで）'], ['kaninabe', 'かに鍋'], ['xm-roastbeef', 'ローストビーフ'], ['sake-1go', '日本酒 1合']]],
+  ],
+};
+function nyQuery() { const m = /^(31|[123])(n?)$/.exec(new URLSearchParams(location.search).get('ny') || ''); return m ? { d: m[1], n: !!m[2] } : null; }
+// 三が日なら '1'〜'3'、それ以外は ''
+function nyDay() {
+  const q = nyQuery();
+  if (q) return q.d === '31' ? '' : q.d;
+  const t = todayStr();
+  return t >= NY.from && t <= NY.to ? String(Number(t.slice(8))) : '';
+}
+function nyNight() {
+  const q = nyQuery(), h = new Date().getHours();
+  document.body.classList.toggle('ny-night', !!nyDay() && (q ? q.n : h >= 17 || h < 6));
+}
+setInterval(nyNight, 60000);
+function nyCardDay(date) { return date === todayStr() && date >= NY.from && date <= NY.to; }
+function nyTopHtml() {
+  const d = nyDay();
+  if (!d || viewDate !== todayStr()) return '';
+  return `<div class="ny-top"><button class="hop xm-top-m" data-hop="1" aria-label="お正月のめだかさま"><img src="characters/medaka-c${NY.top[d]}.png" alt=""></button></div>`;
+}
+// 31日は予告なので✕なし・タップしても何もしない。1〜3日は文字をタップすると図鑑、✕でその日だけ閉じる
+function nyBand() {
+  if (viewDate !== todayStr() || currentTab !== 'today') return '';
+  const q = nyQuery(), d = q ? q.d : todayStr() === NY.notice ? '31' : nyDay();
+  if (!d || (d !== '31' && state.nyBandX === todayStr())) return '';
+  if (d === '31') return `<div class="xm-band ny-band" role="status"><span class="xm-band-t">${esc(NY.band[d])}</span></div>`;
+  return `<div class="xm-band ny-band go" role="status"><button type="button" class="xm-band-t" data-xmgo="1">${esc(NY.band[d])}</button><button class="news-x" data-nyx="1" aria-label="今日はこのお知らせを閉じる">✕</button></div>`;
+}
+function xmasMenuHtml() { return eventMenuHtml(XMAS_MENU, 'クリスマスのメニュー'); }
+function eventMenuHtml(menu, label) {
   const it = id => { const d = DISHES.find(x => x.id === id && !x.hidden); return d && dishItem(d); };
   return `<div class="list-label">タップして量を選ぶと、${mealLabel(sheetCtx.meal)}に記録します</div>` +
-    XMAS_MENU.map(([ico, title, list]) => `<div class="eat-card xmm-card">
+    menu.map(([ico, title, list]) => `<div class="eat-card xmm-card">
       <div class="eat-h"><span class="eat-ico" aria-hidden="true">${ico}</span><span class="eat-t">${esc(title)}</span></div>
       <div class="xmm-grid">${list.map(([id, l]) => { const x = it(id); return x ? `<button class="xmm-btn" data-dishpick="${esc(id)}"><b>${esc(l)}</b><small>${x.sel && !x.sel.length ? 'タップして選ぶ' : `${esc(x.unit || '')} ${fmt(Math.round(x.protein * 10) / 10)}g`}</small></button>` : ''; }).join('')}</div>
     </div>`).join('') +
-    `<div class="tiny muted" style="margin:8px 2px">ここにないものは、上の入力欄から探せます。クリスマスのメニューは、ふだんも検索で出ます。</div>`;
+    `<div class="tiny muted" style="margin:8px 2px">ここにないものは、上の入力欄から探せます。${label}は、ふだんも検索で出ます。</div>`;
 }
 function xmasCardDay(date) { return date === todayStr() && date >= XMAS.cardFrom && date <= XMAS.cardTo; }
 function medakaStage(ratio) {
@@ -2970,6 +3045,19 @@ const ZUKAN = [
   { id: 'xmasH24', group: 'クリスマス', name: '2026クリスマスイブのトナカイめだか', img: 'medaka-c31.png', how: '2026年12月24日にひらいたら会える', silent: true },
   { id: 'xmasT25', group: 'クリスマス', name: '2026クリスマスのサンタめだか', img: 'medaka-c30.png', how: '2026年12月25日にひらいたら会える', silent: true },
   { id: 'xmasH25', group: 'クリスマス', name: '2026クリスマスのトナカイめだか', img: 'medaka-c32.png', how: '2026年12月25日にひらいたら会える', silent: true },
+  // お正月2027（v1.31.0）：1/1〜3だけ。どれも1回だけ
+  { id: 'ny27', group: 'お正月', name: '2027お正月めだか', img: 'medaka-c47.png', how: '2027年1月1日〜3日にひらいたら会える', msg: '今年もモリモリいくぞー♪', min: 0, untilUp: true },
+  { id: 'nyS1', group: 'お正月', name: '2027お正月 はじめの一歩めだか', img: 'medaka-c52.png', how: '2027年1月1日〜3日にはじめて記録した日に会える', msg: 'まずは一歩。いいね！', min: 0, untilUp: true },
+  { id: 'nyS2', group: 'お正月', name: '2027お正月 半分めだか', img: 'medaka-c57.png', how: '2027年1月1日〜3日にたんぱく質が推奨量の半分に届いたら会える', msg: '半分達成！いい調子！', min: 0.5 },
+  { id: 'nyS3', group: 'お正月', name: '2027お正月 80%めだか', img: 'medaka-c62.png', how: '2027年1月1日〜3日にたんぱく質が推奨量の80%に届いたら会える', msg: '80%達成！あと少し！', min: 0.8 },
+  { id: 'nyS4', group: 'お正月', name: '2027お正月 達成マッチョめだか', img: 'medaka-c61.png', how: '2027年1月1日〜3日に推奨量に届いたら会える', msg: '達成！！おつかれさま！' },
+  { id: 'ny27a', group: 'お正月', name: '2027お正月達成めだか', img: 'medaka-c60.png', how: '2027年1月1日〜3日に推奨量に届いたら会える', msg: 'あけましてマッチョ！今年もよろしく！' },
+  { id: 'nyT1', group: 'お正月', name: '2027元日のごあいさつめだか', img: 'medaka-c48.png', how: '2027年1月1日にひらいたら会える', silent: true },
+  { id: 'nyH1', group: 'お正月', name: '2027元日の大吉めだか', img: 'medaka-c50.png', how: '2027年1月1日にひらいたら会える', silent: true },
+  { id: 'nyT2', group: 'お正月', name: '2027お正月二日のもちつきめだか', img: 'medaka-c59.png', how: '2027年1月2日にひらいたら会える', silent: true },
+  { id: 'nyH2', group: 'お正月', name: '2027お正月二日の獅子舞めだか', img: 'medaka-c51.png', how: '2027年1月2日にひらいたら会える', silent: true },
+  { id: 'nyT3', group: 'お正月', name: '2027お正月三日の力もちめだか', img: 'medaka-c58.png', how: '2027年1月3日にひらいたら会える', silent: true },
+  { id: 'nyH3', group: 'お正月', name: '2027お正月三日のだるまめだか', img: 'medaka-c53.png', how: '2027年1月3日にひらいたら会える', silent: true },
   { id: 't3', group: '合計', name: '合計3日達成めだか', img: 'medaka-c03.png', need: 3, msg: '合計3日達成！すごいね！' },
   { id: 't7', group: '合計', name: '合計7日達成めだか', img: 'medaka-c04.png', need: 7, msg: '合計7日達成！！おめでとう！' },
   { id: 't14', group: '合計', name: '合計14日達成めだか', img: 'medaka-c05.png', need: 14 },
@@ -2988,8 +3076,8 @@ function zkDay(d) { const p = d.split('-'); return `${Number(p[1])}月${Number(p
 function zukanCheck(date, ratio, st) {
   const z = zk();
   const got = [];
-  const xmas = xmasCardDay(date);
-  if (!xmas && (date < z.start || ratio < 0.5)) return [];
+  const xmas = xmasCardDay(date), ny = nyCardDay(date);
+  if (!xmas && !ny && (date < z.start || ratio < 0.5)) return [];
   const give = id => {
     const c = z.cards[id];
     if (c) { c.count++; c.last = date; if (!(ZUKAN.find(x => x.id === id) || {}).quiet) c.seen = false; } else z.cards[id] = { first: date, last: date, count: 1, seen: false };
@@ -3002,11 +3090,13 @@ function zukanCheck(date, ratio, st) {
     if (date.endsWith('-25')) { xg('xmasT25'); xg('xmasH25'); }
     if (ratio > 0) xg('xmasS1');
   }
+  if (ny) { const d = Number(date.slice(8)); xg('ny27'); xg(`nyT${d}`); xg(`nyH${d}`); if (ratio > 0) xg('nyS1'); }
   if (date < z.start || ratio < 0.5) { finishCheck(); return got; }
   // 半分・80%は、届いた日に1回だけ（v1.8.0）
   if (!z.cards.half) give('half');
   if (ratio >= 0.8 && !z.cards.p80) give('p80');
   if (xmas) { xg('xmasS2'); if (ratio >= 0.8) xg('xmasS3'); }
+  if (ny) { xg('nyS2'); if (ratio >= 0.8) xg('nyS3'); }
   if (ratio < 1) { if (got.length) finishCheck(); return got; }
   z.meals3 = z.meals3 || [];
   if (!z.meals3.includes(date) && meals3Done(date)) { z.meals3.push(date); give('meals3'); }
@@ -3017,6 +3107,7 @@ function zukanCheck(date, ratio, st) {
     for (const c of ZUKAN) if (c.need && z.ach.length >= c.need && !z.cards[c.id]) give(c.id);
   }
   if (xmas) { xg('xmasS4'); if (date.endsWith('-24') || date.endsWith('-25')) xg('xmas26a'); } // 24・25日の達成はひげのサンタ（同じ日に両方なら、今日の画面にはひげのサンタ）
+  if (ny) { xg('nyS4'); xg('ny27a'); } // 同じ日に入る。今日の画面には、あとに入れたマッチョ獅子舞
   if (st === 5 && !z.beauty.includes(date)) { z.beauty.push(date); give('beauty'); }
   finishCheck();
   return got;
@@ -3203,7 +3294,7 @@ function openZukan() {
 function playPendingHop() {
   if (!hitokoto.pending || !$('#sheet').hidden || currentTab !== 'today') return;
   hitokoto.pending = false;
-  setTimeout(() => hopMedaka($('.hop img'), () => {
+  setTimeout(() => hopMedaka($('.hito .hop img'), () => {
     const fl = hitokoto.flash;
     if (fl && fl.shown) { hitokoto.flash = null; if (currentTab === 'today') render(); }
   }), 350);
@@ -3238,7 +3329,8 @@ function hitokoto(ratio) {
   }
   // 図鑑：達成した日を数える（栄養素の読み込み中は、きらきらの判定を待つ）
   let img = `medaka-m${st}.png`, cls = `hito-m${st}`, sub = '';
-  if (!past && st <= 4 && xmasMedaka()) { img = `medaka-c${22 + st}.png`; cls += ' hito-xm'; } // 12/21〜25はクリスマスのめだか（きらきらの日はそのまま）
+  if (!past && st <= 4 && nyDay()) { img = `medaka-c${NY.stage[st - 1]}.png`; cls += ' hito-ny'; } // 1/1〜3はお正月のめだか（きらきらの日はそのまま）
+  else if (!past && st <= 4 && xmasMedaka()) { img = `medaka-c${22 + st}.png`; cls += ' hito-xm'; } // 12/21〜25はクリスマスのめだか（きらきらの日はそのまま）
   if (!(showNutri() && !nutriByCode)) {
     const got = zukanCheck(viewDate, ratio, st);
     if (got.length) { if (!past) { if (got.some(id => !(ZUKAN.find(x => x.id === id) || {}).silent)) hitokoto.pending = true; } else if (got.some(id => !zk().cards[id].seen)) toast('めだかさま図鑑に入ったよ'); } // 24・25日のトップとヘッドのカードは、跳ねずに図鑑へそっと入る（本に赤い点）
@@ -3266,7 +3358,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.30.3'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.31.0'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3320,7 +3412,7 @@ function renderToday() {
   const el = $('#tab-today');
   const t = computeTargets(state.profile);
   const total = dayTotal(viewDate);
-  let html = xmasTopHtml() + (xmasBand() || newsBanner());
+  let html = nyTopHtml() + xmasTopHtml() + (nyBand() || xmasBand() || newsBanner());
   let suggestHtml = '';
 
   if (!t) {
@@ -3385,6 +3477,7 @@ function renderToday() {
         ${m === 'w' ? '' : `<button class="btn ghost small eat-mbtn" data-eatmeal="${m}">🍽 外食</button>`}
       </div>
       ${XMAS_MENU_MEALS.includes(m) && xmasMenu() ? `<button class="xm-mbtn" data-xmmeal="${m}">${XMAS_CHICKEN_SVG}<span>クリスマスメニュー</span><span class="xm-mbtn-s">チキン・ケーキ</span></button>` : ''}
+      ${NY.meals.includes(m) && nyDay() ? `<button class="xm-mbtn ny-mbtn" data-nymeal="${m}"><img src="characters/medaka-c49.png" alt=""><span>お正月メニュー</span><span class="xm-mbtn-s">おもち・おせち</span></button>` : ''}
     </div>`;
   }
   html += `<p class="tiny muted" style="text-align:center">食品の値：日本食品標準成分表（八訂）増補2023年から引用</p>`;
@@ -3794,6 +3887,7 @@ function openMultiInput() {
   sheetCtx = { meal: c.meal, multi: 'input', mode: c.mode || 'search', q: '' };
   while (c.terms.length < 3) c.terms.push('');
   const segs = [['ml', 'マイリスト'], ['hist', '履歴'], ['search', 'よく使う'], ['eat', '外食']];
+  if (NY.meals.includes(c.meal) && nyDay()) segs.push(['ny', '🎍']); // 1/1〜3はお正月のタブ（v1.31.0）
   if (XMAS_MENU_MEALS.includes(c.meal) && xmasMenu()) segs.push(['xmas', '🎄']); // 12/22〜25は夕食・間食にクリスマスのタブ（v1.23.0）
   openSheet(`${mealLabel(c.meal)}に追加`, `
     <div id="mInputs">${c.terms.map((t, i) => multiInputRow(t, i, i === c.terms.length - 1)).join('')}</div>
@@ -3803,7 +3897,7 @@ function openMultiInput() {
     </div>
     <div class="tiny muted" style="margin:-2px 0 6px">いくつか食べたときは、1行に1つずつ入れて一度に探せます</div>
     ${photoStripForSheet()}
-    <div class="seg" id="seg">${segs.map(([k, l]) => `<button data-mode="${k}" class="${k === sheetCtx.mode ? 'on' : ''}${k === 'xmas' ? ' seg-xm' : ''}"${k === 'xmas' ? ' aria-label="クリスマス"' : ''}>${l}</button>`).join('')}</div>
+    <div class="seg" id="seg">${segs.map(([k, l]) => `<button data-mode="${k}" class="${k === sheetCtx.mode ? 'on' : ''}${k === 'xmas' || k === 'ny' ? ' seg-xm' : ''}"${k === 'xmas' ? ' aria-label="クリスマス"' : k === 'ny' ? ' aria-label="お正月"' : ''}>${l}</button>`).join('')}</div>
     <div id="results"></div>
   `, sh => {
     // キーボードの青いキー：最後の行以外は「次へ」で次の行へ、最後の行は「検索」でまとめて探す（＋行を増やすで足した行にも効くように #mInputs でまとめて受ける）
@@ -4323,6 +4417,7 @@ function renderResults() {
   if (!foodsReady) { box.innerHTML = '<div class="empty">食品データを読み込み中…</div>'; return; }
   if (mode === 'eat') { box.innerHTML = eatoutHtml(); return; }
   if (mode === 'xmas') { box.innerHTML = xmasMenuHtml(); return; }
+  if (mode === 'ny') { box.innerHTML = eventMenuHtml(NY.menu, 'お正月のメニュー'); return; }
   let q = sheetCtx.q.trim();
   if (!q) {
     const recent = Object.entries(state.recent)
@@ -6352,6 +6447,7 @@ document.addEventListener('click', ev => {
   if (ds.fab) { openMealPicker(); return; }
   if (ds.copy) { copyPrevMeal(ds.copy); return; }
   if (ds.usual) { openUsual(ds.usual); return; }
+  if (ds.nymeal) { openMulti(ds.nymeal); multiCtx.mode = 'ny'; openMultiInput(); return; } // お正月メニューをすぐ開く（v1.31.0）
   if (ds.xmmeal) { openMulti(ds.xmmeal); multiCtx.mode = 'xmas'; openMultiInput(); return; } // クリスマスのごちそうをすぐ開く（v1.23.0）
   if (ds.eatmeal) { openMulti(ds.eatmeal); multiCtx.mode = 'eat'; openMultiInput(); return; } // 外食の画面をすぐ開く（v1.20.2）
   if (ds.useset) { useSet(ds.useset); return; }
@@ -6458,6 +6554,7 @@ document.addEventListener('click', ev => {
     const wb = $('#mlWeb'); if (wb) wb.click(); else openWebSearch(ds.web); // 登録画面のボタンと同じ動き（下書きも保存）
     return;
   }
+  if (ds.nyx) { state.nyBandX = todayStr(); saveState(); render(); return; }
   if (ds.xmx) { state.xmasBandX = todayStr(); saveState(); render(); return; }
   if (ds.xmgo) { openZukan(); return; } // 閉じたらきょうの画面に戻るように、設定タブには移らない（v1.22.5）
   if (ds.newsx) { markNewsSeen(); render(); return; }
@@ -6551,7 +6648,7 @@ document.addEventListener('click', ev => {
     case 'dateLabel': viewDate = todayStr(); render(); break;
     case 'dnMedaka': { // その場でぴょんと跳ねるだけ（ほかの画面には行かない）。24・25日のトナカイは、ひとことのめだかと同じ動き（v1.16.6）
       const im = $('#dnMedaka img');
-      if (xmasDay()) { hopMedaka(im); break; }
+      if (xmasDay() || nyDay()) { hopMedaka(im); break; }
       if (im && im.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
         im.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-16px) rotate(-10deg)', offset: .35 }, { transform: 'translateY(0) rotate(4deg)', offset: .7 }, { transform: 'translateY(-5px) rotate(0)', offset: .85 }, { transform: 'translateY(0) rotate(0)' }], { duration: 650, easing: 'ease-out' });
       break;

@@ -1239,3 +1239,55 @@ button.xm-band-t{background:none;border:0;padding:0;margin:0;font:inherit;color:
 @media (prefers-reduced-motion:reduce){.uset-tip,.uset-tip-m,.uset-go .uset-plus{animation:none}}
 @media (prefers-color-scheme:dark){.uset-tip{color:#f5dfae}.uset-go .uset-plus{animation-name:usetPulseD}}
 @keyframes usetPulseD{0%{box-shadow:0 3px 0 rgba(0,0,0,.18),0 0 0 0 rgba(111,211,230,.55)}55%{box-shadow:0 3px 0 rgba(0,0,0,.18),0 0 0 10px rgba(111,211,230,0)}100%{box-shadow:0 3px 0 rgba(0,0,0,.18),0 0 0 0 rgba(111,211,230,0)}}
+
+/* ===== お正月2027（1/1〜3だけ。body.ny）v1.31.0 =====
+   昼は初日の出（生成りと朱と金）、夜（17時〜翌6時）は月と富士山（紺と金）。ボタン・入力欄の色も昼と夜で決める */
+html:has(body.ny){background:#fdf6ea}
+body.ny{--raise-top:#ffffff;--raise-hi:rgba(255,255,255,.95);--raise-edge:#dcc7a8;--raise-shadow:rgba(110,60,30,.14);--inset:rgba(110,60,30,.13);--input-bg:#ffffff;--on-top:#d8a63a;--on-ink:#ffffff;--btn-edge:#841a20;--muted2:#7a6152;
+  --bg:#fdf6ea;--card:#ffffff;--card-soft:#fdf8ef;--ink:#3d2621;--muted:#7a6152;--line:#ecdcc4;--primary:#a8232b;--primary-soft:#fbe6dc;--accent:#c3272f;--accent-soft:#fbe3df;--track:#f1e4d1;--seg-bg:#f5e9d8;--chip-bg:#f5e9d8;--wave:none;
+  background:linear-gradient(#ffe6cb,#fdf6ea 45%,#fffdf8);padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 60px)}
+html:has(body.ny.ny-night){background:#121a40}
+body.ny.ny-night{--raise-top:#2d3a74;--raise-hi:rgba(255,255,255,.16);--raise-edge:#0a0f2a;--raise-shadow:rgba(0,0,0,.45);--inset:rgba(0,0,0,.45);--input-bg:#141c46;--on-top:#ffe08a;--on-ink:#121a40;--muted2:#c1c8e8;
+  --bg:#121a40;--card:#1c2658;--card-soft:#222d64;--ink:#f3f3ff;--muted:#b3bbe0;--line:#36427c;--primary:#f2c14e;--primary-soft:#2b376f;--accent:#ff9c94;--accent-soft:#43264a;--track:#2c386f;--seg-bg:#27326a;--chip-bg:#27326a;
+  background:linear-gradient(#0f1638,#1b2557)}
+body.ny .news-band{display:none}
+/* 舞う梅の花びらと金の粒 */
+body.ny::after,body.ny::before{content:"";position:fixed;inset:-40px 0 0;pointer-events:none;z-index:24}
+body.ny::after{opacity:.8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='210'%3E%3Cellipse cx='20' cy='30' rx='4.6' ry='3' transform='rotate(30 20 30)' fill='%23f58aa0'/%3E%3Cellipse cx='96' cy='84' rx='4.6' ry='3' transform='rotate(-40 96 84)' fill='%23fbb3c0'/%3E%3Cellipse cx='144' cy='150' rx='4.6' ry='3' transform='rotate(70 144 150)' fill='%23f58aa0'/%3E%3Cellipse cx='56' cy='180' rx='4.6' ry='3' transform='rotate(10 56 180)' fill='%23fbb3c0'/%3E%3C/svg%3E");animation:ny-fall 18s linear infinite}
+body.ny::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='170'%3E%3Crect x='30' y='50' width='4' height='4' transform='rotate(20 30 50)' fill='%23e9b23c'/%3E%3Crect x='110' y='20' width='3' height='3' transform='rotate(50 110 20)' fill='%23e9b23c'/%3E%3Crect x='80' y='130' width='4.5' height='4.5' transform='rotate(70 80 130)' fill='%23e9b23c'/%3E%3Crect x='136' y='100' width='2.6' height='2.6' transform='rotate(10 136 100)' fill='%23e9b23c'/%3E%3C/svg%3E");animation:mx-tw 2.4s ease-in-out infinite alternate}
+@keyframes ny-fall{to{background-position:60px 210px}}
+@media (prefers-reduced-motion:reduce){body.ny::before,body.ny::after{animation:none !important}}
+/* ヘッダー：朱にしめ縄 */
+body.ny .appbar{background:linear-gradient(#a81f28,#c8343a);padding-bottom:38px;position:sticky}
+body.ny.ny-night .appbar{background:linear-gradient(#0c1230,#222c66)}
+body.ny .appbar::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:34px;pointer-events:none;background:url(characters/ny-rope.svg) 0 0/192px 34px repeat-x}
+body.ny .appbar h1{color:#fff8e3;text-shadow:none}
+body.ny .datenav.dn2{background:#fffaf0;border:2px solid #e0b043}
+body.ny .dn-btn{background:#fff;color:#a8232b}
+body.ny .dn-pill{background:#c3272f;color:#fff}
+body.ny .dn-date{color:#3d2621}
+body.ny.ny-night .datenav.dn2{background:#1c2658}
+body.ny.ny-night .dn-date{color:#fff8e3}
+/* いちばん上のカードは金の縁と青海波、食事の見出しは梅 */
+body.ny #tab-today>.card:not(.meal-card){position:relative;border:2px solid #e0b043;box-shadow:0 0 0 3px rgba(224,176,67,.18),0 8px 22px rgba(110,60,30,.13);padding-top:26px}
+body.ny #tab-today>.card:not(.meal-card)::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:16px 16px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Cg fill='none' stroke='%23e0b043' stroke-width='1.6'%3E%3Ccircle cx='20' cy='16' r='13'/%3E%3Ccircle cx='20' cy='16' r='7'/%3E%3Ccircle cx='0' cy='16' r='13'/%3E%3Ccircle cx='0' cy='16' r='7'/%3E%3Ccircle cx='40' cy='16' r='13'/%3E%3Ccircle cx='40' cy='16' r='7'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 14px repeat-x;opacity:.75;pointer-events:none}
+body.ny .meal-card .meal-head h2::after{content:"";width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='-12 -12 24 24'%3E%3Cg transform='translate(0 0)'%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(0)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(72)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(144)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(216)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(288)' fill='%23ef5f78'/%3E%3Ccircle r='3.7' fill='%23ffe08a'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;margin-left:2px}
+body.ny.ny-night .meal-card .meal-head{background:rgba(255,255,255,.06)}
+body.ny .bar .fill{background:linear-gradient(90deg,#c3272f,#e8663c 55%,#f2c14e)}
+body.ny .btn:not(.ghost),body.ny .fab{background:#c3272f;border-color:#c3272f;color:#fff}
+body.ny .btn.ghost{color:#a8232b;border-color:#a8232b;background:#fff}
+body.ny.ny-night .btn.ghost{color:#f2c14e;border-color:#f2c14e;background:transparent !important}
+body.ny .fab{box-shadow:0 0 0 3px #fff,0 0 0 5px #e0b043,0 6px 14px rgba(0,0,0,.25)}
+body.ny .tabbar{background:#fff;border-top:3px solid #e0b043}
+body.ny .tabbar button.active{color:#c3272f}
+body.ny.ny-night .tabbar{background:#161f4c}
+body.ny.ny-night .tabbar button{color:#b3bbe0}
+body.ny.ny-night .tabbar button.active{color:#ffd66b}
+body.ny.ny-night .ring .big{color:#fff}body.ny.ny-night .ring .unit{color:#ccd3f2}
+/* いちばん上の絵：左のめだかさまはボタン（触ると真ん中へ跳ねる） */
+.ny-top{position:relative;height:150px;margin:-12px -14px 16px;border-radius:0 0 24px 24px;background:url(characters/ny-bn-day.svg) center/cover no-repeat}
+body.ny-night .ny-top{background-image:url(characters/ny-bn-night.svg)}
+.hito-ny.hito-m1 img{width:70px}.hito-ny.hito-m2 img{width:74px}.hito-ny.hito-m3 img{width:84px}.hito-ny.hito-m4 img{width:82px}
+.xm-band.ny-band{background:linear-gradient(90deg,#b8252d,#d24a35);border-color:#e0b043}
+.xm-band.ny-band::before{width:22px;height:22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='-12 -12 24 24'%3E%3Cg transform='translate(0 0)'%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(0)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(72)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(144)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(216)' fill='%23ef5f78'/%3E%3Ccircle r='6.8' cy='-7.7' transform='rotate(288)' fill='%23ef5f78'/%3E%3Ccircle r='3.7' fill='%23ffe08a'/%3E%3C/g%3E%3C/svg%3E")}
+.ny-mbtn img{flex:none;width:44px;height:44px;object-fit:contain;margin:-8px 0 -6px -4px}
