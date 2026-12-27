@@ -1876,7 +1876,7 @@ DISHES.push(
     { id: 'ny-kinako', name: 'きなこもち', unit: '1個', defVal: 2, keys: `きなこもち きな粉もち きなこ餅 安倍川もち あべかわもち ${M}`, items: [['01117', 50, 'もち1個'], ['04110', 8, 'きな粉（砂糖入り）']] },
     { id: 'ny-anmochi', name: 'あんこもち', unit: '1個', defVal: 2, keys: `あんこもち あんころもち あん餅 ${M}`, items: [['01117', 50, 'もち1個'], ['04006', 30, 'つぶあん']] },
     { id: 'ny-oshiruko', name: 'おしるこ・ぜんざい（もち1個）', unit: '1杯', keys: `おしるこ お汁粉 しるこ ぜんざい 善哉 鏡開き ${M}`, items: [['15140', 150, 'しるこ（つぶしあん）'], ['01117', 50, 'もち1個']] },
-    { id: 'ny-osechi', name: 'おせち盛り合わせ（少しずつ）', unit: '1人前', keys: `おせちもりあわせ 盛り合わせ 重箱 ${O}`, items: [['04106', 20, '黒豆'], ['10224', 20, '数の子'], ['10382', 30, 'だて巻'], ['10046', 5, '田作り'], ['10379', 24, 'かまぼこ'], ['02007', 30, 'さつまいも（きんとん）'], ['05012', 15, '栗の甘露煮'], ['10322', 20, 'えび'], ['18035', 80, '筑前煮'], ['03003', 10, '砂糖']] },
+    { id: 'ny-osechi', hidden: true, name: 'おせち盛り合わせ（少しずつ）', unit: '1人前', keys: `おせちもりあわせ 盛り合わせ 重箱 ${O}`, items: [['04106', 20, '黒豆'], ['10224', 20, '数の子'], ['10382', 30, 'だて巻'], ['10046', 5, '田作り'], ['10379', 24, 'かまぼこ'], ['02007', 30, 'さつまいも（きんとん）'], ['05012', 15, '栗の甘露煮'], ['10322', 20, 'えび'], ['18035', 80, '筑前煮'], ['03003', 10, '砂糖']] },
     { id: 'ny-kuromame', name: '黒豆の煮豆', unit: '1人前（約30g）', keys: `くろまめ 黒豆 煮豆 にまめ ${O}`, items: [['04106', 22, '黒豆（ゆで）'], ['03003', 8, '砂糖']] },
     { id: 'ny-kazunoko', name: '数の子（味付け）', unit: '1本', defVal: 2, keys: `かずのこ 数の子 数のこ ${O}`, items: [['10224', 20, '数の子'], ['17007', 1, 'しょうゆ']] },
     { id: 'ny-datemaki', name: 'だて巻', unit: '1切れ', defVal: 2, keys: `だてまき 伊達巻 伊達巻き だて巻き ${O}`, items: [['10382', 30, 'だて巻']] },
@@ -1888,6 +1888,11 @@ DISHES.push(
     { id: 'ny-kani', name: 'かに（ずわいがに・ゆで）', unit: '1人前（身100g）', keys: 'ずわいがに ゆでがに かに 蟹 カニ お正月 正月', items: [['10336', 100, 'ずわいがに']] },
   );
 }
+/* ざっくりおせち（v1.31.1）：中身を1品ずつ入れず、量のボタンだけで記録する。量の倍率は外食（ざっくり）と同じ */
+const OSECHI_DESC = '黒豆・数の子・だて巻・田作り・かまぼこ・栗きんとん・えび・煮しめを少しずつ';
+for (const [lv, ll, x] of EATOUT_LV) DISHES.push({ id: `osechi-${lv}`, cat: 'おせち（ざっくり）', name: `ざっくりおせち（${ll}）`, unit: '1回分', osechi: true, firstFor: ['おせち', 'お節', '御節', 'おせち料理'].map(norm),
+  keys: `おせち おせち料理 お節 御節 重箱 お重 ざっくり 盛り合わせ お正月 正月 ${ll}`,
+  items: [['04106', 20, '黒豆'], ['10224', 20, '数の子'], ['10382', 30, 'だて巻'], ['10046', 5, '田作り'], ['10379', 24, 'かまぼこ'], ['02007', 30, 'さつまいも（きんとん）'], ['05012', 15, '栗の甘露煮'], ['10322', 20, 'えび'], ['18035', 80, '筑前煮'], ['03003', 10, '砂糖']].map(([c, w, l]) => [c, Math.round(w * x * 10) / 10, l]) });
 const FISH_KEYS = {};
 const FISH_RAW = {};
 for (const [code, fish, keys] of FISH_DISHES) { FISH_KEYS[fish] = keys.split(' ').map(norm); FISH_RAW[fish] = code; }
@@ -2078,6 +2083,7 @@ function dishNote(id, item) {
     return (base ? `${d0.dashiLabel && d0.dashiLabel !== '味付け' ? d0.dashiLabel : '味付け'}（1${d0.unit.replace(/^1/, '')}あたり）：${base}。` : '') + `具の量は上の一覧のとおりです。${d0.id === 'nabe' ? 'スープ・たれは飲み切らない前提の目安です。' : ''}${d0.retail ? 'スープを全部飲んだ場合の目安です。' : ''}${d0.id === 'yakiniku' ? '肉は焼く前の重さで入れてください。' : ''}${d0.itame ? '肉・野菜の量は炒める前（生）の重さです。豚こまは豚かた肉、牛こまは牛かた肉の値で計算しています。' : ''}${d0.guNote || ''}材料ごとに食品成分表から計算した目安です。`;
   }
   const d = d0;
+  if (d.osechi) return `おせちをざっくり入れるための目安です。ふつう＝${OSECHI_DESC}。かるめはその7割、しっかりは1.3倍で計算しています。品ごとの細かい量は気にしなくて大丈夫です。`;
   if (d.eatout) return `外食をざっくり入れるための目安です。ふつう＝${d.eatoutDesc}くらい（大皿を分けたときは自分の分）。かるめはその7割、しっかりは1.3倍で計算しています。見本の料理を食品成分表で計算した値なので、お店や頼んだものによって変わります。お酒は入っていないので、飲んだときは外食の画面の「お酒」から記録してください。`;
   if (d.fixed != null && FROZEN_SRC.includes(d.src)) return `${DISH_SRC[d.src]}（${d.unit}${d.content ? '・内容量' + d.content : ''}）。スープまで全部食べた場合の値です。商品の改良で変わることがあるので、お手元のパッケージの表示があればそちらを優先してください。`;
   if (d.fixed != null && d.cat === 'シリアル（市販品）') return `${d.src === 'calbee' ? DISH_SRC.calbee : '日清シスコ公式サイトの栄養成分表示の値です（2026/12/1確認）'}（${d.unit}あたり）。シリアルだけの値なので、牛乳やヨーグルトは別に記録してください。書いていない栄養素はオートミールの値から推計します。`;
@@ -2094,7 +2100,7 @@ function dishNote(id, item) {
 function dishDefVal(d) { return (state.recent['dish:' + d.id] || {}).v || d.defVal || 1; }
 function dishRow(it) {
   return `<button class="food" data-dishpick="${it.id}">
-    <span class="nm"><div>${esc(it.sel && !it.sel.length ? it.title : it.name)}</div><div class="sub">${it.brand ? (EATOUT_SRC.includes(it.brand) ? '外食（公式発表値）' : '市販品（公式発表値）') : /^eatout-/.test(it.id) ? '外食（ざっくり）' : '料理の目安'}・${esc(it.unit)}</div></span>
+    <span class="nm"><div>${esc(it.sel && !it.sel.length ? it.title : it.name)}</div><div class="sub">${it.brand ? (EATOUT_SRC.includes(it.brand) ? '外食（公式発表値）' : '市販品（公式発表値）') : /^eatout-/.test(it.id) ? '外食（ざっくり）' : /^osechi-/.test(it.id) ? 'おせち（ざっくり）' : '料理の目安'}・${esc(it.unit)}</div></span>
     ${it.sel && !it.sel.length ? `<span class="p">${(DISHES.find(x => x.id === it.id) || {}).pickTag || '具を選ぶ'}</span>` : `<span class="p">${fmt(it.protein)}g<small>/${esc(it.unit.replace(/^1/, ''))}</small></span>`}</button>`;
 }
 /* 料理の種類を表す言葉：この言葉で探したときは、料理を食材より先に出す（「刺身」で 生の食材＝バナナ などが先に出ないように） */
@@ -2920,7 +2926,7 @@ const NY = {
   meals: ['b', 'l', 'd', 's'],
   menu: [
     ['🍲', 'おもち', [['ny-ozoni', 'お雑煮（すまし）'], ['ny-ozoni-miso', 'お雑煮（白みそ）'], ['ny-isobe', '磯辺焼き'], ['ny-kinako', 'きなこもち'], ['ny-anmochi', 'あんこもち'], ['ny-oshiruko', 'おしるこ']]],
-    ['🍱', 'おせち', [['ny-osechi', 'おせち盛り合わせ'], ['ny-kuromame', '黒豆'], ['ny-kazunoko', '数の子'], ['ny-datemaki', 'だて巻'], ['ny-tazukuri', '田作り'], ['ny-kamaboko', 'かまぼこ'], ['ny-kinton', '栗きんとん'], ['ny-chikuzenni', '筑前煮（お煮しめ）'], ['fish-ぶり-teri', 'ぶりの照り焼き'], ['ny-ebi', 'えび']]],
+    ['🍱', 'おせち（1品ずつ）', [['ny-kuromame', '黒豆'], ['ny-kazunoko', '数の子'], ['ny-datemaki', 'だて巻'], ['ny-tazukuri', '田作り'], ['ny-kamaboko', 'かまぼこ'], ['ny-kinton', '栗きんとん'], ['ny-chikuzenni', '筑前煮（お煮しめ）'], ['fish-ぶり-teri', 'ぶりの照り焼き'], ['ny-ebi', 'えび']]],
     ['🍣', 'ごちそう', [['nigiri-pick', 'にぎり寿司'], ['temaki-pick', '手巻き寿司'], ['chirashi', 'ちらし寿司'], ['sukiyaki', 'すき焼き'], ['ny-kani', 'かに（ゆで）'], ['kaninabe', 'かに鍋'], ['xm-roastbeef', 'ローストビーフ'], ['sake-1go', '日本酒 1合']]],
   ],
 };
@@ -3358,7 +3364,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.31.0'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.31.1'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -4417,7 +4423,7 @@ function renderResults() {
   if (!foodsReady) { box.innerHTML = '<div class="empty">食品データを読み込み中…</div>'; return; }
   if (mode === 'eat') { box.innerHTML = eatoutHtml(); return; }
   if (mode === 'xmas') { box.innerHTML = xmasMenuHtml(); return; }
-  if (mode === 'ny') { box.innerHTML = eventMenuHtml(NY.menu, 'お正月のメニュー'); return; }
+  if (mode === 'ny') { box.innerHTML = osechiCardHtml() + eventMenuHtml(NY.menu, 'お正月のメニュー'); return; }
   let q = sheetCtx.q.trim();
   if (!q) {
     const recent = Object.entries(state.recent)
@@ -5978,6 +5984,12 @@ function eatoutHtml() {
     <div class="tiny muted" style="margin:8px 2px">記録したあとでタップすると、量を直せます。</div>
     ${eatoutDrinksHtml()}
     ${eatoutMoreHtml()}`;
+}
+// ざっくりおせちのカード：量をタップするとすぐ記録（v1.31.1）
+function osechiCardHtml() {
+  return `<div class="eat-card xmm-card"><div class="eat-h"><span class="eat-ico" aria-hidden="true">🍱</span><span class="eat-t">ざっくりおせち</span></div>
+    <div class="tiny muted eat-d">量をタップすると、すぐ記録します。ふつう＝${esc(OSECHI_DESC)}</div>
+    <div class="eat-btns">${EATOUT_LV.map(([lv, ll]) => { const it = dishItem(DISHES.find(x => x.id === `osechi-${lv}`)); return `<button class="eat-btn" data-eatout="osechi-${lv}"><b>${ll}</b><small>${it ? fmt(Math.round(it.protein)) + 'g' : ''}</small></button>`; }).join('')}</div></div>`;
 }
 function addEatout(id) {
   const d = DISHES.find(x => x.id === id);
