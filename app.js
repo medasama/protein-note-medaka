@@ -2260,6 +2260,7 @@ const ALIASES = {
 };
 
 const MEALS = [['b', '朝食'], ['l', '昼食'], ['d', '夕食'], ['s', '間食'], ['w', '飲み物・サプリ']]; // w：飲み物（v1.4.94）。コーヒー・お茶・お酒など1日を通して飲むもの。v1.4.99からサプリも
+const USUAL_MEALS = ['b', 'l', 'd']; // 「★ いつもの」を出す食事。中身はその食事の記録だけから作る（v1.30.2で夕食を戻した）
 const STORE_KEY = 'protein-note-v1';
 
 /* ---------- 状態 ---------- */
@@ -3261,7 +3262,7 @@ hitokoto.seen = {};
 /* ---------- 更新のお知らせ（大きな更新のときだけ） ----------
    新しいお知らせを先頭に足す。banner は今日の画面の上に出す1行（一度閉じたら出ない）。items は設定の「更新のお知らせ」に並べる。
    go：「見てみる」で開くタブ（settings なら表示の欄へ） */
-const APP_VERSION = '1.30.1'; // sw.js の VERSION と一緒に上げる
+const APP_VERSION = '1.30.2'; // sw.js の VERSION と一緒に上げる
 const LINE_STAMP_URL = 'https://store.line.me/stickershop/author/6310798/ja'; // めだかさまのLINEスタンプ（LINE STOREのクリエイターページ）v1.22.0
 const NEWS = [
   { id: '2026-12-eatout', date: '2026年12月', go: 'eatout', // 今日の画面の帯は外した（v1.20.8）。設定の一覧には残す
@@ -3376,7 +3377,7 @@ function renderToday() {
         </button></div>`).join('')}
       <div class="meal-actions">
         <button class="btn ghost small" data-add="${m}">＋ 追加</button>
-        ${m === 'b' || m === 'l' ? `<button class="btn small" data-usual="${m}">★ いつもの</button>` : ''}
+        ${USUAL_MEALS.includes(m) ? `<button class="btn small" data-usual="${m}">★ いつもの</button>` : ''}
         ${m === 'w' ? '' : `<button class="btn ghost small eat-mbtn" data-eatmeal="${m}">🍽 外食</button>`}
       </div>
       ${XMAS_MENU_MEALS.includes(m) && xmasMenu() ? `<button class="xm-mbtn" data-xmmeal="${m}">${XMAS_CHICKEN_SVG}<span>クリスマスメニュー</span><span class="xm-mbtn-s">チキン・ケーキ</span></button>` : ''}
